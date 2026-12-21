@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window theme only: avoids a light flash before Compose renders. -->
+    <style name="Theme.Calm" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/calm_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
