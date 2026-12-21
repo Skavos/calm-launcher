@@ -216,25 +216,11 @@ brauchst du nur bei einem Handywechsel; neu einrichten dauert sonst etwa 3 Minut
   Wenn dich das stört: aus lassen.
 - **Augenkomfortschutz: an**, **Always On Display: aus**.
 
-### Modus „Arbeit“ oder „Fokus“ (falls du feste Fokuszeiten hast)
+### Weitere Modi und Routinen: nicht nötig
 
-- Nicht stören mit erlaubten Apps: Telefon, Kalender, Klarheit.
-- Optional Graustufen.
-- Auslöser: Uhrzeit oder Ort, z. B. Büro, Bibliothek.
-
-### Routine „Ablenkung in Grau“ (optional, nur wenn dich Graustufen nicht stören)
-
-- **Wenn:** *App geöffnet* → dieselben Apps, die du in Calm als ablenkend markiert hast.
-- **Dann:** *Graustufen ein*. Findest du die Aktion nicht, tippe im Aktionsmenü
-  „Graustufen“ in die Suche; sie steckt meist unter „Anzeige“ oder „Bedienungshilfen“.
-- Beim Verlassen der App stellt One UI die Farbe automatisch wieder her.
-- So wirken die Atempause und die farblose App zusammen.
-
-### Routine „Morgen ohne Feed“ (optional)
-
-- **Wenn:** Uhrzeit 6:30–8:00.
-- **Dann:** Graustufen bleiben an und Nicht stören bleibt an.
-- Die erste Stunde gehört dir, nicht den Apps.
+Fokuszeiten, ruhige Morgen und Bremsen vor Apps übernimmt Calm (Fokus, Nachtruhe, Atempause).
+Ein zusätzlicher Samsung-Modus dafür würde dieselbe Aufgabe doppelt erledigen. Ein System pro
+Aufgabe ist leichter zu durchschauen und hält länger.
 
 ---
 
@@ -306,19 +292,32 @@ brauchst du nur bei einem Handywechsel; neu einrichten dauert sonst etwa 3 Minut
 
 ## 10. Curbox richtig einstellen
 
-**Arbeitsteilung:** Calm ist die sanfte Schicht für ganze Apps (unsichtbar, Atempause,
-Nachtruhe, Fokus). Curbox ist die harte Schicht *in* Apps und im Browser (Shorts, Websites,
-Limits, Sperrzeiten). Wichtig: Jede Bremse nur **einmal** – zwei Pausen hintereinander nerven
-und gewöhnen dich nur daran, wegzutippen.
+**Arbeitsteilung – jede Aufgabe genau ein Werkzeug:**
+
+| Aufgabe | Werkzeug |
+|---|---|
+| Startbildschirm, Favoriten, Gesten, Suche | Calm |
+| Pause vor ablenkenden Apps | Calm |
+| Benachrichtigungen still sammeln | Calm |
+| Nachtruhe und ruhiger Morgen | Calm |
+| Fokuszeit starten (Taste oben in der Leiste) | Calm – startet die Curbox-Gruppe mit |
+| Shorts und Reels *in* Apps | Curbox |
+| Einzelne Websites | Curbox (Stichwörter), YouTube-Countdown: LeechBlock NG |
+| Hart sperren während des Fokus | Curbox-Fokus-Gruppe |
+| Nicht stören nachts | Samsung-Modus „Schlafen“ |
+
+Zwei Pausen hintereinander nerven und gewöhnen dich nur daran, wegzutippen. Wird eine App
+trotz Calms Pause zum Problem, wandert sie eine Stufe nach oben: in Calm nicht mehr ablenkend,
+in Curbox ein Limit oder eine Sperre.
 
 **Smarte Gruppen** (Curbox schaut sich deine Nutzung an und schlägt Regeln vor):
 
 | Vorschlag | Empfehlung | Warum |
 |---|---|---|
-| Videos / Soziale Medien (Tageslimit) | **Übernehmen** | Calm zählt keine Zeit. Das Limit startet knapp unter einem normalen Tag – kleine Schritte halten länger. |
-| Nächster Schritt (Limit senken) | **Übernehmen** | Wird nur angeboten, wenn du das Limit fast immer gehalten hast. |
+| Videos / Soziale Medien (Tageslimit) | **Erst mal überspringen** | Diese Apps bremst schon Calm. Erst wenn eine App trotz Pause zu viel Zeit frisst: in Calm „nicht ablenkend“ und hier ein Limit – die nächste Stufe, nie beides. |
+| Nächster Schritt (Limit senken) | Übernehmen, sobald du ein Limit nutzt | Wird nur angeboten, wenn du das Limit fast immer gehalten hast. |
 | Pause vor dem Öffnen | **Überspringen** | Macht Calm schon. Doppelt = Gewöhnung. |
-| Schlafenszeit / Ruhige Morgen | **Übernehmen**, Zeiten wie Calms Nachtruhe (z. B. 23:00 – 7:30) | Müde und frisch aufgewacht ist die Willenskraft am kleinsten. Curbox sperrt dann hart nur die schlimmsten Feeds; Calm bremst sanft alles andere. |
+| Schlafenszeit / Ruhige Morgen | **Überspringen** | Macht Calms Nachtruhe. Willst du nachts hart sperren: vor dem Schlafen die Fokus-Taste tippen – der Fokus läuft bis eine halbe Stunde nach dem Aufstehen und startet deine Curbox-Gruppe mit. |
 | Graue Bildschirme | Überspringen | Du magst Graustufen nicht. |
 | Ruhige Nächte („Nicht stören“) | Überspringen | Macht der Samsung-Modus „Schlafen“ (Abschnitt 6). Ein System reicht. |
 | Benachrichtigungen gebündelt | Überspringen | Calm sammelt still; du schaust, wann *du* willst. Wenn doch: nie dieselbe App in beiden. |
@@ -330,8 +329,9 @@ und gewöhnen dich nur daran, wegzutippen.
 - **Stichwörter und Webseiten:** `youtube.com/shorts` und `m.youtube.com/shorts` sperren; das
   wirkt in jedem Browser. Die Verzögerung für ganz youtube.com bleibt bei LeechBlock NG in
   Firefox. Eine Seite nur in einem Werkzeug regeln.
-- **Fokus-Gruppe für Calm anlegen** (Curbox → Fokus): z. B. „Fokus“ mit YouTube, WhatsApp und
-  den Websites, die dich ziehen. **„Früher aufhören erlauben“** in der ersten Woche an lassen,
+- **Fokus-Gruppe für Calm anlegen** (Curbox → Fokus): z. B. „Fokus“ mit Firefox, WhatsApp,
+  Thunderbird und deinen ablenkenden Apps (Klarheit und Kilo laufen in Firefox – brauchst du
+  sie im Fokus, lass Firefox draußen und sperr stattdessen youtube.com in der Gruppe). **„Früher aufhören erlauben“** in der ersten Woche an lassen,
   danach aus: Eine Selbstverpflichtung wirkt am besten, wenn du sie freiwillig und mit etwas
   Erfahrung gewählt hast. Dann in Calm unter Fokus verbinden und die Gruppe auswählen.
 - **Warnbildschirm → „Dein Grund“** für die Limit-Gruppen: Wenn das Limit erreicht ist, einen
