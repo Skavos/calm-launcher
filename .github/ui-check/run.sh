@@ -315,21 +315,19 @@ sleep 2
 shot 26-quick-settings
 adb shell cmd statusbar collapse
 sleep 1
-adb shell cmd statusbar click-tile "$HUB_TILE"
-wait_text "Gesammelte Benachrichtigungen" 10 && shot 27-hub-from-tile
-home
 # During focus the tile leads to the focus settings, where it can be ended deliberately.
-# Tapped in the open panel, as a person would.
-adb shell cmd statusbar expand-settings
-sleep 2
-tap_text "Fokus" exact 5 || adb shell cmd statusbar click-tile "$FOCUS_TILE"
+adb logcat -c || true
+adb shell cmd statusbar click-tile "$FOCUS_TILE"
 if ! wait_text "Früher beenden" 10; then
   problem "focus tile did not open the focus page during a session"
-  adb logcat -d -t 300 | grep -iE "calmlauncher|TileService|BackgroundActivity|Background activity|ActivityTaskManager" | tail -40 || true
+  adb logcat -d | grep -iE "CalmTile|calmlauncher|TileService|BAL|background activity|ActivityTaskManager" | tail -60 || true
 fi
 tap_text "Früher beenden"
 wait_text "Jetzt starten" 10
 shot 28-focus-ended
+home
+adb shell cmd statusbar click-tile "$HUB_TILE"
+wait_text "Gesammelte Benachrichtigungen" 10 && shot 27-hub-from-tile
 home
 
 log "Side swipe (right) opens the configured app"

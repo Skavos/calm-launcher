@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import android.util.Log
 import io.github.skavos.calmlauncher.CalmApplication
 import io.github.skavos.calmlauncher.MainActivity
 import io.github.skavos.calmlauncher.R
@@ -56,7 +57,9 @@ class FocusTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        if (container.focus.isActive()) {
+        val active = container.focus.isActive()
+        Log.i(TAG, "click, focus active=$active")
+        if (active) {
             val intent = MainActivity.intent(this, MainActivity.Destination.Focus)
             val pending = PendingIntent.getActivity(this, 1, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             if (isLocked) unlockAndRun { startActivityAndCollapse(pending) } else startActivityAndCollapse(pending)
@@ -86,6 +89,7 @@ class FocusTileService : TileService() {
     }
 
     companion object {
+        private const val TAG = "CalmTile"
         /** Asks the system to redraw the tile (focus started or ended elsewhere). */
         fun requestUpdate(context: Context) {
             runCatching { requestListeningState(context, ComponentName(context, FocusTileService::class.java)) }
