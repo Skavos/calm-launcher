@@ -4,6 +4,8 @@ import io.github.skavos.calmlauncher.core.designsystem.Palette
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
+import io.github.skavos.calmlauncher.data.rest.RestLine
+import io.github.skavos.calmlauncher.data.rest.RestPhase
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.usage.UsageSnapshot
 import io.github.skavos.calmlauncher.testing.FakeAppOpener
@@ -166,5 +168,17 @@ class HomeViewModelTest {
         val denied = viewModel(LauncherSettings())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { denied.uiState.collect {} }
         assertNull(denied.uiState.value.screenTime)
+    }
+
+    @Test
+    fun `nachtruhe shows one quiet line before and during the night`() = runTest {
+        val night = LauncherSettings(nightRestEnabled = true, bedtimeMinute = 23 * 60, wakeMinute = 7 * 60)
+        val windDown = viewModel(night, at = LocalDateTime.of(2026, 12, 21, 22, 35))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { windDown.uiState.collect {} }
+        assertEquals(RestLine(RestPhase.WindDown, minutes = 25), windDown.uiState.value.restLine)
+
+        val day = viewModel(night, at = LocalDateTime.of(2026, 12, 21, 12, 0))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { day.uiState.collect {} }
+        assertNull(day.uiState.value.restLine)
     }
 }

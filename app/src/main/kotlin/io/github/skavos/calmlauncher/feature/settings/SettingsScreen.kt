@@ -22,8 +22,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +33,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -62,10 +66,12 @@ data class SetupStatus(
     val hasNotificationAccess: Boolean = true,
 )
 
-private enum class SettingsPage { Main, Favorites, Gestures, Distracting, Collect, More, Hidden }
+private enum class SettingsPage { Main, Favorites, Gestures, Distracting, Collect, More, Hidden, Night, NightAllowed }
+
+private enum class TimeField { Bedtime, Wake }
 
 /**
- * Settings, kept small on purpose: six entries on the main page, details one level deeper.
+ * Settings, kept small on purpose: seven entries on the main page, details one level deeper.
  * Missing permissions appear on top as plain-language tasks and disappear once done.
  */
 @Composable
@@ -79,6 +85,10 @@ fun SettingsScreen(
     onToggleCollected: (String) -> Unit,
     onToggleHidden: (AppKey) -> Unit,
     onSetShowScreenTime: (Boolean) -> Unit,
+    onSetNightRest: (Boolean) -> Unit,
+    onSetBedtime: (Int) -> Unit,
+    onSetWakeTime: (Int) -> Unit,
+    onToggleAlwaysAllowed: (String) -> Unit,
     onSetDefaultHome: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
@@ -91,11 +101,13 @@ fun SettingsScreen(
 ) {
     var page by rememberSaveable { mutableStateOf(SettingsPage.Main) }
     var picking by rememberSaveable { mutableStateOf<SwipeDirection?>(null) }
+    var pickingTime by rememberSaveable { mutableStateOf<TimeField?>(null) }
     val toMain = { page = SettingsPage.Main }
 
     BackHandler {
         when {
             picking != null -> picking = null
+            page == SettingsPage.NightAllowed -> page = SettingsPage.Night
             page != SettingsPage.Main -> page = SettingsPage.Main
             else -> onClose()
         }
@@ -218,6 +230,52 @@ fun SettingsScreen(
             }
         }
 
+        SettingsPage.Night -> SettingsList(modifier) {
+            item { Header(stringResource(R.string.settings_night), onBack = toMain) }
+            item {
+                SwitchRow(
+                    title = stringResource(R.string.settings_night_switch),
+                    checked = state.nightRestEnabled,
+                    onCheckedChange = onSetNightRest,
+                )
+            }
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_bedtime),
+                    value = state.bedtimeLabel,
+                    onClick = { pickingTime = TimeField.Bedtime },
+                )
+            }
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_wake),
+                    value = state.wakeLabel,
+                    onClick = { pickingTime = TimeField.Wake },
+                )
+            }
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_night_allowed),
+                    value = state.packages.filter { it.isAlwaysAllowed }.joinToString(", ") { it.label }
+                        .ifEmpty { stringResource(R.string.settings_night_allowed_none) },
+                    onClick = { page = SettingsPage.NightAllowed },
+                    showChevron = true,
+                )
+            }
+            item { MutedText(stringResource(R.string.settings_night_hint)) }
+        }
+
+        SettingsPage.NightAllowed -> PackagePicker(
+            title = stringResource(R.string.settings_night_allowed),
+            hint = stringResource(R.string.settings_night_allowed_hint),
+            packages = state.packages,
+            isChecked = { it.isAlwaysAllowed },
+            isEnabled = { true },
+            onToggle = onToggleAlwaysAllowed,
+            onBack = { page = SettingsPage.Night },
+            modifier = modifier,
+        )
+
         SettingsPage.Hidden -> SettingsList(modifier) {
             item { Header(stringResource(R.string.settings_hidden), onBack = toMain) }
             item { MutedText(stringResource(R.string.settings_hidden_hint)) }
@@ -232,6 +290,43 @@ fun SettingsScreen(
             }
         }
     }
+
+    val field = pickingTime
+    if (field != null) {
+        TimeDialog(
+            title = stringResource(if (field == TimeField.Bedtime) R.string.settings_bedtime else R.string.settings_wake),
+            initialMinute = if (field == TimeField.Bedtime) state.bedtimeMinute else state.wakeMinute,
+            onConfirm = { minute ->
+                if (field == TimeField.Bedtime) onSetBedtime(minute) else onSetWakeTime(minute)
+                pickingTime = null
+            },
+            onDismiss = { pickingTime = null },
+        )
+    }
+}
+
+/** 24-hour dial in a dialog; returns the minute of the day. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimeDialog(title: String, initialMinute: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
+    val pickerState = rememberTimePickerState(
+        initialHour = initialMinute / 60,
+        initialMinute = initialMinute % 60,
+        is24Hour = true,
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { TimePicker(state = pickerState) },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(pickerState.hour * 60 + pickerState.minute) }) {
+                Text(stringResource(R.string.settings_done))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) }
+        },
+    )
 }
 
 @Composable
@@ -332,6 +427,18 @@ private fun MainPage(
                     pluralStringResource(R.plurals.settings_collect_summary, state.collectedCount, state.collectedCount)
                 },
                 onClick = { onOpen(SettingsPage.Collect) },
+                showChevron = true,
+            )
+        }
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_night),
+                value = if (state.nightRestEnabled) {
+                    stringResource(R.string.settings_night_summary, state.bedtimeLabel, state.wakeLabel)
+                } else {
+                    stringResource(R.string.settings_night_summary_off)
+                },
+                onClick = { onOpen(SettingsPage.Night) },
                 showChevron = true,
             )
         }
@@ -741,6 +848,10 @@ private fun SettingsScreenPreview() {
             onToggleDistracting = {},
             onToggleCollected = {},
             onToggleHidden = {},
+            onSetNightRest = {},
+            onSetBedtime = {},
+            onSetWakeTime = {},
+            onToggleAlwaysAllowed = {},
             onSetShowScreenTime = {},
             onSetDefaultHome = {},
             onOpenAccessibilitySettings = {},

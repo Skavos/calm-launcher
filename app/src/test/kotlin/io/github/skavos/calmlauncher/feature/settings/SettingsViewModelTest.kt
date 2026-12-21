@@ -220,4 +220,25 @@ class SettingsViewModelTest {
         vm.toggleHidden(camera.key)
         assertTrue(settings.settings.value.hiddenApps.isEmpty())
     }
+
+    @Test
+    fun `nachtruhe times and allowed apps are stored and shown`() = runTest {
+        val settings = FakeSettingsRepository()
+        val vm = SettingsViewModel(apps, settings)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        vm.setNightRestEnabled(true)
+        vm.setBedtime(22 * 60 + 30)
+        vm.setWakeTime(6 * 60 + 45)
+        vm.toggleAlwaysAllowed(calendar.key.packageName)
+
+        val state = vm.uiState.value
+        assertTrue(state.nightRestEnabled)
+        assertEquals("22:30", state.bedtimeLabel)
+        assertEquals("6:45", state.wakeLabel)
+        assertTrue(state.packages.single { it.label == "Kalender" }.isAlwaysAllowed)
+
+        vm.toggleAlwaysAllowed(calendar.key.packageName)
+        assertTrue(settings.settings.value.alwaysAllowedPackages.isEmpty())
+    }
 }

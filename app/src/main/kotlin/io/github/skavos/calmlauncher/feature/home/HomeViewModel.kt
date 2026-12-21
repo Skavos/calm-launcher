@@ -11,6 +11,7 @@ import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.gate.AppOpener
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
+import io.github.skavos.calmlauncher.data.rest.NightRest
 import io.github.skavos.calmlauncher.data.settings.Favorites
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
@@ -62,6 +63,12 @@ class HomeViewModel(
                     favorite.toUi(tools = Favorites.resolve(launcherSettings.tools[favorite.key].orEmpty(), visible))
                 },
                 screenTime = usageText,
+                restLine = NightRest.lineAt(
+                    minuteOfDay = now.hour * 60 + now.minute,
+                    enabled = launcherSettings.nightRestEnabled,
+                    bedtime = launcherSettings.bedtimeMinute,
+                    wake = launcherSettings.wakeMinute,
+                ),
                 isLoaded = true,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), HomeUiState.Initial)

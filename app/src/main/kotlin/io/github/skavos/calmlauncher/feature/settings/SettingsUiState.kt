@@ -25,6 +25,8 @@ data class PackageRowUi(
     val isCollected: Boolean = isChecked,
     /** The app's own category is game, social, video or news: listed first as a suggestion. */
     val isSuggested: Boolean = false,
+    /** Opens without the pause during Nachtruhe too. */
+    val isAlwaysAllowed: Boolean = false,
 )
 
 @Immutable
@@ -49,6 +51,13 @@ data class SettingsUiState(
     val hiddenCount: Int = 0,
     /** Every app for the "Ausgeblendete Apps" page, distracting ones included (greyed). */
     val hideableApps: List<AppRowUi> = emptyList(),
+    val nightRestEnabled: Boolean = false,
+    /** Minutes of the day, for the time pickers. */
+    val bedtimeMinute: Int = 0,
+    val wakeMinute: Int = 0,
+    /** "23:00", "7:00". */
+    val bedtimeLabel: String = "",
+    val wakeLabel: String = "",
 ) {
     val canAddFavorite: Boolean get() = favorites.size < maxFavorites
 

@@ -57,6 +57,8 @@ import io.github.skavos.calmlauncher.core.designsystem.Palette
 import io.github.skavos.calmlauncher.core.gesture.SwipeClassifier
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.rest.RestLine
+import io.github.skavos.calmlauncher.data.rest.RestPhase
 
 /**
  * Stateless home screen: passive viewing area on top (~38 %), thumb-zone favourites and the
@@ -128,6 +130,7 @@ fun HomeScreen(
                 time = state.time,
                 date = state.date,
                 screenTime = state.screenTime,
+                restLine = state.restLine,
                 modifier = Modifier
                     .weight(Dimens.VIEWING_AREA_WEIGHT)
                     .fillMaxWidth(),
@@ -150,7 +153,13 @@ fun HomeScreen(
 
 /** Purely passive: no click targets up here. */
 @Composable
-private fun ViewingArea(time: String, date: String, screenTime: String?, modifier: Modifier = Modifier) {
+private fun ViewingArea(
+    time: String,
+    date: String,
+    screenTime: String?,
+    restLine: RestLine?,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier.padding(horizontal = Dimens.EdgeMargin),
         verticalArrangement = Arrangement.Center,
@@ -170,6 +179,19 @@ private fun ViewingArea(time: String, date: String, screenTime: String?, modifie
             // Neutral information, no judgement: same muted style as the date, no colour coding.
             Text(
                 text = stringResource(R.string.home_screen_time, screenTime),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        if (restLine != null) {
+            Text(
+                text = when (restLine.phase) {
+                    RestPhase.WindDown -> stringResource(R.string.home_rest_wind_down, restLine.minutes)
+                    RestPhase.Night -> stringResource(R.string.home_rest_night, restLine.time)
+                    RestPhase.Morning -> stringResource(R.string.home_rest_morning, restLine.time)
+                    RestPhase.None -> ""
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),

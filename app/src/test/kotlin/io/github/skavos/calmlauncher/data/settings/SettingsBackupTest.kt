@@ -24,6 +24,10 @@ class SettingsBackupTest {
             collectedPackages = setOf("com.mail"),
             hiddenApps = setOf(camera, AppKey.ofShortcut("org.mozilla.firefox", "klarheit", 0)),
             showScreenTime = false,
+            nightRestEnabled = true,
+            bedtimeMinute = 22 * 60 + 30,
+            wakeMinute = 6 * 60 + 45,
+            alwaysAllowedPackages = setOf("com.spotify.music"),
         )
 
         assertEquals(settings, SettingsBackup.decode(SettingsBackup.encode(settings)))

@@ -75,7 +75,7 @@ Store kommen. Calm zeigt dafür unter „Noch einrichten“ die Zeile **„Schal
 - Zusätzlich: **Einstellungen → Akku → Hintergrundnutzungslimits → Nie in Standby versetzte
   Apps → Calm hinzufügen**.
 
-## 5. Calm einstellen (5 Punkte, mehr gibt es nicht)
+## 5. Calm einstellen (sieben Punkte, mehr gibt es nicht)
 
 ### Favoriten (bis zu 6, besser 4–5)
 
@@ -157,11 +157,24 @@ erhalten; sie liegen im Browser, nicht in der Verknüpfung.
 In der App-Liste lange drücken → **„Ausblenden“**. Die App steht dann nicht mehr in der Liste,
 die Suche findet sie aber schon ab dem ersten Buchstaben und ohne Pause. Ideal für alles, was
 du selten brauchst (Einstellungen, Behörden-Apps) und für Apps, die du nur bewusst öffnen
-willst, etwa WhatsApp. Übersicht und Zurückholen: **Mehr → Ausgeblendete Apps**.
+willst, etwa WhatsApp. Übersicht, Auswahl und Zurückholen: **Einstellungen → Ausgeblendete Apps**.
+Ablenkende Apps stehen dort automatisch mit Haken (ausgegraut): Sie sind ohnehin ausgeblendet.
+
+### Nachtruhe
+
+**Einstellungen → Nachtruhe:** einschalten, Schlafenszeit und Aufstehen wählen (z. B.
+23:00 und 7:00) und unter **„Nachts erlaubt“** die Apps ankreuzen, die nachts ohne Pause
+gehen sollen: Wecker/Uhr, Musik, Hörbücher. Telefon und Einstellungen gehen immer.
+
+- Eine halbe Stunde vorher steht auf dem Startbildschirm „In 30 Min. Schlafenszeit“.
+- Ab Schlafenszeit öffnet Calm jede andere App erst nach der Atempause, mit dem Knopf
+  „Handy weglegen“ (sperrt, wenn „Doppeltippen zum Sperren“ an ist).
+- Bis eine halbe Stunde nach dem Aufstehen heißt es „Erst aufstehen“.
+- Stell im Samsung-Modus „Schlafen“ (Abschnitt 6) dieselben Uhrzeiten ein.
 
 ### Mehr
 
-Ausgeblendete Apps, Bildschirmzeit ein/aus, Übersicht der Berechtigungen und **Sicherung**. Eine Sicherung
+Bildschirmzeit ein/aus, Übersicht der Berechtigungen und **Sicherung**. Eine Sicherung
 brauchst du nur bei einem Handywechsel; neu einrichten dauert sonst etwa 3 Minuten.
 
 ## 6. Samsung Modi und Routinen

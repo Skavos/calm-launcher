@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
@@ -31,6 +32,10 @@ class DataStoreSettingsRepository(
                 showScreenTime = prefs[SHOW_SCREEN_TIME] ?: true,
                 collectedPackages = prefs[COLLECTED].orEmpty(),
                 hiddenApps = prefs[HIDDEN].orEmpty().mapTo(HashSet(), ::AppKey),
+                nightRestEnabled = prefs[NIGHT_REST] ?: false,
+                bedtimeMinute = prefs[BEDTIME]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_BEDTIME,
+                wakeMinute = prefs[WAKE]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_WAKE,
+                alwaysAllowedPackages = prefs[ALWAYS_ALLOWED].orEmpty(),
             )
         }
         .distinctUntilChanged()
@@ -87,6 +92,27 @@ class DataStoreSettingsRepository(
         }
     }
 
+    override suspend fun setNightRestEnabled(enabled: Boolean) {
+        dataStore.edit { it[NIGHT_REST] = enabled }
+    }
+
+    override suspend fun setBedtime(minute: Int) {
+        require(minute in 0 until DAY)
+        dataStore.edit { it[BEDTIME] = minute }
+    }
+
+    override suspend fun setWakeTime(minute: Int) {
+        require(minute in 0 until DAY)
+        dataStore.edit { it[WAKE] = minute }
+    }
+
+    override suspend fun setAlwaysAllowed(packageName: String, allowed: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[ALWAYS_ALLOWED].orEmpty()
+            prefs[ALWAYS_ALLOWED] = if (allowed) current + packageName else current - packageName
+        }
+    }
+
     override suspend fun replaceAll(settings: LauncherSettings) {
         dataStore.edit { prefs ->
             prefs.clear()
@@ -98,6 +124,10 @@ class DataStoreSettingsRepository(
             prefs[COLLECTED] = settings.collectedPackages
             prefs[SHOW_SCREEN_TIME] = settings.showScreenTime
             prefs[HIDDEN] = settings.hiddenApps.mapTo(HashSet()) { it.value }
+            prefs[NIGHT_REST] = settings.nightRestEnabled
+            prefs[BEDTIME] = settings.bedtimeMinute
+            prefs[WAKE] = settings.wakeMinute
+            prefs[ALWAYS_ALLOWED] = settings.alwaysAllowedPackages
         }
     }
 
@@ -110,5 +140,10 @@ class DataStoreSettingsRepository(
         val SHOW_SCREEN_TIME = booleanPreferencesKey("show_screen_time")
         val COLLECTED = stringSetPreferencesKey("collected_packages")
         val HIDDEN = stringSetPreferencesKey("hidden_apps")
+        val NIGHT_REST = booleanPreferencesKey("night_rest")
+        val BEDTIME = intPreferencesKey("bedtime_minute")
+        val WAKE = intPreferencesKey("wake_minute")
+        val ALWAYS_ALLOWED = stringSetPreferencesKey("always_allowed_packages")
+        const val DAY = 24 * 60
     }
 }

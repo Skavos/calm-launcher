@@ -178,6 +178,15 @@ shot 09-settings-filled
 tap_text "Mehr"
 shot 10-more
 back
+
+# Only looked at, never switched on: the CI clock may well be inside 23:00 – 7:00.
+log "Night rest"
+tap_text "Nachtruhe"
+shot 10a-night
+tap_text "Schlafenszeit"
+shot 10b-night-time-picker
+tap_text "Abbrechen"
+back
 tap_text "Fertig"
 shot 11-home
 
