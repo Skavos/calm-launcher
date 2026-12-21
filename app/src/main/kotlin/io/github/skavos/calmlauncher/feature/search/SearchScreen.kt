@@ -52,15 +52,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -88,6 +94,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SearchScreen(
     state: SearchUiState,
+    query: String,
     onQueryChange: (String) -> Unit,
     onLaunch: (AppKey) -> Unit,
     onLaunchBestMatch: () -> Unit,
@@ -103,6 +110,21 @@ fun SearchScreen(
     }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    // Browsing the list means the person is done typing: fold the keyboard away so the list
+    // gets the whole screen. Tapping the field brings it back.
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val hideKeyboardOnScroll = remember(keyboard, focusManager) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && available.y != 0f) {
+                    keyboard?.hide()
+                    focusManager.clearFocus()
+                }
+                return Offset.Zero
+            }
+        }
+    }
 
     Column(
         modifier = modifier
@@ -111,7 +133,7 @@ fun SearchScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .imePadding(),
     ) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(hideKeyboardOnScroll)) {
             if (state.isQueryEmpty) {
                 AllAppsList(state = state, actions = actions)
             } else {
@@ -119,7 +141,7 @@ fun SearchScreen(
             }
         }
         SearchField(
-            query = state.query,
+            query = query,
             onQueryChange = onQueryChange,
             onGo = onLaunchBestMatch,
             focusRequester = focusRequester,
@@ -177,6 +199,8 @@ private fun AllAppsList(state: SearchUiState, actions: AppActions) {
     val scope = rememberCoroutineScope()
     var scrubbing by remember { mutableStateOf(false) }
     val fadePx = with(LocalDensity.current) { 32.dp.toPx() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -199,7 +223,13 @@ private fun AllAppsList(state: SearchUiState, actions: AppActions) {
                 // Shield the bar from the back gesture only while it rests or is scrubbed,
                 // never while the list itself scrolls.
                 excludeBackGesture = scrubbing || !listState.isScrollInProgress,
-                onScrubbingChange = { scrubbing = it },
+                onScrubbingChange = {
+                    scrubbing = it
+                    if (it) {
+                        keyboard?.hide()
+                        focusManager.clearFocus()
+                    }
+                },
                 onLetter = { letter ->
                     state.letterPositions[letter]?.let { scope.launch { listState.scrollToItem(it) } }
                 },
@@ -455,6 +485,7 @@ private fun SearchScreenPreview() {
     CalmTheme {
         SearchScreen(
             state = SearchUiState.from("k", apps),
+            query = "k",
             onQueryChange = {},
             onLaunch = {},
             onLaunchBestMatch = {},

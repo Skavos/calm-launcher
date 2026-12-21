@@ -52,6 +52,21 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `go opens the best match for exactly the typed text`() = runTest {
+        val opener = FakeAppOpener()
+        val vm = SearchViewModel(apps, FakeSettingsRepository(), opener)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        vm.onQueryChange("v")
+        vm.onQueryChange("vi")
+
+        assertEquals("vi", vm.query.value)
+        assertEquals("vi", vm.currentState().query)
+        assertTrue(vm.launchBestMatch())
+        assertEquals(listOf(video.key), opener.opened)
+    }
+
+    @Test
     fun `full favourites are reported to the menu`() = runTest {
         val many = (1..Favorites.MAX).map { app("App $it") }
         val vm = SearchViewModel(

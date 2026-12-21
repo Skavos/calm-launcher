@@ -277,8 +277,10 @@ private fun CalmApp(
 
         Screen.Search -> {
             val state by searchViewModel.uiState.collectAsStateWithLifecycle()
+            val query by searchViewModel.query.collectAsStateWithLifecycle()
             SearchScreen(
                 state = state,
+                query = query,
                 onQueryChange = searchViewModel::onQueryChange,
                 onLaunch = { key ->
                     if (key == HubTarget.KEY) {
@@ -291,7 +293,7 @@ private fun CalmApp(
                 onLaunchBestMatch = {
                     if (searchViewModel.launchBestMatch()) {
                         goHome()
-                    } else if (state.showHubEntry) {
+                    } else if (searchViewModel.currentState().showHubEntry) {
                         searchViewModel.clear()
                         screen = Screen.Hub
                     }

@@ -2,15 +2,18 @@ package io.github.skavos.calmlauncher.feature.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.skavos.calmlauncher.data.apps.AppEntry
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.gate.AppOpener
 import io.github.skavos.calmlauncher.data.settings.Favorites
+import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -24,23 +27,42 @@ class SearchViewModel(
     private val opener: AppOpener,
 ) : ViewModel() {
 
-    private val query = MutableStateFlow("")
+    private val _query = MutableStateFlow("")
     private val editLock = Mutex()
 
+    /**
+     * The text field reads this directly. Routing typed text through [uiState] (an asynchronous
+     * combine) lets fast typing overtake the round trip, so letters get lost.
+     */
+    val query: StateFlow<String> = _query
+
+    private val inputs: StateFlow<Pair<List<AppEntry>, LauncherSettings>?> =
+        combine(apps.apps, settings.settings, ::Pair)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), null)
+
     val uiState: StateFlow<SearchUiState> =
-        combine(apps.apps, settings.settings, query) { appList, launcherSettings, q ->
-            SearchUiState.from(q, appList, launcherSettings.distractingPackages, launcherSettings.favorites)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SearchUiState.Initial)
+        combine(inputs.filterNotNull(), _query) { (appList, launcherSettings), q -> stateFor(q, appList, launcherSettings) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SearchUiState.Initial)
+
+    private fun stateFor(q: String, appList: List<AppEntry>, s: LauncherSettings) =
+        SearchUiState.from(q, appList, s.distractingPackages, s.favorites)
+
+    /** The state for exactly the text that is in the field right now, even if [uiState] lags. */
+    fun currentState(): SearchUiState {
+        val (appList, launcherSettings) = inputs.value ?: return uiState.value
+        val q = _query.value
+        return uiState.value.takeIf { it.query == q } ?: stateFor(q, appList, launcherSettings)
+    }
 
     fun onQueryChange(value: String) {
-        query.value = value
+        _query.value = value
     }
 
     /** Opens the app; distracting apps go through the breathing pause. */
     fun launch(key: AppKey): Boolean = opener.open(key)
 
     /** Explicit confirmation (keyboard "Go") opens the best match; there is no auto-launch. */
-    fun launchBestMatch(): Boolean = uiState.value.results.firstOrNull()?.let { opener.open(it.key) } ?: false
+    fun launchBestMatch(): Boolean = currentState().results.firstOrNull()?.let { opener.open(it.key) } ?: false
 
     /** Long-press menu: add to / remove from favourites (appended at the end, never re-sorted). */
     fun toggleFavorite(key: AppKey) {
@@ -61,6 +83,6 @@ class SearchViewModel(
     fun showDetails(key: AppKey): Boolean = apps.showDetails(key)
 
     fun clear() {
-        query.value = ""
+        _query.value = ""
     }
 }
