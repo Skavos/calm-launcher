@@ -32,6 +32,22 @@ UI copy is **German**. Code, comments, commits and this file are English.
    into a memory cache capped at 3 MB.
 4. No `material-icons-extended`. Icons are hand-written monochrome outline vector XMLs.
 
+## Agreed product decisions (override the original briefing)
+
+- Gestures on free home space: **down** = system notification shade, **up** = search + A–Z
+  (PR 2), **left/right** = user-configurable app (default use: right = tasks, left = calendar),
+  **long-press** = settings, **double-tap** = lock (PR 5, accessibility service).
+- Tool pop-ups for a favourite open on **long-press on that favourite** (a horizontal swipe
+  would collide with the side-swipe apps).
+- The silent notification hub is reached deliberately (via search or a configurable gesture),
+  never via a counter or badge.
+- Friction gate (PR 3): 6 s breathing pause with "Was steht danach an?". **"Zurück zum Alltag"
+  is available immediately**; only "Trotzdem öffnen" waits. After "Trotzdem öffnen" the same
+  app is not gated again for a few minutes. With the optional accessibility service enabled,
+  the gate also catches launches from notifications, recents and links.
+- Later candidate: optional per-app greyscale for gated apps (needs WRITE_SECURE_SETTINGS
+  via ADB); otherwise point users to One UI Modes & Routines.
+
 ## Design tokens
 
 - Backgrounds `#0E1012` (night) … `#14171A` (day); text `#E8EAED`, muted `#B4B8BE`.
