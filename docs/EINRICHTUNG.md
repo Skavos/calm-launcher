@@ -104,7 +104,7 @@ MVGO, PayByPhone, Tankerkönig² und My BMW.
 ### Ablenkende Apps (der Kern)
 
 Markierte Apps verschwinden vom Startbildschirm und aus der A–Z-Liste. Du erreichst sie nur,
-indem du mindestens drei Buchstaben tippst. Dann kommt die 6-Sekunden-Atempause:
+indem du mindestens drei Buchstaben tippst. Dann kommt die Atempause, genau ein Atemzug (etwa 10 Sekunden):
 „Zurück zum Alltag“ geht sofort, „Trotzdem öffnen“ erst nach dem Atemzug. Danach hast du
 5 Minuten Ruhe vor der nächsten Pause für dieselbe App.
 

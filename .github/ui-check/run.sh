@@ -240,7 +240,7 @@ adb shell dumpsys gfxinfo "$PKG" reset >/dev/null
 adb shell input keyevent KEYCODE_ENTER
 wait_text "Zurück zum Alltag" 10
 shot 17-gate-start 0.5
-sleep 6
+sleep 11
 log "Frame statistics of the breathing pause"
 frame_stats
 shot 18-gate-ready 0
@@ -292,7 +292,7 @@ tap_field
 adb shell input text "chr"
 adb shell input keyevent KEYCODE_ENTER
 wait_text "Fokuszeit." 10
-sleep 7
+sleep 11
 shot 25-gate-focus 0
 has_text "Trotzdem öffnen" && problem "'Trotzdem öffnen' offered during focus"
 tap_text "Zurück zum Alltag"

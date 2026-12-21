@@ -3,7 +3,7 @@
 A fast, low-stimulus, 100 % offline Android home-screen launcher, tuned for one device:
 Samsung Galaxy S24 FE (6.7", 1080×2340, 120 Hz, One UI 8/9, Android 16–17).
 Two tracks: **functional apps** are frictionless and spatially stable; **distracting apps**
-are invisible and gated by a calm 6-second breathing pause. No streaks, no guilt, no badges.
+are invisible and gated by a calm breathing pause (one breath, ~10 s). No streaks, no guilt, no badges.
 
 UI copy is **German**. Code, comments, commits and this file are English.
 
@@ -39,11 +39,11 @@ UI copy is **German**. Code, comments, commits and this file are English.
   **long-press** = settings, **double-tap** = lock (PR 5, accessibility service).
 - Tool pop-ups for a favourite open on **long-press on that favourite** (a horizontal swipe
   would collide with the side-swipe apps).
-- The silent notification hub is reached deliberately (via search or a configurable gesture),
+- The silent notification hub is reached deliberately (Quick Settings tile "Gesammelt", search or a gesture),
   never via a counter or badge. It collects only distracting apps plus apps the user adds
   ("Still sammeln"); calls, alarms, navigation, media and other ongoing notifications are never
   touched. Opening a distracting app from the hub always goes through the gate.
-- Friction gate (PR 3): 6 s breathing pause with "Was steht danach an?". **"Zurück zum Alltag"
+- Friction gate (PR 3): breathing pause of one full breath (4.5 s in, 5.5 s out, ~10 s; no countdown, the breath is the timer) with "Was steht danach an?". **"Zurück zum Alltag"
   is available immediately**; only "Trotzdem öffnen" waits. After "Trotzdem öffnen" the same
   app is not gated again for a few minutes. With the optional accessibility service enabled,
   the gate also catches launches from notifications, recents and links.

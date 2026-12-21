@@ -15,7 +15,8 @@ import kotlinx.coroutines.launch
 
 /**
  * The breathing pause. "Zurück zum Alltag" is always available immediately; only
- * "Trotzdem öffnen" waits for [pauseMillis] (6 s, the median pause in the one sec field study).
+ * "Trotzdem öffnen" waits for [pauseMillis]: exactly one full breath of the guide (about 10 s;
+ * see [Breath]), so the breath itself shows how long the pause lasts.
  */
 class GateViewModel(
     private val packageName: String,
@@ -56,6 +57,6 @@ class GateViewModel(
     }
 
     companion object {
-        const val PAUSE_MILLIS = 6_000L
+        const val PAUSE_MILLIS = Breath.FIRST_BREATH_MILLIS
     }
 }
