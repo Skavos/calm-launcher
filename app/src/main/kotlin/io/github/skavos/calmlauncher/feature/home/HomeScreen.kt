@@ -26,8 +26,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import io.github.skavos.calmlauncher.R
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
+import io.github.skavos.calmlauncher.core.designsystem.MenuAbove
+import io.github.skavos.calmlauncher.core.designsystem.MenuEntry
 import io.github.skavos.calmlauncher.core.designsystem.Palette
 import io.github.skavos.calmlauncher.core.gesture.SwipeClassifier
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
@@ -194,7 +194,7 @@ private fun ViewingArea(
             // Neutral information, no judgement: same muted style as the date, no colour coding.
             Text(
                 text = stringResource(R.string.home_screen_time, screenTime),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
@@ -202,7 +202,7 @@ private fun ViewingArea(
         if (focusUntil != null) {
             Text(
                 text = stringResource(R.string.home_focus, focusUntil),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
@@ -214,7 +214,7 @@ private fun ViewingArea(
                     RestPhase.Morning -> stringResource(R.string.home_rest_morning, restLine.time)
                     RestPhase.None -> ""
                 },
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
@@ -300,63 +300,29 @@ private fun FavoriteRow(
                 menuOpen = true
             },
         )
-        DropdownMenu(
-            expanded = menuOpen,
-            onDismissRequest = { menuOpen = false },
-            offset = androidx.compose.ui.unit.DpOffset(Dimens.EdgeMargin, 0.dp),
-            shape = RoundedCornerShape(16.dp),
-        ) {
-            favorite.tools.forEach { tool ->
-                DropdownMenuItem(
-                    text = { Text(tool.label, style = MaterialTheme.typography.titleMedium) },
-                    onClick = {
-                        menuOpen = false
-                        onAppClick(tool.key)
-                    },
-                )
+        // Rare actions on top, the related apps last: closest to the thumb and the pressed app.
+        MenuAbove(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            MenuEntry(stringResource(R.string.app_info)) {
+                menuOpen = false
+                onShowDetails(favorite.key)
             }
-            if (favorite.tools.isNotEmpty()) HorizontalDivider()
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = stringResource(
-                            if (favorite.tools.isEmpty()) R.string.home_related_choose else R.string.home_related_edit,
-                        ),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-                onClick = {
+            MenuEntry(stringResource(R.string.search_remove_favorite)) {
+                menuOpen = false
+                onRemoveFavorite(favorite.key)
+            }
+            MenuEntry(
+                stringResource(if (favorite.tools.isEmpty()) R.string.home_related_choose else R.string.home_related_edit),
+            ) {
+                menuOpen = false
+                onEditTools(favorite.key)
+            }
+            if (favorite.tools.isNotEmpty()) HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            favorite.tools.forEach { tool ->
+                MenuEntry(tool.label, primary = true) {
                     menuOpen = false
-                    onEditTools(favorite.key)
-                },
-            )
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = stringResource(R.string.search_remove_favorite),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-                onClick = {
-                    menuOpen = false
-                    onRemoveFavorite(favorite.key)
-                },
-            )
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = stringResource(R.string.app_info),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-                onClick = {
-                    menuOpen = false
-                    onShowDetails(favorite.key)
-                },
-            )
+                    onAppClick(tool.key)
+                }
+            }
         }
     }
 }
