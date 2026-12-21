@@ -10,7 +10,10 @@ das Samsung Galaxy S24 FE.
 - **Privat:** keine Internet-Berechtigung, keine Analyse, Benachrichtigungen nur im
   Arbeitsspeicher.
 
-> Status: frühe Entwicklung (Fundament). Funktionen folgen schrittweise.
+- **Stille Sammlung:** Mitteilungen ausgewählter Apps warten ohne Zähler, bis du sie bewusst
+  aufrufst.
+
+> Einrichtung auf dem Handy: [`docs/EINRICHTUNG.md`](docs/EINRICHTUNG.md).
 
 ## Installation
 
