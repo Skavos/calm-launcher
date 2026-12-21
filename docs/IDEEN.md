@@ -1,0 +1,124 @@
+# Ideen & Fahrplan
+
+Alle gesammelten Ideen mit Bewertung. Maßstab für jede Idee:
+
+- **Fogg (Verhalten = Motivation × Fähigkeit × Auslöser):** Gewolltes leichter machen,
+  Ungewolltes schwerer machen, und vor allem unnötige Auslöser entfernen.
+- **Krug („Don't make me think“):** Jede Funktion muss ohne Erklärung verständlich sein und
+  darf den Startbildschirm nicht voller machen.
+- **Ruhe vor Funktionsumfang:** Calm soll ein stiller Assistent sein. Er meldet sich nur,
+  wenn es zählt, nie mit Zählern, Streaks oder Schuldgefühl.
+- **Harte Regeln:** kein Internet, Benachrichtigungen nur im RAM (siehe `CLAUDE.md`).
+
+Aufwand: S = ein paar Stunden, M = ein Pull-Request, L = mehrere Pull-Requests.
+
+## Reihenfolge
+
+| # | Schritt | Aufwand | Status |
+|---|---------|---------|--------|
+| 1 | Web-Apps (PWAs) wie Klarheit & Kilo, Apps ausblenden, Vorschläge für ablenkende Apps | M | in Arbeit |
+| 2 | Nachtruhe & Aufstehen | M | geplant |
+| 3 | Fokuszeit (nur ausgewählte Apps für X Minuten) | S–M | geplant, nach Test von Curbox |
+| 4 | Frage beim Entsperren („Wofür?“) | M | optional |
+| 5 | Nächster Termin auf dem Startbildschirm | S | geparkt |
+
+## 1 · Web-Apps, Ausblenden, Vorschläge (in Arbeit)
+
+**Web-Apps (PWAs).** Klarheit und Kilo sind Web-Apps, die Firefox als Verknüpfung auf den
+Startbildschirm legt. Ein Launcher muss solche „angehefteten Verknüpfungen“ selbst annehmen;
+Olauncher kann das, Calm bisher nicht. Ohne das fehlen Klarheit und Kilo in Calm, auch als
+Wischziel.
+- Umsetzung: Calm nimmt „Zum Startbildschirm hinzufügen“ aus Firefox an. Die Web-App steht
+  dann in der App-Liste und ist als Favorit oder Wischziel wählbar. Entfernen über langes
+  Drücken.
+- Grenze: Die Atempause arbeitet pro App. Eine Web-App gehört technisch zu Firefox. Solange
+  Firefox nicht als ablenkend markiert ist (deine Entscheidung), ist das egal.
+
+**Apps ausblenden.** Du hast in Olauncher etwa 40 Apps ausgeblendet.
+- Ausgeblendete Apps stehen nicht in der A–Z-Liste. Die Suche findet sie weiterhin, schon ab
+  dem ersten Buchstaben, ohne Pause.
+- Das ist die dritte, mildeste Stufe: *sichtbar* (Liste), *ausgeblendet* (nur Suche),
+  *ablenkend* (Suche ab 3 Buchstaben + Atempause).
+- Bedienung: langes Drücken in der Liste → „Ausblenden“. Alle ausgeblendeten Apps stehen
+  unter Einstellungen → Mehr → Ausgeblendete Apps.
+- Psychologie: Wer die App nicht sieht, wird nicht von ihr angestoßen (Auslöser entfernt).
+  Wer sie braucht, tippt zwei Buchstaben (Fähigkeit bleibt hoch).
+- Dein Gedanke zu WhatsApp passt genau hierher: Eine nützliche App, die man aber impulsiv
+  öffnet, gehört nicht auf den Startbildschirm, sondern hinter die Suche. Dann öffnest du sie,
+  weil du jemandem schreiben willst, nicht weil sie da ist.
+
+**Vorschläge für ablenkende Apps.** Statt eines Sprachmodells (bräuchte Internet oder
+Google-Dienste) nutzt Calm die Kategorie, die jede App selbst angibt: Spiele, Social Media,
+Video, Nachrichten. Auf der Seite „Ablenkende Apps“ stehen diese oben unter „Oft ablenkend“.
+Du entscheidest; nichts wird automatisch markiert. Grenze: Shopping-Apps haben keine eigene
+Kategorie und erscheinen nicht als Vorschlag.
+
+## 2 · Nachtruhe & Aufstehen (geplant)
+
+Ziel: abends ohne Handy einschlafen, morgens erst aufstehen, dann aufs Handy.
+
+- Einstellung: Schlafenszeit und Aufstehzeit (zwei Uhrzeiten), dazu „Immer erlaubt“:
+  Telefon, Uhr/Wecker, Kalender, Musik.
+- **30 Minuten vorher:** eine ruhige Zeile auf dem Startbildschirm („In 30 Min.
+  Schlafenszeit“), keine Benachrichtigung.
+- **Ab Schlafenszeit:** Alle Apps außer „Immer erlaubt“ öffnen nur über die Atempause, mit
+  eigenem Text: „Schlafenszeit. Morgen um 7:00 aufstehen.“ und dem Hauptknopf
+  „Handy weglegen“ (sperrt den Bildschirm).
+- **Morgens bis 30 Min. nach dem Aufstehen:** gleiche Pause mit „Erst aufstehen. Dann
+  Handy.“
+- Kein Verbot, keine Strafe: „Trotzdem öffnen“ bleibt nach der Pause möglich. Das verhindert
+  Trotzreaktionen und dass du Calm aus Frust abschaltest.
+- Psychologie: feste Abendroutine und Umsetzungsabsicht („wenn 23:00, dann Handy weg“);
+  die Pause unterbricht den Autopiloten genau in der kritischsten Zeit.
+- Zusammenspiel mit One UI: Schlafmodus (Nicht stören, AOD aus) unter Modi und Routinen mit
+  denselben Uhrzeiten. Graustufen dort ausschalten, wenn sie dich stören.
+
+## 3 · Fokuszeit (geplant, erst Curbox testen)
+
+„Nur diese Apps für 30 Minuten“, als Selbstverpflichtung (Commitment Device).
+- Technisch klein, weil die Atempause schon alle Wege abfängt; während der Fokuszeit gibt es
+  nur „Zurück“, kein „Trotzdem öffnen“, und einen sichtbaren Endzeitpunkt.
+- Curbox hat das schon. Wenn dir der Fokusmodus von Curbox reicht, sparen wir uns das; zwei
+  Apps, die dasselbe tun, stören sich eher.
+- Ehrlich: Komplett unumgehbar ist das auf Android ohne Geräteinhaber-Rechte nicht (die gibt
+  es nur auf frisch zurückgesetzten Geräten). Die Bedienungshilfe kann man in den Einstellungen
+  abschalten, und neue Fenster erscheinen immer einen Moment, bevor eine Sperre greift.
+
+## 4 · Frage beim Entsperren (optional)
+
+Wie die App „Why? – mindful unlocks“: nach dem Entsperren kurz „Wofür?“ mit wenigen Antworten,
+nach 10 Minuten ein stilles „Noch dabei?“.
+- Wirkt nachweislich, aber nutzt sich ab und nervt, wenn sie bei jedem Entsperren kommt (das
+  hast du selbst erlebt).
+- Ruhigere Variante für Calm: nur in Zeitfenstern (z. B. abends) oder nur bei jedem 3.
+  Entsperren; Antwort mit einem Tipp; keine Statistik mit Bewertung.
+- Empfehlung: erst „Why?“ mit sparsamen Einstellungen wieder testen. Wenn es wirkt, bauen wir
+  die ruhigere Variante ein.
+
+## 5 · Nächster Termin (geparkt)
+
+Calm könnte den nächsten Termin unter dem Datum und in der Atempause zeigen („Danach: 14:00
+Zahnarzt“). Klarheit zeigt Termine und Aufgaben bereits, und Fossify Kalender liegt auf dem
+Wischen. Geparkt, bis es dir im Alltag fehlt.
+
+## Bewusst nicht umgesetzt
+
+| Idee | Warum nicht |
+|------|-------------|
+| Klarheit/Kilo nativ in Calm einbauen | Beides sind Web-Apps mit eigenem Speicher; Klarheit braucht Internet (Nextcloud), Calm hat absichtlich keins. Getrennt bleiben sie schlank und einzeln aktualisierbar. Verbindung: Wischen nach links öffnet Klarheit. |
+| Eigene Kalender-App | Fossify Kalender + DAVx⁵ + Klarheit decken das ab. Ein Kalender ist viel Arbeit ohne Mehrwert. |
+| Links/YouTube Shorts in Calm sperren | Calm müsste dafür ständig den Inhalt aller Apps lesen (Akku, Datenschutz). Curbox (Shorts, einzelne Links) und LeechBlock NG in Firefox (Verzögerungsseite für youtube.com) können das schon. Wichtig: Eine App nur in *einem* Werkzeug bremsen. |
+| Graustufen pro App | Bilder von Menschen, die dir wichtig sind, sollen farbig bleiben. Gestrichen. |
+| Sprachmodell zum Einordnen | Bräuchte Internet oder Google-Dienste. Die App-Kategorie reicht für Vorschläge; entscheiden tust du. |
+| Streaks, Punkte, Ranglisten | Erzeugen Druck und den „jetzt ist es eh egal“-Effekt nach einem schlechten Tag. |
+
+## Empfohlene Aufteilung der Werkzeuge
+
+- **Calm:** ruhiger Startbildschirm, Atempause vor ganzen Apps, gesammelte Benachrichtigungen,
+  später Nachtruhe.
+- **Curbox:** YouTube Shorts und einzelne Links sperren; ggf. Fokusmodus.
+- **Firefox + LeechBlock NG:** Countdown vor youtube.com statt Sperre. YouTube bleibt in
+  Farbe und erreichbar, nur nicht mehr im Autopilot.
+- **Klarheit:** Tagesplanung, Aufgaben, Termine (Wischen nach links).
+- **Fossify Kalender:** Kalender (Wischen nach rechts).
+- **One UI Modi und Routinen:** Schlafmodus mit festen Zeiten.

@@ -101,12 +101,14 @@ fun SearchScreen(
     onToggleFavorite: (AppKey) -> Unit,
     onMarkDistracting: (AppKey) -> Unit,
     onShowDetails: (AppKey) -> Unit,
+    onToggleHidden: (AppKey) -> Unit,
+    onRemoveShortcut: (AppKey) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onClose)
-    val actions = remember(onLaunch, onToggleFavorite, onMarkDistracting, onShowDetails) {
-        AppActions(onLaunch, onToggleFavorite, onMarkDistracting, onShowDetails)
+    val actions = remember(onLaunch, onToggleFavorite, onMarkDistracting, onShowDetails, onToggleHidden, onRemoveShortcut) {
+        AppActions(onLaunch, onToggleFavorite, onMarkDistracting, onShowDetails, onToggleHidden, onRemoveShortcut)
     }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -334,6 +336,8 @@ private class AppActions(
     val onToggleFavorite: (AppKey) -> Unit,
     val onMarkDistracting: (AppKey) -> Unit,
     val onShowDetails: (AppKey) -> Unit,
+    val onToggleHidden: (AppKey) -> Unit,
+    val onRemoveShortcut: (AppKey) -> Unit,
 )
 
 /** Tap opens; long-press offers the few things one does with an app, right where it is. */
@@ -372,13 +376,25 @@ private fun AppRow(
                 }
                 else -> MenuItem(stringResource(R.string.search_favorites_full), enabled = false) {}
             }
-            MenuItem(stringResource(R.string.search_mark_distracting)) {
+            MenuItem(stringResource(if (item.isHidden) R.string.search_unhide else R.string.search_hide)) {
                 menuOpen = false
-                actions.onMarkDistracting(item.key)
+                actions.onToggleHidden(item.key)
             }
-            MenuItem(stringResource(R.string.app_info)) {
-                menuOpen = false
-                actions.onShowDetails(item.key)
+            if (item.isShortcut) {
+                // A web app belongs to the browser: marking it would mark the whole browser.
+                MenuItem(stringResource(R.string.search_remove_shortcut)) {
+                    menuOpen = false
+                    actions.onRemoveShortcut(item.key)
+                }
+            } else {
+                MenuItem(stringResource(R.string.search_mark_distracting)) {
+                    menuOpen = false
+                    actions.onMarkDistracting(item.key)
+                }
+                MenuItem(stringResource(R.string.app_info)) {
+                    menuOpen = false
+                    actions.onShowDetails(item.key)
+                }
             }
         }
     }
@@ -497,6 +513,8 @@ private fun SearchScreenPreview() {
             onToggleFavorite = {},
             onMarkDistracting = {},
             onShowDetails = {},
+            onToggleHidden = {},
+            onRemoveShortcut = {},
             onClose = {},
         )
     }

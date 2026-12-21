@@ -33,10 +33,11 @@ class SettingsViewModel(
             val visible = appList.filterNot { it.key.packageName in distracting }
             val favorites = Favorites.resolve(launcherSettings.favorites, visible)
             val favoriteKeys = favorites.mapTo(HashSet()) { it.key }
+            val hidden = launcherSettings.hiddenApps
             fun labelOf(key: AppKey?) = key?.let { k -> appList.firstOrNull { it.key == k }?.label }
             SettingsUiState(
                 favorites = favorites.map { it.toRow(isFavorite = true) },
-                allApps = visible.map { it.toRow(isFavorite = it.key in favoriteKeys) },
+                allApps = visible.map { it.toRow(isFavorite = it.key in favoriteKeys, isHidden = it.key in hidden) },
                 swipeLeftLabel = labelOf(launcherSettings.swipeLeft),
                 swipeRightLabel = labelOf(launcherSettings.swipeRight),
                 maxFavorites = Favorites.MAX,
@@ -45,13 +46,15 @@ class SettingsViewModel(
                     Favorites.resolve(keys, appList).map { it.key }
                 },
                 maxTools = Favorites.MAX_TOOLS,
-                packages = appList.distinctBy { it.key.packageName }.map {
+                // Web apps belong to the browser's package and are no package rows of their own.
+                packages = appList.filterNot { it.isShortcut }.distinctBy { it.key.packageName }.map {
                     val packageName = it.key.packageName
                     PackageRowUi(
                         packageName = packageName,
                         label = it.label,
                         isChecked = packageName in distracting,
                         isCollected = packageName in launcherSettings.hubPackages,
+                        isSuggested = it.isOftenDistracting,
                     )
                 },
                 collectedCount = appList.mapTo(HashSet()) { it.key.packageName }
@@ -60,6 +63,7 @@ class SettingsViewModel(
                 swipeRightIsHub = launcherSettings.swipeRight == HubTarget.KEY,
                 distractingCount = appList.mapTo(HashSet()) { it.key.packageName }.count { it in distracting },
                 showScreenTime = launcherSettings.showScreenTime,
+                hiddenCount = visible.count { it.key in hidden },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SettingsUiState.Initial)
 
@@ -102,6 +106,15 @@ class SettingsViewModel(
         }
     }
 
+    /** Out of the A–Z list (still found by search), or back in. */
+    fun toggleHidden(key: AppKey) {
+        viewModelScope.launch {
+            editLock.withLock {
+                settings.setHidden(key, key !in settings.settings.first().hiddenApps)
+            }
+        }
+    }
+
     suspend fun exportJson(): String = SettingsBackup.encode(settings.settings.first())
 
     /** Replaces all settings with the backup; false if [text] is no valid Calm backup. */
@@ -138,5 +151,6 @@ class SettingsViewModel(
         }
     }
 
-    private fun AppEntry.toRow(isFavorite: Boolean) = AppRowUi(key, label, isWorkProfile, isFavorite)
+    private fun AppEntry.toRow(isFavorite: Boolean, isHidden: Boolean = false) =
+        AppRowUi(key, label, isWorkProfile, isFavorite, isHidden)
 }

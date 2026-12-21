@@ -22,6 +22,7 @@ class SettingsBackupTest {
             tools = mapOf(tasks to listOf(camera)),
             distractingPackages = setOf("com.video"),
             collectedPackages = setOf("com.mail"),
+            hiddenApps = setOf(camera, AppKey.ofShortcut("org.mozilla.firefox", "klarheit", 0)),
             showScreenTime = false,
         )
 

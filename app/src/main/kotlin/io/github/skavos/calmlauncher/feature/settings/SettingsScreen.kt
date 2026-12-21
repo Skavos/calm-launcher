@@ -62,7 +62,7 @@ data class SetupStatus(
     val hasNotificationAccess: Boolean = true,
 )
 
-private enum class SettingsPage { Main, Favorites, Gestures, Distracting, Collect, More }
+private enum class SettingsPage { Main, Favorites, Gestures, Distracting, Collect, More, Hidden }
 
 /**
  * Settings, kept small on purpose: five entries on the main page, details one level deeper.
@@ -77,11 +77,13 @@ fun SettingsScreen(
     onSetSwipeTarget: (SwipeDirection, AppKey?) -> Unit,
     onToggleDistracting: (String) -> Unit,
     onToggleCollected: (String) -> Unit,
+    onToggleHidden: (AppKey) -> Unit,
     onSetShowScreenTime: (Boolean) -> Unit,
     onSetDefaultHome: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
     onOpenNotificationAccessSettings: () -> Unit,
+    onOpenAppInfo: () -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
     onClose: () -> Unit,
@@ -94,6 +96,7 @@ fun SettingsScreen(
     BackHandler {
         when {
             picking != null -> picking = null
+            page == SettingsPage.Hidden -> page = SettingsPage.More
             page != SettingsPage.Main -> page = SettingsPage.Main
             else -> onClose()
         }
@@ -123,6 +126,7 @@ fun SettingsScreen(
             onOpenAccessibilitySettings = onOpenAccessibilitySettings,
             onOpenUsageAccessSettings = onOpenUsageAccessSettings,
             onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
+            onOpenAppInfo = onOpenAppInfo,
             onClose = onClose,
             modifier = modifier,
         )
@@ -163,6 +167,7 @@ fun SettingsScreen(
             isChecked = { it.isChecked },
             isEnabled = { true },
             onToggle = onToggleDistracting,
+            showSuggestions = true,
             onBack = toMain,
             modifier = modifier,
         )
@@ -186,6 +191,18 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_screen_time),
                     checked = state.showScreenTime,
                     onCheckedChange = onSetShowScreenTime,
+                )
+            }
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_hidden),
+                    value = if (state.hiddenCount == 0) {
+                        stringResource(R.string.settings_none)
+                    } else {
+                        pluralStringResource(R.plurals.settings_hidden_summary, state.hiddenCount, state.hiddenCount)
+                    },
+                    onClick = { page = SettingsPage.Hidden },
+                    showChevron = true,
                 )
             }
             sectionTitle { stringResource(R.string.settings_permissions) }
@@ -213,6 +230,19 @@ fun SettingsScreen(
                 )
             }
         }
+
+        SettingsPage.Hidden -> SettingsList(modifier) {
+            item { Header(stringResource(R.string.settings_hidden), onBack = { page = SettingsPage.More }) }
+            item { MutedText(stringResource(R.string.settings_hidden_hint)) }
+            items(state.allApps, key = { "hidden-${it.key.value}" }) { row ->
+                CheckRow(
+                    label = row.displayLabel(),
+                    checked = row.isHidden,
+                    enabled = true,
+                    onToggle = { onToggleHidden(row.key) },
+                )
+            }
+        }
     }
 }
 
@@ -225,6 +255,7 @@ private fun MainPage(
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
     onOpenNotificationAccessSettings: () -> Unit,
+    onOpenAppInfo: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -255,6 +286,11 @@ private fun MainPage(
                         onOpenNotificationAccessSettings,
                     )
                 }
+            }
+            if (needsLock || needsNotifications) {
+                // Android blocks these two for apps from outside the Play Store until allowed
+                // in Calm's App-Info; without this hint the switch just looks broken.
+                item { SetupRow(R.string.settings_setup_restricted, R.string.settings_setup_restricted_hint, onOpenAppInfo) }
             }
             item { Spacer(Modifier.height(20.dp)) }
         }
@@ -402,18 +438,36 @@ private fun PackagePicker(
     onToggle: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    showSuggestions: Boolean = false,
 ) {
+    // Suggestions come from the apps' own categories; nothing is ticked automatically.
+    val suggested = if (showSuggestions) packages.filter { it.isSuggested } else emptyList()
+    val rest = if (suggested.isEmpty()) packages else packages.filterNot { it.isSuggested }
     SettingsList(modifier) {
         item { Header(title = title, onBack = onBack) }
         item { MutedText(hint) }
-        items(packages, key = { "package-${it.packageName}" }) { row ->
-            CheckRow(
-                label = row.label,
-                checked = isChecked(row),
-                enabled = isEnabled(row),
-                onToggle = { onToggle(row.packageName) },
-            )
+        if (suggested.isNotEmpty()) {
+            sectionTitle { stringResource(R.string.settings_distracting_suggested) }
+            packageRows(suggested, isChecked, isEnabled, onToggle)
+            sectionTitle { stringResource(R.string.settings_all_apps) }
         }
+        packageRows(rest, isChecked, isEnabled, onToggle)
+    }
+}
+
+private fun LazyListScope.packageRows(
+    rows: List<PackageRowUi>,
+    isChecked: (PackageRowUi) -> Boolean,
+    isEnabled: (PackageRowUi) -> Boolean,
+    onToggle: (String) -> Unit,
+) {
+    items(rows, key = { "package-${it.packageName}" }) { row ->
+        CheckRow(
+            label = row.label,
+            checked = isChecked(row),
+            enabled = isEnabled(row),
+            onToggle = { onToggle(row.packageName) },
+        )
     }
 }
 
@@ -686,11 +740,13 @@ private fun SettingsScreenPreview() {
             onSetSwipeTarget = { _, _ -> },
             onToggleDistracting = {},
             onToggleCollected = {},
+            onToggleHidden = {},
             onSetShowScreenTime = {},
             onSetDefaultHome = {},
             onOpenAccessibilitySettings = {},
             onOpenUsageAccessSettings = {},
             onOpenNotificationAccessSettings = {},
+            onOpenAppInfo = {},
             onExport = {},
             onImport = {},
             onClose = {},

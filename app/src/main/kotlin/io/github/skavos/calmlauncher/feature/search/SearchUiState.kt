@@ -12,6 +12,10 @@ data class SearchItemUi(
     val label: String,
     val isWorkProfile: Boolean = false,
     val isFavorite: Boolean = false,
+    /** Not in the A–Z list; shown only when typed. */
+    val isHidden: Boolean = false,
+    /** A web app pinned from the browser: "Entfernen" instead of "App-Info". */
+    val isShortcut: Boolean = false,
 )
 
 @Immutable
@@ -42,11 +46,20 @@ data class SearchUiState(
             apps: List<AppEntry>,
             distractingPackages: Set<String> = emptySet(),
             favorites: List<AppKey> = emptyList(),
+            hiddenApps: Set<AppKey> = emptySet(),
         ): SearchUiState {
             val isDistracting = { app: AppEntry -> app.key.packageName in distractingPackages }
             val favoriteSet = favorites.toHashSet()
-            fun AppEntry.toItem() = SearchItemUi(key, label, isWorkProfile, isFavorite = key in favoriteSet)
-            val all = apps.filterNot(isDistracting).map { it.toItem() }
+            fun AppEntry.toItem() = SearchItemUi(
+                key = key,
+                label = label,
+                isWorkProfile = isWorkProfile,
+                isFavorite = key in favoriteSet,
+                isHidden = key in hiddenApps,
+                isShortcut = isShortcut,
+            )
+            // Hidden apps leave the browsable list but stay one or two letters away.
+            val all = apps.filterNot { isDistracting(it) || it.key in hiddenApps }.map { it.toItem() }
             return SearchUiState(
                 query = query,
                 calculation = Calculator.evaluate(query)?.let(Calculator::format),

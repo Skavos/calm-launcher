@@ -14,6 +14,7 @@ das Samsung Galaxy S24 FE.
   aufrufst.
 
 > Einrichtung auf dem Handy: [`docs/EINRICHTUNG.md`](docs/EINRICHTUNG.md).
+> Ideen und Fahrplan: [`docs/IDEEN.md`](docs/IDEEN.md).
 
 ## Installation
 
