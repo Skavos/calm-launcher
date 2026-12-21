@@ -25,4 +25,16 @@ class SearchUiStateTest {
         assertEquals("Kilo", SearchUiState.from("kil", apps).results.first().label)
         assertEquals("2,5", SearchUiState.from("10/4", apps).calculation)
     }
+
+    @Test
+    fun `distracting apps are never listed and need a deliberate query`() {
+        val distracting = setOf(apps[1].key.packageName) // Bitwarden stands in for a distracting app
+        val browse = SearchUiState.from("", apps, distracting)
+        assertEquals(listOf("Aegis", "Kalender", "Kilo"), browse.allApps.map { it.label })
+
+        assertTrue(SearchUiState.from("b", apps, distracting).results.isEmpty())
+        assertTrue(SearchUiState.from("bi", apps, distracting).results.isEmpty())
+        assertTrue(SearchUiState.from("twa", apps, distracting).results.isEmpty()) // substring only
+        assertEquals(listOf("Bitwarden"), SearchUiState.from("bit", apps, distracting).results.map { it.label })
+    }
 }

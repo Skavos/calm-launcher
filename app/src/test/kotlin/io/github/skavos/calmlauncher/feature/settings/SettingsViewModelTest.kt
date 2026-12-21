@@ -104,4 +104,35 @@ class SettingsViewModelTest {
         vm.toggleTool(calendar.key, tools.first().key)
         assertEquals(Favorites.MAX_TOOLS - 1, settings.settings.value.tools.getValue(calendar.key).size)
     }
+
+    @Test
+    fun `marking an app as distracting hides it from favourites and the app list`() = runTest {
+        val settings = FakeSettingsRepository(LauncherSettings(favorites = listOf(camera.key, tasks.key)))
+        val vm = SettingsViewModel(apps, settings)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        vm.toggleDistracting(camera.key.packageName)
+
+        val state = vm.uiState.value
+        assertEquals(setOf(camera.key.packageName), settings.settings.value.distractingPackages)
+        assertEquals(listOf("Tasks"), state.favorites.map { it.label })
+        assertEquals(listOf("Kalender", "Tasks"), state.allApps.map { it.label })
+        assertEquals(1, state.distractingCount)
+        assertTrue(state.packages.single { it.label == "Kamera" }.isChecked)
+
+        vm.toggleDistracting(camera.key.packageName)
+        assertEquals(emptySet<String>(), settings.settings.value.distractingPackages)
+        // The stored favourite comes back unchanged.
+        assertEquals(listOf("Kamera", "Tasks"), vm.uiState.value.favorites.map { it.label })
+    }
+
+    @Test
+    fun `screen time can be switched off`() = runTest {
+        val settings = FakeSettingsRepository()
+        val vm = SettingsViewModel(apps, settings)
+
+        vm.setShowScreenTime(false)
+
+        assertFalse(settings.settings.value.showScreenTime)
+    }
 }

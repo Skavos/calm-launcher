@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No event types and no window content: the service only performs global actions. -->
+<!--
+    Only window-state changes (which app is in front) and no window content: enough to show the
+    breathing pause for distracting apps opened outside Calm, and to perform global actions.
+-->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagDefault"
     android:canRetrieveWindowContent="false"
     android:description="@string/accessibility_service_description"
     android:isAccessibilityTool="false"
-    android:notificationTimeout="100" />
+    android:notificationTimeout="50" />

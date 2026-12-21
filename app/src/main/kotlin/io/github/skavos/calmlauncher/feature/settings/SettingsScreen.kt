@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,8 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,7 +36,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -48,18 +53,37 @@ fun SettingsScreen(
     state: SettingsUiState,
     isDefaultHome: Boolean,
     isAccessibilityServiceEnabled: Boolean,
+    hasUsageAccess: Boolean,
     onToggleFavorite: (AppKey) -> Unit,
     onMoveFavorite: (AppKey, Int) -> Unit,
     onSetSwipeTarget: (SwipeDirection, AppKey?) -> Unit,
     onSetDefaultHome: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
+    onToggleDistracting: (String) -> Unit,
+    onSetShowScreenTime: (Boolean) -> Unit,
+    onOpenUsageAccessSettings: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var picking by rememberSaveable { mutableStateOf<SwipeDirection?>(null) }
+    var pickingDistracting by rememberSaveable { mutableStateOf(false) }
 
     BackHandler {
-        if (picking != null) picking = null else onClose()
+        when {
+            picking != null -> picking = null
+            pickingDistracting -> pickingDistracting = false
+            else -> onClose()
+        }
+    }
+
+    if (pickingDistracting) {
+        DistractingPicker(
+            packages = state.packages,
+            onToggle = onToggleDistracting,
+            onDone = { pickingDistracting = false },
+            modifier = modifier,
+        )
+        return
     }
 
     val target = picking
@@ -116,6 +140,33 @@ fun SettingsScreen(
             )
         }
 
+        sectionTitle { stringResource(R.string.settings_distraction_title) }
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_distracting_apps),
+                value = if (state.distractingCount == 0) {
+                    stringResource(R.string.settings_distracting_none)
+                } else {
+                    pluralStringResource(R.plurals.settings_distracting_count, state.distractingCount, state.distractingCount)
+                },
+                onClick = { pickingDistracting = true },
+            )
+        }
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_usage_access),
+                value = stringResource(if (hasUsageAccess) R.string.settings_usage_access_on else R.string.settings_usage_access_off),
+                onClick = onOpenUsageAccessSettings,
+            )
+        }
+        item {
+            SwitchRow(
+                title = stringResource(R.string.settings_show_screen_time),
+                checked = state.showScreenTime,
+                onCheckedChange = onSetShowScreenTime,
+            )
+        }
+
         sectionTitle { stringResource(R.string.settings_accessibility_title) }
         item {
             ValueRow(
@@ -166,6 +217,23 @@ fun ToolEditorScreen(
                 enabled = checked || canAdd,
                 onToggle = { onToggleTool(favorite, app.key) },
             )
+        }
+    }
+}
+
+/** Marks whole packages as distracting (track 2). Checked apps disappear from all lists. */
+@Composable
+private fun DistractingPicker(
+    packages: List<PackageRowUi>,
+    onToggle: (String) -> Unit,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SettingsList(modifier) {
+        item { Header(title = stringResource(R.string.settings_distracting_apps), onDone = onDone) }
+        item { MutedText(stringResource(R.string.settings_distracting_hint)) }
+        items(packages, key = { "distracting-${it.packageName}" }) { row ->
+            CheckRow(label = row.label, checked = row.isChecked, enabled = true, onToggle = { onToggle(row.packageName) })
         }
     }
 }
@@ -307,6 +375,11 @@ private fun RowIcon(@DrawableRes icon: Int, description: String, enabled: Boolea
 
 @Composable
 private fun AppCheckRow(app: AppRowUi, enabled: Boolean, onToggle: () -> Unit) {
+    CheckRow(label = app.displayLabel(), checked = app.isFavorite, enabled = enabled, onToggle = onToggle)
+}
+
+@Composable
+private fun CheckRow(label: String, checked: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     Row(
         modifier = Modifier
             .padding(start = Dimens.EdgeMargin, end = 12.dp)
@@ -316,7 +389,7 @@ private fun AppCheckRow(app: AppRowUi, enabled: Boolean, onToggle: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = app.displayLabel(),
+            text = label,
             style = MaterialTheme.typography.titleMedium,
             color = if (enabled) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -324,13 +397,43 @@ private fun AppCheckRow(app: AppRowUi, enabled: Boolean, onToggle: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
         Checkbox(
-            checked = app.isFavorite,
+            checked = checked,
             onCheckedChange = null, // the whole row is the touch target
             enabled = enabled,
             colors = CheckboxDefaults.colors(
                 checkedColor = MaterialTheme.colorScheme.onBackground,
                 uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 checkmarkColor = MaterialTheme.colorScheme.background,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .padding(start = Dimens.EdgeMargin, end = Dimens.EdgeMargin)
+            .fillMaxWidth()
+            .heightIn(min = Dimens.RowHeight)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = null, // the whole row is the touch target
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = MaterialTheme.colorScheme.background,
+                checkedTrackColor = MaterialTheme.colorScheme.onBackground,
+                uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                uncheckedTrackColor = MaterialTheme.colorScheme.background,
+                uncheckedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ),
         )
     }
@@ -358,11 +461,15 @@ private fun SettingsScreenPreview() {
             ),
             isDefaultHome = false,
             isAccessibilityServiceEnabled = false,
+            hasUsageAccess = false,
             onToggleFavorite = {},
             onMoveFavorite = { _, _ -> },
             onSetSwipeTarget = { _, _ -> },
             onSetDefaultHome = {},
             onOpenAccessibilitySettings = {},
+            onToggleDistracting = {},
+            onSetShowScreenTime = {},
+            onOpenUsageAccessSettings = {},
             onClose = {},
         )
     }

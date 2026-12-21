@@ -14,6 +14,14 @@
     <!-- Fallback for pulling down the notification shade (normal permission). -->
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
 
+    <!--
+        Screen time on the home screen and in the breathing pause. Granted by the user under
+        "Nutzungszugriff"; read on-device only.
+    -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
     <!-- Package visibility for LauncherApps: only launchable activities, never QUERY_ALL_PACKAGES. -->
     <queries>
         <intent>
@@ -50,9 +58,21 @@
         </activity>
 
         <!--
-            Optional, user-enabled service. Receives no accessibility events and cannot read
-            window content; it only performs global actions (notification shade now, screen
-            lock and app gate later).
+            The breathing pause. Own task, never in recents, gone as soon as it is left.
+        -->
+        <activity
+            android:name=".feature.gate.GateActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:taskAffinity="io.github.skavos.calmlauncher.gate" />
+
+        <!--
+            Optional, user-enabled service. Receives only window-state changes (which app is in
+            front) and cannot read window content. Used for global actions and to show the
+            breathing pause for distracting apps opened from notifications, recents or links.
         -->
         <service
             android:name=".data.system.CalmAccessibilityService"

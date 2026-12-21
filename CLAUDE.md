@@ -102,7 +102,8 @@ full job log (the check-run id is the job id) and grep for `What went wrong`:
 `gh api repos/Skavos/calm-launcher/actions/jobs/<id>/logs > <scratchpad>/ci.log`.
 Pure-Kotlin logic (no `android.*`/`androidx.*` imports except `@Immutable`) can also be
 compiled and tested locally with a downloaded `kotlinc` + JUnit jars from Maven Central;
-ViewModels, Compose and Android code are only verified in CI.
+ViewModels also run there with two tiny stubs (`androidx.lifecycle.ViewModel` with a
+`viewModelScope` on `Dispatchers.Main.immediate`); Compose and Android code are only verified in CI.
 
 Only report a step as done once CI is green.
 

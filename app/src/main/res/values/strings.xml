@@ -9,6 +9,15 @@
     <string name="home_search">Suchen</string>
     <string name="home_tools_edit">Werkzeuge bearbeiten</string>
     <string name="home_tools_add">Werkzeuge hinzufügen</string>
+    <string name="home_screen_time">%1$s Bildschirmzeit</string>
+
+    <!-- Gate (breathing pause) -->
+    <string name="gate_inhale">Einatmen</string>
+    <string name="gate_exhale">Ausatmen</string>
+    <string name="gate_question">Was steht danach an?</string>
+    <string name="gate_usage_today">%1$s heute: %2$s</string>
+    <string name="gate_back">Zurück zum Alltag</string>
+    <string name="gate_open_anyway">Trotzdem öffnen</string>
 
     <!-- Search -->
     <string name="search_hint">App suchen oder rechnen</string>
@@ -30,10 +39,22 @@
     <string name="settings_swipe_right">Wisch nach rechts</string>
     <string name="settings_swipe_left">Wisch nach links</string>
     <string name="settings_swipe_none">Nichts</string>
+    <string name="settings_distraction_title">Ablenkung</string>
+    <string name="settings_distracting_apps">Ablenkende Apps</string>
+    <string name="settings_distracting_none">Keine ausgewählt</string>
+    <plurals name="settings_distracting_count">
+        <item quantity="one">%1$d App · nur über die Suche, mit Atempause</item>
+        <item quantity="other">%1$d Apps · nur über die Suche, mit Atempause</item>
+    </plurals>
+    <string name="settings_distracting_hint">Markierte Apps verschwinden vom Startbildschirm und aus der App-Liste. Du erreichst sie nur, wenn du mindestens drei Buchstaben ihres Namens tippst – und dann nach einer kurzen Atempause.</string>
+    <string name="settings_usage_access">Nutzungszugriff</string>
+    <string name="settings_usage_access_on">Erteilt</string>
+    <string name="settings_usage_access_off">Fehlt · nötig für die Bildschirmzeit</string>
+    <string name="settings_show_screen_time">Bildschirmzeit anzeigen</string>
     <string name="settings_accessibility_title">Bedienungshilfe</string>
     <string name="settings_accessibility_service">Calm-Dienst</string>
     <string name="settings_accessibility_on">Aktiv</string>
-    <string name="settings_accessibility_off">Aus · zieht die Benachrichtigungen zuverlässig herunter</string>
+    <string name="settings_accessibility_off">Aus · für die Benachrichtigungsleiste und die Atempause auch bei Benachrichtigungen, Links und „Zuletzt verwendet“</string>
     <string name="settings_all_apps">Alle Apps</string>
     <string name="app_label_work">%1$s · Arbeit</string>
 
@@ -41,5 +62,5 @@
     <string name="action_move_down">Nach unten</string>
     <string name="action_remove">Entfernen</string>
 
-    <string name="accessibility_service_description">Erlaubt Calm, die Benachrichtigungsleiste herunterzuziehen. Calm liest dabei keine Bildschirminhalte.</string>
+    <string name="accessibility_service_description">Erlaubt Calm, die Benachrichtigungsleiste herunterzuziehen und die Atempause zu zeigen, wenn eine ablenkende App auf anderem Weg geöffnet wird – etwa über eine Benachrichtigung oder einen Link. Calm erfährt dafür nur, welche App gerade im Vordergrund ist: keine Bildschirminhalte, keine Eingaben. Nichts verlässt das Gerät.</string>
 </resources>

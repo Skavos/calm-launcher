@@ -123,6 +123,7 @@ fun HomeScreen(
             ViewingArea(
                 time = state.time,
                 date = state.date,
+                screenTime = state.screenTime,
                 modifier = Modifier
                     .weight(Dimens.VIEWING_AREA_WEIGHT)
                     .fillMaxWidth(),
@@ -144,7 +145,7 @@ fun HomeScreen(
 
 /** Purely passive: no click targets up here. */
 @Composable
-private fun ViewingArea(time: String, date: String, modifier: Modifier = Modifier) {
+private fun ViewingArea(time: String, date: String, screenTime: String?, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.padding(horizontal = Dimens.EdgeMargin),
         verticalArrangement = Arrangement.Center,
@@ -160,6 +161,15 @@ private fun ViewingArea(time: String, date: String, modifier: Modifier = Modifie
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (screenTime != null) {
+            // Neutral information, no judgement: same muted style as the date, no colour coding.
+            Text(
+                text = stringResource(R.string.home_screen_time, screenTime),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
     }
 }
 
@@ -321,6 +331,7 @@ private fun HomeScreenPreview() {
                 favorites = listOf("Telefon", "Kamera", "Karten", "Notizen", "Signal", "Musik").map {
                     FavoriteUi(AppKey.of("preview.$it", "Main", 0), it)
                 },
+                screenTime = "1 Std. 12 Min.",
                 isLoaded = true,
             ),
             showDefaultHomeHint = false,
