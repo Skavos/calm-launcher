@@ -56,7 +56,7 @@ feature/<area>/      UiState + ViewModel + stateless composables
   predictive back enabled; back on the home screen is consumed.
 - Versions only in `gradle/libs.versions.toml`. Add a library only when code uses it and
   nothing in the platform/AndroidX already covers it.
-- SDKs: compileSdk 37, **targetSdk 36** (deliberate; raise only with a reviewed behaviour-change
+- SDKs: compileSdk 37.2 (Compose needs ≥ 37.1), **targetSdk 36** (deliberate; raise only with a reviewed behaviour-change
   check), minSdk 35. Java/Kotlin bytecode target 17, built with JDK 21.
 
 ## Way of working

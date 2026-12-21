@@ -32,6 +32,8 @@ val releaseKeystorePath: String? = providers.environmentVariable("KEYSTORE_PATH"
 android {
     namespace = "io.github.skavos.calmlauncher"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    // Compose 1.13 requires compiling against Android API 37.1+.
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "io.github.skavos.calmlauncher"
