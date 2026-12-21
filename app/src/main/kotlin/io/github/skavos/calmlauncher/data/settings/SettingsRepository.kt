@@ -21,4 +21,7 @@ interface SettingsRepository {
     suspend fun setShowScreenTime(show: Boolean)
 
     suspend fun setCollected(packageName: String, collected: Boolean)
+
+    /** Replaces everything at once (backup import). */
+    suspend fun replaceAll(settings: LauncherSettings)
 }
