@@ -71,6 +71,9 @@ class HomeViewModel(
         opener.open(key)
     }
 
+    /** Double tap on free space. Returns false if locking needs the accessibility service. */
+    fun onDoubleTap(): Boolean = systemActions.lockScreen()
+
     /** Performs the swipe; returns where the UI should navigate, if anywhere. */
     fun onSwipe(direction: SwipeDirection): HomeNavigation? {
         when (direction) {

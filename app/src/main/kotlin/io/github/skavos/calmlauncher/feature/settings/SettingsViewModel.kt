@@ -8,6 +8,7 @@ import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import io.github.skavos.calmlauncher.data.settings.Favorites
+import io.github.skavos.calmlauncher.data.settings.SettingsBackup
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -99,6 +100,19 @@ class SettingsViewModel(
                 settings.setCollected(packageName, packageName !in current.collectedPackages)
             }
         }
+    }
+
+    suspend fun exportJson(): String = SettingsBackup.encode(settings.settings.first())
+
+    /** Replaces all settings with the backup; false if [text] is no valid Calm backup. */
+    suspend fun importJson(text: String): Boolean {
+        val imported = try {
+            SettingsBackup.decode(text)
+        } catch (e: IllegalArgumentException) {
+            return false
+        }
+        editLock.withLock { settings.replaceAll(imported) }
+        return true
     }
 
     fun setShowScreenTime(show: Boolean) {

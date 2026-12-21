@@ -92,7 +92,8 @@ feature/<area>/      UiState + ViewModel + stateless composables
 The cloud sandbox has **no Android SDK** and cannot reach Google Maven — do not try to
 install either. Verification happens in GitHub Actions:
 
-- `.github/workflows/ci.yml` (pull requests + pushes to master): `./gradlew assembleDebug testDebugUnitTest lintDebug`.
+- `.github/workflows/ci.yml` (pull requests + pushes to master): `./gradlew assembleDebug testDebugUnitTest lintDebug`,
+  then an unsigned R8 `assembleRelease`.
   Feature-branch pushes only run CI through their PR, so open the PR right after the first push.
 - `.github/workflows/release.yml` (tags `v*` or manual): signed R8 release →
   GitHub release asset `calm-launcher-vX.Y.Z.apk` (installed/updated via Obtainium).

@@ -66,6 +66,8 @@ fun SettingsScreen(
     onOpenUsageAccessSettings: () -> Unit,
     onToggleCollected: (String) -> Unit,
     onOpenNotificationAccessSettings: () -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -227,6 +229,22 @@ fun SettingsScreen(
                     if (isAccessibilityServiceEnabled) R.string.settings_accessibility_on else R.string.settings_accessibility_off,
                 ),
                 onClick = onOpenAccessibilitySettings,
+            )
+        }
+
+        sectionTitle { stringResource(R.string.settings_backup_title) }
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_export),
+                value = stringResource(R.string.settings_export_hint),
+                onClick = onExport,
+            )
+        }
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_import),
+                value = stringResource(R.string.settings_import_hint),
+                onClick = onImport,
             )
         }
 
@@ -535,6 +553,8 @@ private fun SettingsScreenPreview() {
             onOpenUsageAccessSettings = {},
             onToggleCollected = {},
             onOpenNotificationAccessSettings = {},
+            onExport = {},
+            onImport = {},
             onClose = {},
         )
     }

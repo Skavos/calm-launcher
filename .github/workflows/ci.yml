@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   build:
-    name: Build, test & lint (debug)
+    name: Build, test & lint
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -36,6 +36,10 @@ jobs:
 
       - name: Assemble, unit-test and lint
         run: ./gradlew assembleDebug testDebugUnitTest lintDebug --stacktrace
+
+      # Unsigned R8 build: catches shrinker problems before a release tag does.
+      - name: Assemble release (R8, unsigned)
+        run: ./gradlew assembleRelease --stacktrace
 
       - name: Upload test and lint reports
         if: always()

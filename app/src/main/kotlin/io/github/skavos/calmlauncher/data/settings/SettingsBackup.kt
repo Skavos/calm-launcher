@@ -1,0 +1,81 @@
+package io.github.skavos.calmlauncher.data.settings
+
+import io.github.skavos.calmlauncher.data.apps.AppKey
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+
+/**
+ * Human-readable JSON backup of all settings, written and read through the system file picker
+ * (the user decides where it goes; Calm itself has no network access). Unknown fields are
+ * ignored so that older versions can read newer files.
+ */
+object SettingsBackup {
+
+    private const val FORMAT = "calm-settings"
+    const val VERSION = 1
+
+    fun encode(settings: LauncherSettings): String {
+        val json = JSONObject()
+            .put("format", FORMAT)
+            .put("version", VERSION)
+            .put("favorites", JSONArray(settings.favorites.map { it.value }))
+            .put("swipeLeft", settings.swipeLeft?.value ?: JSONObject.NULL)
+            .put("swipeRight", settings.swipeRight?.value ?: JSONObject.NULL)
+            .put(
+                "tools",
+                JSONObject().apply {
+                    settings.tools.toSortedMap(compareBy { it.value }).forEach { (favorite, tools) ->
+                        put(favorite.value, JSONArray(tools.map { it.value }))
+                    }
+                },
+            )
+            .put("distractingPackages", JSONArray(settings.distractingPackages.sorted()))
+            .put("collectedPackages", JSONArray(settings.collectedPackages.sorted()))
+            .put("showScreenTime", settings.showScreenTime)
+        return json.toString(2)
+    }
+
+    /** @throws IllegalArgumentException if [text] is not a Calm settings file. */
+    fun decode(text: String): LauncherSettings {
+        val json = try {
+            JSONObject(text)
+        } catch (e: JSONException) {
+            throw IllegalArgumentException("Not JSON", e)
+        }
+        require(json.optString("format") == FORMAT) { "Not a Calm settings file" }
+        require(json.optInt("version", 0) in 1..VERSION) { "Unsupported version" }
+        val defaults = LauncherSettings()
+        val tools = json.optJSONObject("tools")?.let { obj ->
+            obj.keys().asSequence().associate { favorite -> AppKey(favorite) to obj.optJSONArray(favorite).appKeys() }
+                .filterKeys { it.isValid() }
+                .filterValues { it.isNotEmpty() }
+        }.orEmpty()
+        return LauncherSettings(
+            favorites = json.optJSONArray("favorites").appKeys().take(Favorites.MAX),
+            swipeLeft = json.optKey("swipeLeft"),
+            swipeRight = json.optKey("swipeRight"),
+            tools = tools.mapValues { (_, list) -> list.take(Favorites.MAX_TOOLS) },
+            distractingPackages = json.optJSONArray("distractingPackages").strings().toSet(),
+            collectedPackages = json.optJSONArray("collectedPackages").strings().toSet(),
+            showScreenTime = json.optBoolean("showScreenTime", defaults.showScreenTime),
+        )
+    }
+
+    private fun JSONArray?.strings(): List<String> {
+        if (this == null) return emptyList()
+        return (0 until length()).mapNotNull { optString(it, "").takeIf(String::isNotBlank) }
+    }
+
+    private fun JSONArray?.appKeys(): List<AppKey> = strings().map(::AppKey).filter { it.isValid() }.distinct()
+
+    private fun JSONObject.optKey(name: String): AppKey? =
+        if (isNull(name)) null else optString(name, "").takeIf(String::isNotBlank)?.let(::AppKey)?.takeIf { it.isValid() }
+
+    /** "package/activity#serial" with non-empty package and activity. */
+    private fun AppKey.isValid(): Boolean {
+        val slash = value.indexOf('/')
+        val hash = value.lastIndexOf('#')
+        return slash > 0 && hash > slash + 1 && value.substring(hash + 1).toLongOrNull() != null
+    }
+}

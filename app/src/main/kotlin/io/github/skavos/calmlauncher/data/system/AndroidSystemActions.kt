@@ -16,6 +16,9 @@ class AndroidSystemActions(private val context: Context) : SystemActions {
         CalmAccessibilityService.performGlobal(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS) ||
             expandViaStatusBarManager()
 
+    override fun lockScreen(): Boolean =
+        CalmAccessibilityService.performGlobal(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
+
     @SuppressLint("DiscouragedPrivateApi")
     private fun expandViaStatusBarManager(): Boolean = try {
         val statusBar = context.getSystemService(StatusBarManager::class.java)

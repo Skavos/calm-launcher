@@ -1,0 +1,231 @@
+# Calm einrichten – Schritt für Schritt (Galaxy S24 FE, One UI 8/9)
+
+Dauer: etwa 20 Minuten. Menünamen können je nach One-UI-Version leicht abweichen. Wenn du
+einen Eintrag nicht findest, nutze die Suche oben in den Einstellungen.
+
+---
+
+## 1. Erste Version veröffentlichen (einmalig, auf GitHub)
+
+1. Prüfe unter **github.com/Skavos/calm-launcher → Settings → Secrets and variables → Actions**
+   im Reiter **Secrets**, dass diese vier Einträge existieren:
+   - `KEYSTORE_BASE64`
+   - `KEYSTORE_PASSWORD`
+   - `KEY_ALIAS`
+   - `KEY_PASSWORD`
+
+   Einträge unter *Variables* oder unter *Environments* zählen nicht.
+2. **Actions → Release → Run workflow**, Version z. B. `0.1.0` eintragen, starten.
+3. Nach etwa 5 Minuten liegt unter **Releases** die Datei `calm-launcher-v0.1.0.apk`.
+
+Für jedes spätere Update: dasselbe mit einer höheren Version (`0.1.1`, `0.2.0` …).
+Obtainium findet sie dann von selbst.
+
+## 2. Obtainium installieren – die Update-Zentrale
+
+Obtainium installiert Apps direkt aus GitHub-Releases und meldet Updates.
+
+1. Lade Obtainium von **github.com/ImranR98/Obtainium/releases**. Nimm die APK mit `arm64-v8a`
+   im Namen.
+2. Öffne die APK. Android fragt nach der Erlaubnis, *unbekannte Apps* zu installieren: einmal
+   für den Browser erlauben.
+3. In Obtainium: **App hinzufügen** → URL `https://github.com/Skavos/calm-launcher` →
+   **Hinzufügen** → **Installieren**. Obtainium braucht dafür ebenfalls einmal die
+   Installationserlaubnis.
+4. In den Obtainium-Einstellungen das Update-Intervall auf z. B. täglich setzen.
+
+> Die „Calm Dev“-APKs aus den CI-Läufen brauchst du nicht. Sie sind nur Test-Builds und
+> laufen parallel zur echten App.
+
+## 3. Calm als Startbildschirm festlegen
+
+- Calm öffnen und auf **„Als Startbildschirm festlegen“** tippen, **oder**
+- **Einstellungen → Apps → Standard-Apps auswählen → Startbildschirm → Calm**.
+
+Den O-Launcher kannst du eine Woche als Notfall behalten und danach deinstallieren.
+
+## 4. Berechtigungen (alles optional, alles bleibt auf dem Gerät)
+
+Calm hat **keine Internet-Berechtigung**. Keine Berechtigung sendet also etwas irgendwohin.
+
+| Was | Wofür | Wo |
+|---|---|---|
+| **Calm-Dienst** (Bedienungshilfe) | Doppeltippen zum Sperren (Fingerabdruck bleibt aktiv), Benachrichtigungsleiste per Wisch nach unten, Atempause auch bei Öffnen über Benachrichtigung, Link oder „Zuletzt verwendet“ | **Einstellungen → Bedienungshilfen → Installierte Apps → Calm → Ein** |
+| **Nutzungszugriff** | Bildschirmzeit unter dem Datum und in der Atempause | in Calm: **Einstellungen → Nutzungszugriff** |
+| **Mitteilungszugriff** | Stille Sammlung („Gesammelte Mitteilungen“) | in Calm: **Einstellungen → Mitteilungszugriff** |
+
+**Ist der Calm-Dienst ausgegraut** („Eingeschränkte Einstellung“)?
+
+1. **Einstellungen → Apps → Calm** öffnen.
+2. Oben rechts auf **⋮** tippen und **„Eingeschränkte Einstellungen zulassen“** wählen.
+3. Danach den Dienst erneut einschalten.
+
+**Wichtig bei Samsung: Akku-Ausnahme.** One UI beendet Hintergrunddienste sonst gern.
+
+- **Einstellungen → Apps → Calm → Akku → „Nicht eingeschränkt“**.
+- Zusätzlich: **Einstellungen → Akku → Hintergrundnutzungslimits → Nie in Standby versetzte
+  Apps → Calm hinzufügen**.
+
+## 5. Calm einstellen
+
+Lange auf eine freie Stelle des Startbildschirms drücken → **Einstellungen**.
+
+### Gesten
+
+- **Wisch nach rechts** (Finger von links nach rechts) → **Kalender**, wie bisher.
+- **Wisch nach links** → **Klarheit**.
+- Wisch nach oben → Suche + A–Z. Wisch nach unten → Benachrichtigungsleiste.
+  Doppeltippen → sperren.
+
+> **Klarheit taucht nicht in der App-Liste auf?** Calm sieht nur echte installierte Apps.
+> Installiere die PWA über **Chrome oder Samsung Internet → „App installieren“**. So entsteht
+> eine richtige App. Eine reine Verknüpfung („Zum Startbildschirm hinzufügen“) sieht Calm
+> nicht.
+
+### Favoriten (höchstens 7, besser 4–5)
+
+Nur Werkzeuge, die du **aktiv und mit Absicht** nutzt, z. B. Telefon, Maps, AnkiDroid, Kilo.
+Die Reihenfolge bleibt so, wie du sie festlegst; Calm sortiert nie nach Nutzung.
+Die Muskelerinnerung ist ein Teil der Ruhe.
+
+### Werkzeuge (langes Drücken auf einen Favoriten)
+
+Verwandte Apps als kleines Pop-up, statt sie alle als Favoriten zu haben. Zum Beispiel
+**Maps** mit MVGO, PayByPhone, Tankerkönig² und My BMW.
+
+### Ablenkende Apps (der Kern)
+
+Markierte Apps verschwinden vom Startbildschirm und aus der A–Z-Liste. Du erreichst sie nur,
+indem du mindestens drei Buchstaben tippst. Dann kommt die 6-Sekunden-Atempause:
+„Zurück zum Alltag“ geht sofort, „Trotzdem öffnen“ erst nach dem Atemzug. Danach hast du
+5 Minuten Ruhe vor der nächsten Pause für dieselbe App.
+
+Kandidaten aus deiner App-Liste:
+
+- **Firefox**: der Browser ist die größte Hintertür.
+- **Trade Republic**: Kurse checken ist ein klassischer Zwangs-Check.
+- **Geotrivia**.
+- **Gemini**, falls du dort ins Plaudern kommst.
+- Alles mit Feed: Social Media, Video, News.
+
+Nicht markieren: Bitwarden, Aegis, ING, PayPal, Wallet, Telefon, Kalender, Klarheit.
+
+> Mitteilungen ablenkender Apps landen automatisch still in der Sammlung. Für Trade Republic
+> heißt das: Push-Freigaben (z. B. bei einem Login auf einem neuen Gerät) findest du dann
+> unter „Gesammelte Mitteilungen“.
+
+### Mitteilungen still sammeln
+
+**Still sammeln** nimmt weitere Apps auf, deren Mitteilungen nicht stören sollen, aber nicht
+verloren gehen dürfen, z. B. PayPal-Werbung, Spotify oder Shopping-Apps. Anrufe, Wecker,
+Navigation und laufende Medien bleiben **immer** sichtbar.
+
+- Die Sammlung öffnest du, indem du in der Suche **„Mit…“** tippst.
+- Oder du legst sie auf eine Wischgeste.
+- Es gibt keinen Zähler und kein Badge.
+- Die Sammlung liegt nur im Arbeitsspeicher; nach einem Neustart ist sie leer.
+
+**Nie sammeln:** Bitwarden, Aegis, ING, Telefon, WhatsApp-Einzelchats (2FA und Menschen).
+
+### Sicherung
+
+**Einstellungen exportieren** legt eine JSON-Datei ab, z. B. in „Eigene Dateien“. Nach einem
+Handywechsel stellst du mit **Importieren** alles wieder her.
+
+---
+
+## 6. Samsung Modi und Routinen
+
+**Einstellungen → Modi und Routinen.**
+
+### Modus „Schlafen“ (wichtigster Modus)
+
+- **Zeitplan:** z. B. 22:00–6:30, also etwa 60 Minuten vor dem Zubettgehen beginnen.
+- **Nicht stören: an.** Ausnahmen: *Favoriten-Kontakte* und *wiederholte Anrufer*, damit
+  Notfälle durchkommen.
+- **Graustufen: an.** Ohne Farbe verlieren Feeds und Thumbnails sofort an Reiz.
+- **Augenkomfortschutz: an**, **Always On Display: aus**.
+
+### Modus „Arbeit“ oder „Fokus“ (falls du feste Fokuszeiten hast)
+
+- Nicht stören mit erlaubten Apps: Telefon, Kalender, Klarheit.
+- Optional Graustufen.
+- Auslöser: Uhrzeit oder Ort, z. B. Büro, Bibliothek.
+
+### Routine „Ablenkung in Grau“ (der stärkste Zusatz zu Calm)
+
+- **Wenn:** *App geöffnet* → dieselben Apps, die du in Calm als ablenkend markiert hast.
+- **Dann:** *Graustufen ein*. Findest du die Aktion nicht, tippe im Aktionsmenü
+  „Graustufen“ in die Suche; sie steckt meist unter „Anzeige“ oder „Bedienungshilfen“.
+- Beim Verlassen der App stellt One UI die Farbe automatisch wieder her.
+- So wirken die Atempause und die farblose App zusammen.
+
+### Routine „Morgen ohne Feed“ (optional)
+
+- **Wenn:** Uhrzeit 6:30–8:00.
+- **Dann:** Graustufen bleiben an und Nicht stören bleibt an.
+- Die erste Stunde gehört dir, nicht den Apps.
+
+---
+
+## 7. Weitere Einstellungen am Handy
+
+**Benachrichtigungen – der größte einzelne Hebel:**
+
+- **Einstellungen → Benachrichtigungen → App-Benachrichtigungen:** alles **aus**, außer
+  Telefon, Nachrichten, WhatsApp, Kalender, Klarheit-Erinnerungen und Banking/2FA.
+- **WhatsApp:** Gruppen stummschalten. In WhatsApp unter *Benachrichtigungen* die
+  Gruppen-Töne aus, Einzelchats an.
+- **Einstellungen → Benachrichtigungen → Erweiterte Einstellungen → App-Symbol-Kennzeichen:
+  aus.** Keine roten Punkte, auch nicht anderswo.
+- **Sperrbildschirm-Benachrichtigungen:** „Inhalte ausblenden“ oder „Nur Symbole“. Wer nicht
+  lesen kann, entsperrt seltener „nur kurz“.
+- **Pop-up-Stil:** „Kurz“ statt „Detailliert“.
+
+**Anzeige und Bedienung:**
+
+- **Einstellungen → Anzeige → Edge-Panels: aus.** Das ist eine Abkürzung zu Ablenkung.
+- **Always On Display:** aus, oder „Nur bei Tippen anzeigen“.
+- **Einstellungen → Erweiterte Funktionen → Seitentaste:** Gedrückt halten →
+  „Ausschalt-Menü“ statt Assistent, falls du Gemini nicht ständig brauchst.
+
+**Digital Wellbeing** (Einstellungen → Digital Wellbeing und Kindersicherung):
+
+- Für 1–2 Apps, bei denen die Atempause nicht reicht, einen **App-Timer** setzen, z. B.
+  20 Minuten Firefox pro Tag.
+
+---
+
+## 8. Die größten Hebel – verhaltenspsychologisch
+
+1. **Auslöser entfernen.** Fast jede ungeplante Handynutzung beginnt mit einem äußeren Reiz:
+   Ton, Vibration, roter Punkt. Benachrichtigungen fast auf null zu setzen wirkt stärker als
+   jede Willenskraft.
+2. **Reibung an der richtigen Stelle.** Ablenkende Apps sind unsichtbar und brauchen eine
+   Atempause; Werkzeuge öffnen sofort. Schon wenige Sekunden Verzögerung reichen, damit aus
+   einem Reflex eine Entscheidung wird. Die Frage „Was steht danach an?“ lenkt den Blick auf
+   die eigentliche Absicht.
+3. **Farbe raus, wo es zählt.** Graustufen am Abend und in ablenkenden Apps nehmen Feeds viel
+   von ihrem Belohnungsreiz.
+4. **Schlafzimmer ohne Handy.** Lade es abends außerhalb des Schlafzimmers und nutze einen
+   einfachen Wecker. Das verbessert gleichzeitig Schlaf, Morgen und Abend.
+5. **Ersatzhandlung bereitlegen.** Leg dir für die typischen Momente (Warten, Langeweile,
+   Aufschieben) etwas Konkretes zurecht: Buch (Openreads), AnkiDroid-Karten, kurz aufstehen
+   oder die nächste Aufgabe in Klarheit öffnen.
+6. **Stabile Orte.** Favoriten, Gesten und Reihenfolge nicht ständig ändern. Muskelerinnerung
+   macht Werkzeuge schnell und lässt keine Suchschleifen entstehen.
+7. **Kein Streak, keine Schuld.** Calm zählt nichts und lobt nichts. Wenn du doch in einem
+   Feed landest: zurück zum Alltag, ohne Drama.
+
+---
+
+## 9. Zu deinen Apps
+
+- **Kalender:** Der Samsung-Kalender funktioniert. Wenn du es noch ruhiger willst:
+  **Fossify Calendar** (offline, Open Source, sehr schlicht).
+- **Aufgaben:** **Klarheit** passt perfekt als Linkswisch. Bitte als echte App installieren,
+  siehe oben.
+- **Browser:** Firefox als ablenkend markieren. Für Recherche bewusst über die Suche öffnen.
+- **Dateien, Rechner, Galerie:** keine Favoriten nötig. Die Suche findet sie mit wenigen
+  Buchstaben, z. B. „tas“ → Taschenrechner. Einfache Rechnungen gehen direkt in der Suche,
+  z. B. „12,5*3“.

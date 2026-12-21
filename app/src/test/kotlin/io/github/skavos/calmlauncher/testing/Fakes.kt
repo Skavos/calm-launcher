@@ -56,6 +56,10 @@ class FakeSettingsRepository(initial: LauncherSettings = LauncherSettings()) : S
         settings.update { it.copy(showScreenTime = show) }
     }
 
+    override suspend fun replaceAll(settings: LauncherSettings) {
+        this.settings.value = settings
+    }
+
     override suspend fun setCollected(packageName: String, collected: Boolean) {
         settings.update {
             it.copy(
@@ -92,5 +96,14 @@ class FakeSystemActions : SystemActions {
     override fun expandNotifications(): Boolean {
         expandCount++
         return true
+    }
+
+    var canLock = true
+    var lockCount = 0
+        private set
+
+    override fun lockScreen(): Boolean {
+        if (canLock) lockCount++
+        return canLock
     }
 }

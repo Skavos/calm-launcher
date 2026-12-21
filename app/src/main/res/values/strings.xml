@@ -10,6 +10,7 @@
     <string name="home_tools_edit">Werkzeuge bearbeiten</string>
     <string name="home_tools_add">Werkzeuge hinzufügen</string>
     <string name="home_screen_time">%1$s Bildschirmzeit</string>
+    <string name="home_lock_needs_service">Doppeltippen sperrt den Bildschirm, sobald der Calm-Dienst in den Bedienungshilfen aktiv ist.</string>
 
     <!-- Gate (breathing pause) -->
     <string name="gate_inhale">Einatmen</string>
@@ -73,7 +74,16 @@
     <string name="settings_accessibility_title">Bedienungshilfe</string>
     <string name="settings_accessibility_service">Calm-Dienst</string>
     <string name="settings_accessibility_on">Aktiv</string>
-    <string name="settings_accessibility_off">Aus · für die Benachrichtigungsleiste und die Atempause auch bei Benachrichtigungen, Links und „Zuletzt verwendet“</string>
+    <string name="settings_accessibility_off">Aus · für Doppeltippen zum Sperren, die Benachrichtigungsleiste und die Atempause auch bei Benachrichtigungen, Links und „Zuletzt verwendet“</string>
+    <string name="settings_backup_title">Sicherung</string>
+    <string name="settings_export">Einstellungen exportieren</string>
+    <string name="settings_export_hint">Als JSON-Datei an einem Ort deiner Wahl</string>
+    <string name="settings_import">Einstellungen importieren</string>
+    <string name="settings_import_hint">Ersetzt alle aktuellen Einstellungen</string>
+    <string name="settings_export_done">Einstellungen exportiert.</string>
+    <string name="settings_import_done">Einstellungen importiert.</string>
+    <string name="settings_backup_failed">Das hat nicht geklappt. Ist das eine Calm-Sicherung?</string>
+    <string name="settings_export_file_name">calm-einstellungen.json</string>
     <string name="settings_all_apps">Alle Apps</string>
     <string name="app_label_work">%1$s · Arbeit</string>
 
@@ -81,5 +91,5 @@
     <string name="action_move_down">Nach unten</string>
     <string name="action_remove">Entfernen</string>
 
-    <string name="accessibility_service_description">Erlaubt Calm, die Benachrichtigungsleiste herunterzuziehen und die Atempause zu zeigen, wenn eine ablenkende App auf anderem Weg geöffnet wird – etwa über eine Benachrichtigung oder einen Link. Calm erfährt dafür nur, welche App gerade im Vordergrund ist: keine Bildschirminhalte, keine Eingaben. Nichts verlässt das Gerät.</string>
+    <string name="accessibility_service_description">Erlaubt Calm, per Doppeltippen den Bildschirm zu sperren (der Fingerabdruck bleibt aktiv), die Benachrichtigungsleiste herunterzuziehen und die Atempause zu zeigen, wenn eine ablenkende App auf anderem Weg geöffnet wird – etwa über eine Benachrichtigung oder einen Link. Calm erfährt dafür nur, welche App gerade im Vordergrund ist: keine Bildschirminhalte, keine Eingaben. Nichts verlässt das Gerät.</string>
 </resources>

@@ -79,6 +79,19 @@ class DataStoreSettingsRepository(
         }
     }
 
+    override suspend fun replaceAll(settings: LauncherSettings) {
+        dataStore.edit { prefs ->
+            prefs.clear()
+            prefs[FAVORITES] = SettingsCodec.encodeKeys(settings.favorites)
+            settings.swipeLeft?.let { prefs[SWIPE_LEFT] = it.value }
+            settings.swipeRight?.let { prefs[SWIPE_RIGHT] = it.value }
+            prefs[TOOLS] = SettingsCodec.encodeTools(settings.tools)
+            prefs[DISTRACTING] = settings.distractingPackages
+            prefs[COLLECTED] = settings.collectedPackages
+            prefs[SHOW_SCREEN_TIME] = settings.showScreenTime
+        }
+    }
+
     private companion object {
         val FAVORITES = stringPreferencesKey("favorites")
         val SWIPE_LEFT = stringPreferencesKey("swipe_left")
