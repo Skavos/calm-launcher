@@ -18,6 +18,8 @@ data class SearchItemUi(
     val isShortcut: Boolean = false,
     /** The user gave it a name of their own: "Umbenennen" also offers the original back. */
     val isRenamed: Boolean = false,
+    /** Found only by a deliberate query; "Als ablenkend markieren" would change nothing. */
+    val isDistracting: Boolean = false,
 )
 
 @Immutable
@@ -62,6 +64,7 @@ data class SearchUiState(
                 isHidden = key in hiddenApps,
                 isShortcut = isShortcut,
                 isRenamed = key in renamedApps,
+                isDistracting = isDistracting(this),
             )
             // Hidden apps leave the browsable list but stay one or two letters away.
             val all = apps.filterNot { isDistracting(it) || it.key in hiddenApps }.map { it.toItem() }

@@ -85,4 +85,17 @@ class HubViewModelTest {
         assertTrue(viewModel().open("m1", mail.key.packageName))
         assertEquals(listOf(mail.key), opener.opened)
     }
+
+    @Test
+    fun `a delete can be taken back once`() = runTest {
+        hub.add(HubNotification("m1", mail.key.packageName, "Rechnung", "", 0))
+        hub.add(HubNotification("v1", video.key.packageName, "Neu", "", 1))
+        val vm = viewModel()
+
+        vm.clearApp(mail.key.packageName)
+        assertEquals(listOf("v1"), hub.notifications.value.map { it.key })
+        assertTrue(vm.undoClear())
+        assertEquals(listOf("v1", "m1"), hub.notifications.value.map { it.key })
+        assertFalse(vm.undoClear())
+    }
 }

@@ -342,7 +342,11 @@ private fun HomeRow(
             .padding(horizontal = Dimens.EdgeMargin)
             .fillMaxWidth()
             .height(Dimens.RowHeight)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+            .combinedClickable(
+                onLongClickLabel = if (onLongClick != null) stringResource(R.string.row_menu) else null,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(

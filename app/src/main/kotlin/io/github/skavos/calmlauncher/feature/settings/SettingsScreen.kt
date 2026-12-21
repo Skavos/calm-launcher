@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import io.github.skavos.calmlauncher.R
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
+import io.github.skavos.calmlauncher.core.designsystem.PrimaryButton
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.focus.CurboxGroup
@@ -568,13 +569,21 @@ private fun FocusPage(
             }
             if (focus.stopRefused) item { MutedText(stringResource(R.string.settings_focus_stop_refused)) }
         } else {
+            // The page's one main action looks like it (same pill as "Zurück zum Alltag").
             item {
-                ValueRow(
-                    title = stringResource(R.string.settings_focus_start),
-                    value = focus.overnightUntil?.let { stringResource(R.string.settings_focus_start_overnight, it) }
-                        ?: stringResource(R.string.settings_focus_summary, focus.minutes),
-                    onClick = onStart,
-                )
+                Column(
+                    modifier = Modifier.padding(horizontal = Dimens.EdgeMargin, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    PrimaryButton(text = stringResource(R.string.settings_focus_start), onClick = onStart)
+                    Text(
+                        text = focus.overnightUntil?.let { stringResource(R.string.settings_focus_start_overnight, it) }
+                            ?: stringResource(R.string.settings_focus_summary, focus.minutes),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
             }
         }
         if (!focus.tileAdded) {

@@ -109,6 +109,7 @@ indem du mindestens drei Buchstaben tippst. Dann kommt die Atempause, genau ein 
 
 Auch hier geht es direkt in der App-Liste: **lange drücken → „Als ablenkend markieren“**.
 Am besten genau in dem Moment, in dem du merkst, dass dich eine App schon wieder reinzieht.
+Danebengetippt? Unten erscheint kurz **„Rückgängig“**.
 
 Kandidaten aus deiner App-Liste:
 
@@ -135,6 +136,7 @@ Navigation und laufende Medien bleiben **immer** sichtbar.
 - Oder in der Suche **„Ben“** tippen, oder auf eine Wischgeste legen.
 - Es gibt keinen Zähler und kein Badge.
 - Die Sammlung liegt nur im Arbeitsspeicher; nach einem Neustart ist sie leer.
+- Gelöscht ist gelöscht – außer du tippst gleich danach auf **„Rückgängig“**.
 
 **Nie sammeln:** Bitwarden, Aegis, ING, Telefon, WhatsApp-Einzelchats (2FA und Menschen).
 

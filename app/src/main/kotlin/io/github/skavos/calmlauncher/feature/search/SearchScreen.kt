@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -34,11 +33,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -80,12 +78,14 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import io.github.skavos.calmlauncher.R
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
-import io.github.skavos.calmlauncher.core.designsystem.MenuText
+import io.github.skavos.calmlauncher.core.designsystem.MenuAbove
+import io.github.skavos.calmlauncher.core.designsystem.MenuEntry
+import io.github.skavos.calmlauncher.core.designsystem.UndoSnackbarHost
+import io.github.skavos.calmlauncher.core.designsystem.offerUndo
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import io.github.skavos.calmlauncher.data.settings.SettingsCodec
@@ -108,6 +108,7 @@ fun SearchScreen(
     onLaunchBestMatch: () -> Unit,
     onToggleFavorite: (AppKey) -> Unit,
     onMarkDistracting: (AppKey) -> Unit,
+    onUndoMarkDistracting: (AppKey) -> Unit,
     onShowDetails: (AppKey) -> Unit,
     onToggleHidden: (AppKey) -> Unit,
     onRemoveShortcut: (AppKey) -> Unit,
@@ -117,9 +118,20 @@ fun SearchScreen(
 ) {
     BackHandler(onBack = onClose)
     var renaming by remember { mutableStateOf<SearchItemUi?>(null) }
-    val actions = remember(onLaunch, onToggleFavorite, onMarkDistracting, onShowDetails, onToggleHidden, onRemoveShortcut) {
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val undoLabel = stringResource(R.string.undo)
+    val currentUndo by rememberUpdatedState(onUndoMarkDistracting)
+    // The app vanishes from the list at once; say where it went and offer the way back.
+    val markWithUndo: (AppKey, String) -> Unit = remember(onMarkDistracting, undoLabel) {
+        { key, message ->
+            onMarkDistracting(key)
+            scope.launch { snackbar.offerUndo(message, undoLabel) { currentUndo(key) } }
+        }
+    }
+    val actions = remember(onLaunch, onToggleFavorite, markWithUndo, onShowDetails, onToggleHidden, onRemoveShortcut) {
         AppActions(
-            onLaunch, onToggleFavorite, onMarkDistracting, onShowDetails, onToggleHidden, onRemoveShortcut,
+            onLaunch, onToggleFavorite, markWithUndo, onShowDetails, onToggleHidden, onRemoveShortcut,
             onRename = { item -> renaming = item },
         )
     }
@@ -164,6 +176,10 @@ fun SearchScreen(
             } else {
                 ResultList(state = state, actions = actions)
             }
+            UndoSnackbarHost(
+                hostState = snackbar,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp),
+            )
         }
         SearchField(
             query = query,
@@ -357,7 +373,8 @@ private fun AlphabetBar(
 private class AppActions(
     val onLaunch: (AppKey) -> Unit,
     val onToggleFavorite: (AppKey) -> Unit,
-    val onMarkDistracting: (AppKey) -> Unit,
+    /** Key and the confirmation to show ("YouTube ist jetzt ablenkend"). */
+    val onMarkDistracting: (AppKey, String) -> Unit,
     val onShowDetails: (AppKey) -> Unit,
     val onToggleHidden: (AppKey) -> Unit,
     val onRemoveShortcut: (AppKey) -> Unit,
@@ -374,68 +391,60 @@ private fun AppRow(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
+    val label = item.displayLabel()
     Box(modifier) {
         ResultRow(
-            text = item.displayLabel(),
+            text = label,
             onClick = { actions.onLaunch(item.key) },
             onLongClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 menuOpen = true
             },
         )
-        DropdownMenu(
-            expanded = menuOpen,
-            onDismissRequest = { menuOpen = false },
-            offset = DpOffset(Dimens.EdgeMargin, 0.dp),
-            shape = RoundedCornerShape(16.dp),
-        ) {
-            when {
-                item.isFavorite -> MenuItem(stringResource(R.string.search_remove_favorite)) {
-                    menuOpen = false
-                    actions.onToggleFavorite(item.key)
-                }
-                canAddFavorite -> MenuItem(stringResource(R.string.search_add_favorite)) {
-                    menuOpen = false
-                    actions.onToggleFavorite(item.key)
-                }
-                else -> MenuItem(stringResource(R.string.search_favorites_full), enabled = false) {}
-            }
-            MenuItem(stringResource(if (item.isHidden) R.string.search_unhide else R.string.search_hide)) {
-                menuOpen = false
-                actions.onToggleHidden(item.key)
-            }
-            MenuItem(stringResource(R.string.search_rename)) {
-                menuOpen = false
-                actions.onRename(item)
-            }
+        // Same menu as on the home screen: above the pressed app, rare entries on top,
+        // the favourite toggle last, right above the thumb.
+        MenuAbove(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             if (item.isShortcut) {
                 // A web app belongs to the browser: marking it would mark the whole browser.
-                MenuItem(stringResource(R.string.search_remove_shortcut)) {
+                MenuEntry(stringResource(R.string.search_remove_shortcut)) {
                     menuOpen = false
                     actions.onRemoveShortcut(item.key)
                 }
             } else {
-                MenuItem(stringResource(R.string.search_mark_distracting)) {
-                    menuOpen = false
-                    actions.onMarkDistracting(item.key)
-                }
-                MenuItem(stringResource(R.string.app_info)) {
+                MenuEntry(stringResource(R.string.app_info)) {
                     menuOpen = false
                     actions.onShowDetails(item.key)
                 }
+                if (!item.isDistracting) {
+                    val marked = stringResource(R.string.search_marked_distracting, label)
+                    MenuEntry(stringResource(R.string.search_mark_distracting)) {
+                        menuOpen = false
+                        actions.onMarkDistracting(item.key, marked)
+                    }
+                }
+            }
+            MenuEntry(stringResource(R.string.search_rename)) {
+                menuOpen = false
+                actions.onRename(item)
+            }
+            MenuEntry(stringResource(if (item.isHidden) R.string.search_unhide else R.string.search_hide)) {
+                menuOpen = false
+                actions.onToggleHidden(item.key)
+            }
+            when {
+                item.isFavorite -> MenuEntry(stringResource(R.string.search_remove_favorite)) {
+                    menuOpen = false
+                    actions.onToggleFavorite(item.key)
+                }
+                canAddFavorite -> MenuEntry(stringResource(R.string.search_add_favorite)) {
+                    menuOpen = false
+                    actions.onToggleFavorite(item.key)
+                }
+                // Muted but readable (not Material's 38 % disabled grey): it explains, it is no button.
+                else -> MenuEntry(stringResource(R.string.search_favorites_full), enabled = false) {}
             }
         }
     }
-}
-
-@Composable
-private fun MenuItem(text: String, enabled: Boolean = true, onClick: () -> Unit) {
-    DropdownMenuItem(
-        text = { Text(text, style = MenuText.Secondary) },
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.heightIn(min = 52.dp),
-    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -452,7 +461,12 @@ private fun ResultRow(
             .padding(start = Dimens.EdgeMargin, end = Dimens.EdgeMargin + 16.dp)
             .fillMaxWidth()
             .height(Dimens.RowHeight)
-            .combinedClickable(onClickLabel = onClickLabel, onClick = onClick, onLongClick = onLongClick),
+            .combinedClickable(
+                onClickLabel = onClickLabel,
+                onLongClickLabel = if (onLongClick != null) stringResource(R.string.row_menu) else null,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(
@@ -575,6 +589,7 @@ private fun SearchScreenPreview() {
             onLaunchBestMatch = {},
             onToggleFavorite = {},
             onMarkDistracting = {},
+            onUndoMarkDistracting = {},
             onShowDetails = {},
             onToggleHidden = {},
             onRemoveShortcut = {},

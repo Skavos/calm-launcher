@@ -44,4 +44,7 @@ class HubViewModel(
     fun clearApp(packageName: String) = hub.clearPackage(packageName)
 
     fun clearAll() = hub.clear()
+
+    /** "Rückgängig" right after a delete: brings back what it removed. */
+    fun undoClear(): Boolean = hub.undoLastRemoval()
 }

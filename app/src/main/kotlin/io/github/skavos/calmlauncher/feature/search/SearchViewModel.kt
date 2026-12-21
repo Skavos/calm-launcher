@@ -83,6 +83,11 @@ class SearchViewModel(
         viewModelScope.launch { settings.setDistracting(key.packageName, true) }
     }
 
+    /** "Rückgängig" right after [markDistracting]: the app is back in the list. */
+    fun unmarkDistracting(key: AppKey) {
+        viewModelScope.launch { settings.setDistracting(key.packageName, false) }
+    }
+
     fun showDetails(key: AppKey): Boolean = apps.showDetails(key)
 
     /** Long-press menu: out of the A–Z list (still found by search), or back in. */
