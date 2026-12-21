@@ -1,11 +1,6 @@
 package io.github.skavos.calmlauncher.feature.gate
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,10 +23,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -44,9 +40,6 @@ import androidx.compose.ui.unit.dp
 import io.github.skavos.calmlauncher.R
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
-import kotlinx.coroutines.delay
-
-private const val BREATH_HALF_MILLIS = 3_000
 
 @Composable
 fun GateScreen(
@@ -111,30 +104,29 @@ fun GateScreen(
     }
 }
 
-/** One slow breath per 6 s: 3 s in, 3 s out. Drawn in the draw phase only. */
+/**
+ * Breathing guide (see [Breath]). Circle and label share one clock: raw frame time, which,
+ * unlike Compose animations, is not stretched by the system animation scale. With faster or
+ * reduced animations in One UI, the old animation ran ahead of the label. The circle is
+ * read in the draw phase only; the label recomposes only when the phase changes.
+ */
 @Composable
 private fun BreathingCircle() {
-    val transition = rememberInfiniteTransition(label = "breath")
-    val scale by transition.animateFloat(
-        initialValue = 0.55f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(BREATH_HALF_MILLIS, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "breathScale",
-    )
-    var inhale by remember { mutableStateOf(true) }
+    val elapsed = remember { mutableLongStateOf(0L) }
     LaunchedEffect(Unit) {
+        val start = withFrameMillis { it }
         while (true) {
-            delay(BREATH_HALF_MILLIS.toLong())
-            inhale = !inhale
+            withFrameMillis { elapsed.longValue = it - start }
         }
     }
+    val inhale by remember { derivedStateOf { Breath.isInhaling(elapsed.longValue) } }
     val ring = MaterialTheme.colorScheme.onSurfaceVariant
     val fill = MaterialTheme.colorScheme.surfaceContainer
     Box(
         modifier = Modifier
             .size(220.dp)
             .drawBehind {
-                val radius = size.minDimension / 2f * scale
+                val radius = size.minDimension / 2f * Breath.scale(elapsed.longValue)
                 drawCircle(color = fill, radius = radius)
                 drawCircle(color = ring, radius = radius, style = Stroke(width = 1.5.dp.toPx()))
             },
