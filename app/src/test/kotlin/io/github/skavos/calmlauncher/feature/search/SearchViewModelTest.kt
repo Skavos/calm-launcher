@@ -123,4 +123,20 @@ class SearchViewModelTest {
         assertEquals((others + maps).map { it.key }, settings.settings.value.favorites)
     }
 
+
+    @Test
+    fun `rename stores a name of one's own and resetting brings the original back`() = runTest {
+        val settings = FakeSettingsRepository(LauncherSettings())
+        val vm = SearchViewModel(apps, settings, FakeAppOpener())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        vm.rename(maps.key, "  Karten ")
+        assertEquals(mapOf(maps.key to "Karten"), settings.settings.value.customLabels)
+        assertTrue(vm.uiState.value.allApps.single { it.key == maps.key }.isRenamed)
+
+        vm.rename(maps.key, null)
+        assertEquals(emptyMap<AppKey, String>(), settings.settings.value.customLabels)
+        assertFalse(vm.uiState.value.allApps.single { it.key == maps.key }.isRenamed)
+    }
 }
+

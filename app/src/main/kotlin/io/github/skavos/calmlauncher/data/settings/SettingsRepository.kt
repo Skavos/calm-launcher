@@ -26,6 +26,9 @@ interface SettingsRepository {
 
     suspend fun setHidden(app: AppKey, hidden: Boolean)
 
+    /** Renames [app] in Calm; null or blank restores the app's own name. */
+    suspend fun setCustomLabel(app: AppKey, label: String?)
+
     suspend fun setNightRestEnabled(enabled: Boolean)
 
     /** Minutes of the day (0..1439). */

@@ -440,6 +440,7 @@ private fun CalmApp(
                 onShowDetails = searchViewModel::showDetails,
                 onToggleHidden = searchViewModel::toggleHidden,
                 onRemoveShortcut = searchViewModel::removeShortcut,
+                onRename = searchViewModel::rename,
                 onClose = ::goHome,
             )
         }

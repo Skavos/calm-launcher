@@ -161,6 +161,11 @@ du selten brauchst (Einstellungen, Behörden-Apps) und für Apps, die du nur bew
 willst, etwa WhatsApp. Übersicht, Auswahl und Zurückholen: **Einstellungen → Ausgeblendete Apps**.
 Ablenkende Apps stehen dort automatisch mit Haken (ausgegraut): Sie sind ohnehin ausgeblendet.
 
+### Apps umbenennen
+
+In der App-Liste lange drücken → **„Umbenennen“**, etwa „kilo“ → „Kilo“. Der Name gilt überall
+in Calm (Liste, Suche, Favoriten). „Originalname“ im selben Dialog holt den Namen der App zurück.
+
 ### Fokus
 
 **Einstellungen → Fokus:** Dauer wählen (25, 30, 50 oder 90 Min.) und optional eine

@@ -6,6 +6,7 @@ import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
+import io.github.skavos.calmlauncher.data.settings.SettingsCodec
 import io.github.skavos.calmlauncher.data.gate.AppOpener
 import io.github.skavos.calmlauncher.data.system.SystemActions
 import io.github.skavos.calmlauncher.data.usage.UsageRepository
@@ -106,6 +107,11 @@ class FakeSettingsRepository(initial: LauncherSettings = LauncherSettings()) : S
         settings.update {
             it.copy(alwaysAllowedPackages = if (allowed) it.alwaysAllowedPackages + packageName else it.alwaysAllowedPackages - packageName)
         }
+    }
+
+    override suspend fun setCustomLabel(app: AppKey, label: String?) {
+        val clean = label?.let(SettingsCodec::cleanLabel)
+        settings.update { it.copy(customLabels = if (clean == null) it.customLabels - app else it.customLabels + (app to clean)) }
     }
 
     override suspend fun setHidden(app: AppKey, hidden: Boolean) {

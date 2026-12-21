@@ -34,6 +34,7 @@ class DataStoreSettingsRepository(
                 showStatusBar = prefs[SHOW_STATUS_BAR] ?: false,
                 collectedPackages = prefs[COLLECTED].orEmpty(),
                 hiddenApps = prefs[HIDDEN].orEmpty().mapTo(HashSet(), ::AppKey),
+                customLabels = SettingsCodec.decodeLabels(prefs[LABELS]),
                 nightRestEnabled = prefs[NIGHT_REST] ?: false,
                 bedtimeMinute = prefs[BEDTIME]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_BEDTIME,
                 wakeMinute = prefs[WAKE]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_WAKE,
@@ -103,6 +104,14 @@ class DataStoreSettingsRepository(
         }
     }
 
+    override suspend fun setCustomLabel(app: AppKey, label: String?) {
+        dataStore.edit { prefs ->
+            val current = SettingsCodec.decodeLabels(prefs[LABELS])
+            val clean = label?.let(SettingsCodec::cleanLabel)
+            prefs[LABELS] = SettingsCodec.encodeLabels(if (clean == null) current - app else current + (app to clean))
+        }
+    }
+
     override suspend fun setNightRestEnabled(enabled: Boolean) {
         dataStore.edit { it[NIGHT_REST] = enabled }
     }
@@ -169,6 +178,7 @@ class DataStoreSettingsRepository(
             prefs[SHOW_SCREEN_TIME] = settings.showScreenTime
             prefs[SHOW_STATUS_BAR] = settings.showStatusBar
             prefs[HIDDEN] = settings.hiddenApps.mapTo(HashSet()) { it.value }
+            prefs[LABELS] = SettingsCodec.encodeLabels(settings.customLabels)
             prefs[NIGHT_REST] = settings.nightRestEnabled
             prefs[BEDTIME] = settings.bedtimeMinute
             prefs[WAKE] = settings.wakeMinute
@@ -189,6 +199,7 @@ class DataStoreSettingsRepository(
         val SHOW_STATUS_BAR = booleanPreferencesKey("show_status_bar")
         val COLLECTED = stringSetPreferencesKey("collected_packages")
         val HIDDEN = stringSetPreferencesKey("hidden_apps")
+        val LABELS = stringPreferencesKey("custom_labels")
         val NIGHT_REST = booleanPreferencesKey("night_rest")
         val BEDTIME = intPreferencesKey("bedtime_minute")
         val WAKE = intPreferencesKey("wake_minute")

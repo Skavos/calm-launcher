@@ -53,6 +53,10 @@
     <string name="search_mark_distracting">Als ablenkend markieren</string>
     <string name="search_hide">Ausblenden</string>
     <string name="search_unhide">Wieder einblenden</string>
+    <string name="search_rename">Umbenennen</string>
+    <string name="search_rename_title">Name in Calm</string>
+    <string name="search_rename_save">Speichern</string>
+    <string name="search_rename_reset">Originalname</string>
     <string name="search_remove_shortcut">Entfernen</string>
     <string name="pin_added">„%1$s“ ist jetzt in der App-Liste.</string>
     <string name="pin_added_unnamed">Zur App-Liste hinzugefügt.</string>

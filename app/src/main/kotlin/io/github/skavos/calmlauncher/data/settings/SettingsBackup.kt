@@ -35,6 +35,12 @@ object SettingsBackup {
             .put("distractingPackages", JSONArray(settings.distractingPackages.sorted()))
             .put("collectedPackages", JSONArray(settings.collectedPackages.sorted()))
             .put("hiddenApps", JSONArray(settings.hiddenApps.map { it.value }.sorted()))
+            .put(
+                "customLabels",
+                JSONObject().apply {
+                    settings.customLabels.toSortedMap(compareBy { it.value }).forEach { (app, label) -> put(app.value, label) }
+                },
+            )
             .put("nightRestEnabled", settings.nightRestEnabled)
             .put("bedtimeMinute", settings.bedtimeMinute)
             .put("wakeMinute", settings.wakeMinute)
@@ -70,6 +76,15 @@ object SettingsBackup {
             distractingPackages = json.optJSONArray("distractingPackages").strings().toSet(),
             collectedPackages = json.optJSONArray("collectedPackages").strings().toSet(),
             hiddenApps = json.optJSONArray("hiddenApps").appKeys().toSet(),
+            customLabels = json.optJSONObject("customLabels")?.let { obj ->
+                obj.keys().asSequence()
+                    .mapNotNull { app ->
+                        val key = AppKey(app).takeIf { it.isValid() }
+                        val label = SettingsCodec.cleanLabel(obj.optString(app, ""))
+                        if (key == null || label == null) null else key to label
+                    }
+                    .toMap()
+            }.orEmpty(),
             nightRestEnabled = json.optBoolean("nightRestEnabled", defaults.nightRestEnabled),
             bedtimeMinute = json.optInt("bedtimeMinute", defaults.bedtimeMinute).takeIf { it in 0 until DAY }
                 ?: defaults.bedtimeMinute,
