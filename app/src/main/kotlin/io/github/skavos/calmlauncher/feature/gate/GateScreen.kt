@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,12 +31,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.skavos.calmlauncher.R
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
+import io.github.skavos.calmlauncher.core.designsystem.PrimaryButton
 import io.github.skavos.calmlauncher.data.gate.GateReason
 
 @Composable
@@ -91,22 +90,12 @@ fun GateScreen(
             )
         }
         Spacer(Modifier.height(40.dp))
-        Button(
-            onClick = onBack,
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = RoundedCornerShape(28.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.onBackground,
-                contentColor = MaterialTheme.colorScheme.background,
+        PrimaryButton(
+            text = stringResource(
+                if (state.reason == GateReason.Night) R.string.gate_night_back else R.string.gate_back,
             ),
-        ) {
-            Text(
-                text = stringResource(
-                    if (state.reason == GateReason.Night) R.string.gate_night_back else R.string.gate_back,
-                ),
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
+            onClick = onBack,
+        )
         Spacer(Modifier.height(8.dp))
         if (state.reason == GateReason.Focus) {
             // Focus: no way through, so no greyed-out link either. Same height, nothing jumps.
@@ -117,7 +106,11 @@ fun GateScreen(
             TextButton(
                 onClick = onOpenAnyway,
                 enabled = state.canProceed,
-                modifier = Modifier.height(Dimens.RowHeight).alpha(linkAlpha),
+                modifier = Modifier
+                    .height(Dimens.RowHeight)
+                    .alpha(linkAlpha)
+                    // Not there yet for TalkBack either: no "Trotzdem öffnen, deaktiviert" mid-breath.
+                    .then(if (state.canProceed) Modifier else Modifier.clearAndSetSemantics { }),
             ) {
                 Text(
                     text = stringResource(R.string.gate_open_anyway),

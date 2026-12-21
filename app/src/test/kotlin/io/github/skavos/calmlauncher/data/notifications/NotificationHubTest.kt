@@ -1,6 +1,7 @@
 package io.github.skavos.calmlauncher.data.notifications
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -54,5 +55,55 @@ class NotificationHubTest {
 
         hub.clear()
         assertTrue(hub.notifications.value.isEmpty())
+    }
+
+    @Test
+    fun `undo brings back what the last clear took away, once`() {
+        val hub = NotificationHub()
+        hub.add(n("a", 1, pkg = "x"))
+        hub.add(n("b", 2, pkg = "y"))
+
+        hub.clear()
+        assertTrue(hub.undoLastRemoval())
+        assertEquals(listOf("b", "a"), hub.notifications.value.map { it.key })
+        assertFalse(hub.undoLastRemoval())
+    }
+
+    @Test
+    fun `undo restores a single dismissal and keeps the tap action`() {
+        val hub = NotificationHub()
+        var opened = false
+        hub.add(n("a", 1)) { opened = true; true }
+        hub.add(n("b", 2))
+
+        hub.remove("a")
+        hub.undoLastRemoval()
+        assertEquals(listOf("b", "a"), hub.notifications.value.map { it.key })
+        assertTrue(hub.take("a")!!.invoke())
+        assertTrue(opened)
+    }
+
+    @Test
+    fun `a newer re-post wins over the restored version`() {
+        val hub = NotificationHub()
+        hub.add(n("a", 1, pkg = "x"))
+        hub.clearPackage("x")
+        hub.add(n("a", 9, pkg = "x"))
+
+        hub.undoLastRemoval()
+        assertEquals(listOf(9L), hub.notifications.value.map { it.postedAtMillis })
+    }
+
+    @Test
+    fun `opening is not undoable and removing nothing keeps the last undo`() {
+        val hub = NotificationHub()
+        hub.add(n("a", 1))
+        hub.add(n("b", 2))
+        hub.remove("a")
+        hub.remove("missing")
+        hub.take("b")
+
+        assertTrue(hub.undoLastRemoval())
+        assertEquals(listOf("a"), hub.notifications.value.map { it.key })
     }
 }

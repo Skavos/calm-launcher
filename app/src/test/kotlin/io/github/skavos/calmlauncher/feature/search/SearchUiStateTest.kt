@@ -48,6 +48,8 @@ class SearchUiStateTest {
         assertTrue(SearchUiState.from("bi", apps, distracting).results.isEmpty())
         assertTrue(SearchUiState.from("twa", apps, distracting).results.isEmpty()) // substring only
         assertEquals(listOf("Bitwarden"), SearchUiState.from("bit", apps, distracting).results.map { it.label })
+        assertTrue(SearchUiState.from("bit", apps, distracting).results.single().isDistracting)
+        assertTrue(SearchUiState.from("kil", apps, distracting).results.none { it.isDistracting })
     }
 
     @Test

@@ -26,6 +26,9 @@
     <string name="home_rest_morning">Guten Morgen. Ab %1$s ist alles offen.</string>
     <string name="home_lock_needs_service">Zum Sperren per Doppeltippen: lange drücken → Einstellungen → Doppeltippen zum Sperren.</string>
     <string name="app_info">App-Info</string>
+    <!-- Spoken by TalkBack for a long-press: "Doppeltippen und halten für Menü". -->
+    <string name="row_menu">Menü</string>
+    <string name="undo">Rückgängig</string>
 
     <!-- Breathing pause -->
     <string name="gate_inhale">Einatmen</string>
@@ -51,6 +54,7 @@
     <string name="search_remove_favorite">Aus Favoriten entfernen</string>
     <string name="search_favorites_full">Favoriten sind voll</string>
     <string name="search_mark_distracting">Als ablenkend markieren</string>
+    <string name="search_marked_distracting">%1$s ist jetzt ablenkend</string>
     <string name="search_hide">Ausblenden</string>
     <string name="search_unhide">Wieder einblenden</string>
     <string name="search_rename">Umbenennen</string>
@@ -66,6 +70,7 @@
     <string name="hub_search_entry">Benachrichtigungen</string>
     <string name="hub_clear_all">Alle löschen</string>
     <string name="hub_clear_app">Löschen</string>
+    <string name="hub_cleared">Gelöscht</string>
     <string name="hub_empty">Nichts Neues.</string>
     <string name="hub_no_access_title">Calm darf noch keine Benachrichtigungen sammeln</string>
     <string name="hub_no_access_text">Tippen, um es zu erlauben.</string>

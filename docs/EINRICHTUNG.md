@@ -75,7 +75,7 @@ Store kommen. Calm zeigt dafür unter „Noch einrichten“ die Zeile **„Schal
 - Zusätzlich: **Einstellungen → Akku → Hintergrundnutzungslimits → Nie in Standby versetzte
   Apps → Calm hinzufügen**.
 
-## 5. Calm einstellen (sieben Punkte, mehr gibt es nicht)
+## 5. Calm einstellen
 
 ### Favoriten (bis zu 6, besser 4–5)
 
@@ -96,10 +96,9 @@ MVGO, PayByPhone, Tankerkönig² und My BMW.
 - Immer gleich: nach oben → Suche + A–Z, nach unten → Benachrichtigungsleiste,
   Doppeltippen → sperren, lange drücken → Einstellungen.
 
-> **Klarheit taucht nicht in der App-Liste auf?** Calm sieht nur echte installierte Apps.
-> Installiere die PWA über **Chrome oder Samsung Internet → „App installieren“**. So entsteht
-> eine richtige App. Eine reine Verknüpfung („Zum Startbildschirm hinzufügen“) sieht Calm
-> nicht.
+> **Klarheit taucht nicht in der App-Liste auf?** Einmal neu hinzufügen, während Calm der
+> Startbildschirm ist: in Firefox **⋮ → „Zum Startbildschirm hinzufügen“** (siehe
+> [Web-Apps](#web-apps-klarheit-kilo)). Verknüpfungen aus einem anderen Launcher wandern nicht mit.
 
 ### Ablenkende Apps (der Kern)
 
@@ -110,6 +109,7 @@ indem du mindestens drei Buchstaben tippst. Dann kommt die Atempause, genau ein 
 
 Auch hier geht es direkt in der App-Liste: **lange drücken → „Als ablenkend markieren“**.
 Am besten genau in dem Moment, in dem du merkst, dass dich eine App schon wieder reinzieht.
+Danebengetippt? Unten erscheint kurz **„Rückgängig“**.
 
 Kandidaten aus deiner App-Liste:
 
@@ -136,6 +136,7 @@ Navigation und laufende Medien bleiben **immer** sichtbar.
 - Oder in der Suche **„Ben“** tippen, oder auf eine Wischgeste legen.
 - Es gibt keinen Zähler und kein Badge.
 - Die Sammlung liegt nur im Arbeitsspeicher; nach einem Neustart ist sie leer.
+- Gelöscht ist gelöscht – außer du tippst gleich danach auf **„Rückgängig“**.
 
 **Nie sammeln:** Bitwarden, Aegis, ING, Telefon, WhatsApp-Einzelchats (2FA und Menschen).
 

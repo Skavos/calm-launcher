@@ -51,6 +51,11 @@ class SearchViewModelTest {
 
         assertEquals(setOf(video.key.packageName), settings.settings.value.distractingPackages)
         assertEquals(listOf("Maps"), vm.uiState.value.allApps.map { it.label })
+
+        vm.unmarkDistracting(video.key)
+
+        assertEquals(emptySet<String>(), settings.settings.value.distractingPackages)
+        assertEquals(2, vm.uiState.value.allApps.size)
     }
 
     @Test

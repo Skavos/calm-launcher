@@ -437,6 +437,7 @@ private fun CalmApp(
                 },
                 onToggleFavorite = searchViewModel::toggleFavorite,
                 onMarkDistracting = searchViewModel::markDistracting,
+                onUndoMarkDistracting = searchViewModel::unmarkDistracting,
                 onShowDetails = searchViewModel::showDetails,
                 onToggleHidden = searchViewModel::toggleHidden,
                 onRemoveShortcut = searchViewModel::removeShortcut,
@@ -456,6 +457,7 @@ private fun CalmApp(
                 onDismiss = viewModel::dismiss,
                 onClearApp = viewModel::clearApp,
                 onClearAll = viewModel::clearAll,
+                onUndo = { viewModel.undoClear() },
                 onGrantAccess = onOpenNotificationAccessSettings,
                 onClose = ::goHome,
             )

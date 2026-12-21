@@ -3,6 +3,7 @@ package io.github.skavos.calmlauncher.feature.hub
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -17,9 +18,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -30,6 +36,9 @@ import androidx.compose.ui.unit.dp
 import io.github.skavos.calmlauncher.R
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
+import io.github.skavos.calmlauncher.core.designsystem.UndoSnackbarHost
+import io.github.skavos.calmlauncher.core.designsystem.offerUndo
+import kotlinx.coroutines.launch
 
 /** The silent hub: reached deliberately, read at the user's pace, never announced by a counter. */
 @Composable
@@ -40,91 +49,111 @@ fun HubScreen(
     onDismiss: (String) -> Unit,
     onClearApp: (String) -> Unit,
     onClearAll: () -> Unit,
+    onUndo: () -> Unit,
     onGrantAccess: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onClose)
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-    ) {
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = Dimens.EdgeMargin, end = 12.dp, top = 16.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.hub_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.weight(1f),
-                )
-                if (!state.isEmpty) {
-                    TextButton(onClick = onClearAll) { Text(stringResource(R.string.hub_clear_all)) }
-                }
-                TextButton(onClick = onClose) { Text(stringResource(R.string.settings_done)) }
-            }
-        }
-        if (!hasAccess) {
+    // Deleting is final otherwise (RAM only, no trash), so each delete can be taken back briefly.
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val clearedMessage = stringResource(R.string.hub_cleared)
+    val undoLabel = stringResource(R.string.undo)
+    val currentUndo by rememberUpdatedState(onUndo)
+    fun withUndo(delete: () -> Unit): () -> Unit = {
+        delete()
+        scope.launch { snackbar.offerUndo(clearedMessage, undoLabel) { currentUndo() } }
+    }
+    Box(modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+        ) {
             item {
-                Column(
-                    Modifier
-                        .padding(horizontal = Dimens.EdgeMargin)
-                        .fillMaxWidth()
-                        .clickable(onClick = onGrantAccess)
-                        .padding(vertical = 12.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.hub_no_access_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    Text(
-                        text = stringResource(R.string.hub_no_access_text),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-        if (state.isLoaded && state.isEmpty && hasAccess) {
-            item {
-                Text(
-                    text = stringResource(R.string.hub_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = Dimens.EdgeMargin, vertical = 12.dp),
-                )
-            }
-        }
-        state.groups.forEach { group ->
-            item(key = "group-${group.packageName}") {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = Dimens.EdgeMargin, end = 12.dp, top = 20.dp),
+                        .padding(start = Dimens.EdgeMargin, end = 12.dp, top = 16.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = group.appLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = stringResource(R.string.hub_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = { onClearApp(group.packageName) }) {
-                        Text(stringResource(R.string.hub_clear_app), style = MaterialTheme.typography.labelLarge)
+                    if (!state.isEmpty) {
+                        TextButton(onClick = withUndo(onClearAll)) { Text(stringResource(R.string.hub_clear_all)) }
+                    }
+                    TextButton(onClick = onClose) { Text(stringResource(R.string.settings_done)) }
+                }
+            }
+            if (!hasAccess) {
+                item {
+                    Column(
+                        Modifier
+                            .padding(horizontal = Dimens.EdgeMargin)
+                            .fillMaxWidth()
+                            .clickable(onClick = onGrantAccess)
+                            .padding(vertical = 12.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.hub_no_access_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        Text(
+                            text = stringResource(R.string.hub_no_access_text),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
-            items(group.items, key = { "item-${it.key}" }) { item ->
-                HubItemRow(item = item, onOpen = { onOpen(item) }, onDismiss = { onDismiss(item.key) })
+            if (state.isLoaded && state.isEmpty && hasAccess) {
+                item {
+                    Text(
+                        text = stringResource(R.string.hub_empty),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = Dimens.EdgeMargin, vertical = 12.dp),
+                    )
+                }
+            }
+            state.groups.forEach { group ->
+                item(key = "group-${group.packageName}") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = Dimens.EdgeMargin, end = 12.dp, top = 20.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = group.appLabel,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = withUndo { onClearApp(group.packageName) }) {
+                            Text(stringResource(R.string.hub_clear_app), style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                }
+                items(group.items, key = { "item-${it.key}" }) { item ->
+                    HubItemRow(item = item, onOpen = { onOpen(item) }, onDismiss = withUndo { onDismiss(item.key) })
+                }
             }
         }
+        UndoSnackbarHost(
+            hostState = snackbar,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        )
     }
 }
 
@@ -193,6 +222,7 @@ private fun HubScreenPreview() {
             onDismiss = {},
             onClearApp = {},
             onClearAll = {},
+            onUndo = {},
             onGrantAccess = {},
             onClose = {},
         )

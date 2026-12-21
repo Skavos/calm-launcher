@@ -25,6 +25,9 @@ class NotificationHub(private val capacity: Int = DEFAULT_CAPACITY) {
     private class Entry(val notification: HubNotification, val open: (() -> Boolean)?)
 
     private val entries = MutableStateFlow<List<Entry>>(emptyList())
+
+    /** What the last remove/clear took away, for one "Rückgängig". RAM only, like the rest. */
+    private var lastRemoved: List<Entry> = emptyList()
     private val _notifications = MutableStateFlow<List<HubNotification>>(emptyList())
     val notifications: StateFlow<List<HubNotification>> = _notifications.asStateFlow()
 
@@ -35,13 +38,38 @@ class NotificationHub(private val capacity: Int = DEFAULT_CAPACITY) {
             .take(capacity)
     }
 
-    fun remove(key: String) = edit { current -> current.filterNot { it.notification.key == key } }
+    fun remove(key: String) = removeWhere { it.notification.key == key }
 
-    fun clearPackage(packageName: String) = edit { current ->
-        current.filterNot { it.notification.packageName == packageName }
+    fun clearPackage(packageName: String) = removeWhere { it.notification.packageName == packageName }
+
+    fun clear() = removeWhere { true }
+
+    /**
+     * Brings back what the last [remove], [clearPackage] or [clear] took away. A notification
+     * that was posted again in the meantime keeps its newer version. Returns whether anything
+     * came back; a second call does nothing.
+     */
+    @Synchronized
+    fun undoLastRemoval(): Boolean {
+        val restore = lastRemoved
+        lastRemoved = emptyList()
+        if (restore.isEmpty()) return false
+        edit { current ->
+            val present = current.map { it.notification.key }.toSet()
+            (current + restore.filterNot { it.notification.key in present })
+                .sortedByDescending { it.notification.postedAtMillis }
+                .take(capacity)
+        }
+        return true
     }
 
-    fun clear() = edit { emptyList() }
+    @Synchronized
+    private fun removeWhere(predicate: (Entry) -> Boolean) {
+        val removed = entries.value.filter(predicate)
+        if (removed.isEmpty()) return
+        lastRemoved = removed
+        edit { current -> current.filterNot(predicate) }
+    }
 
     /** Removes the entry and returns its tap action, if it had one. */
     fun take(key: String): (() -> Boolean)? {
