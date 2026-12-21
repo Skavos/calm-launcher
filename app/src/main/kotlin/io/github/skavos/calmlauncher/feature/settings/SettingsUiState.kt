@@ -45,6 +45,7 @@ data class SettingsUiState(
     val packages: List<PackageRowUi> = emptyList(),
     val distractingCount: Int = 0,
     val showScreenTime: Boolean = true,
+    val showStatusBar: Boolean = false,
     val swipeLeftIsHub: Boolean = false,
     val swipeRightIsHub: Boolean = false,
     /** Extra apps collected in the hub (distracting apps not counted). */

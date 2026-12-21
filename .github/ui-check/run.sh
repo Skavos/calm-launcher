@@ -177,6 +177,11 @@ back
 shot 09-settings-filled
 tap_text "Mehr"
 shot 10-more
+if tap_text "Sperrbildschirm in Calm-Farbe"; then
+  shot 10c-lock-screen-dialog
+  tap_text "Ersetzen" || problem "lock-screen dialog did not appear"
+  sleep 2
+fi
 back
 
 # Only looked at, never switched on: the CI clock may well be inside 23:00 – 7:00.

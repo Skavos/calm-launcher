@@ -66,6 +66,10 @@ class FakeSettingsRepository(initial: LauncherSettings = LauncherSettings()) : S
         settings.update { it.copy(showScreenTime = show) }
     }
 
+    override suspend fun setShowStatusBar(show: Boolean) {
+        settings.update { it.copy(showStatusBar = show) }
+    }
+
     override suspend fun replaceAll(settings: LauncherSettings) {
         this.settings.value = settings
     }

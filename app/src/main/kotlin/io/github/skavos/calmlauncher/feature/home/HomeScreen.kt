@@ -11,6 +11,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,6 +21,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -68,6 +71,7 @@ import io.github.skavos.calmlauncher.data.rest.RestPhase
  * settings, long-press on a favourite opens its tool pop-up. Free-space gestures live on a
  * background layer, so they never fire through a row.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     state: HomeUiState,
@@ -76,6 +80,7 @@ fun HomeScreen(
     onEditTools: (AppKey) -> Unit,
     onShowDetails: (AppKey) -> Unit,
     onRemoveFavorite: (AppKey) -> Unit,
+    onStartOfferedFocus: () -> Unit,
     onSearch: () -> Unit,
     onSwipe: (SwipeDirection) -> Unit,
     onLongPress: () -> Unit,
@@ -126,7 +131,12 @@ fun HomeScreen(
                     )
                 },
         )
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        // Pads for the status bar even while it is hidden, so nothing jumps between screens.
+        Column(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility.union(WindowInsets.safeDrawing)),
+        ) {
             ViewingArea(
                 time = state.time,
                 date = state.date,
@@ -144,6 +154,7 @@ fun HomeScreen(
                 onEditTools = onEditTools,
                 onShowDetails = onShowDetails,
                 onRemoveFavorite = onRemoveFavorite,
+                onStartOfferedFocus = onStartOfferedFocus,
                 onSearch = onSearch,
                 onSetDefaultHome = onSetDefaultHome,
                 modifier = Modifier
@@ -219,6 +230,7 @@ private fun InteractionArea(
     onEditTools: (AppKey) -> Unit,
     onShowDetails: (AppKey) -> Unit,
     onRemoveFavorite: (AppKey) -> Unit,
+    onStartOfferedFocus: () -> Unit,
     onSearch: () -> Unit,
     onSetDefaultHome: () -> Unit,
     modifier: Modifier = Modifier,
@@ -238,6 +250,19 @@ private fun InteractionArea(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = Dimens.EdgeMargin),
             )
+        }
+        state.focusOffer?.let { offer ->
+            // Only in the evening, at night and right after waking: the moments that matter.
+            HomeRow(
+                text = if (offer.overnight) {
+                    stringResource(R.string.home_focus_offer_night)
+                } else {
+                    stringResource(R.string.home_focus_offer_morning, offer.until)
+                },
+                muted = true,
+                onClick = onStartOfferedFocus,
+            )
+            Spacer(Modifier.height(8.dp))
         }
         state.favorites.forEach { favorite ->
             FavoriteRow(
@@ -413,6 +438,7 @@ private fun HomeScreenPreview() {
             onEditTools = {},
             onShowDetails = {},
             onRemoveFavorite = {},
+            onStartOfferedFocus = {},
             onSearch = {},
             onSwipe = {},
             onLongPress = {},

@@ -222,4 +222,37 @@ class HomeViewModelTest {
         assertEquals(listOf(calendar.key, tasks.key), settings.settings.value.favorites)
     }
 
+
+    @Test
+    fun `focus is offered in the evening, at night and right after waking, never by day`() = runTest {
+        val rest = LauncherSettings(nightRestEnabled = true, bedtimeMinute = 23 * 60, wakeMinute = 7 * 60)
+        fun offerAt(hour: Int, minute: Int): FocusOffer? {
+            val vm = viewModel(rest, at = LocalDateTime.of(2026, 12, 21, hour, minute))
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+            return vm.uiState.value.focusOffer
+        }
+
+        assertEquals(FocusOffer(overnight = true, until = "7:30"), offerAt(22, 45))
+        assertEquals(FocusOffer(overnight = true, until = "7:30"), offerAt(1, 0))
+        assertEquals(FocusOffer(overnight = false, until = "7:30"), offerAt(7, 10))
+        assertNull(offerAt(12, 0))
+    }
+
+    @Test
+    fun `no offer while focus runs or without Nachtruhe`() = runTest {
+        focusUntil.value = LocalDateTime.of(2026, 12, 22, 7, 30).toInstant(ZoneOffset.UTC).toEpochMilli()
+        val running = viewModel(
+            LauncherSettings(nightRestEnabled = true, bedtimeMinute = 23 * 60, wakeMinute = 7 * 60),
+            at = LocalDateTime.of(2026, 12, 21, 23, 15),
+        )
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { running.uiState.collect {} }
+        assertNull(running.uiState.value.focusOffer)
+
+        focusUntil.value = 0L
+        val off = viewModel(LauncherSettings(), at = LocalDateTime.of(2026, 12, 21, 23, 15))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { off.uiState.collect {} }
+        assertNull(off.uiState.value.focusOffer)
+        assertFalse(off.uiState.value.showStatusBar)
+    }
+
 }

@@ -3,11 +3,13 @@ package io.github.skavos.calmlauncher
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.NotificationManager
 import android.app.StatusBarManager
+import android.app.WallpaperManager
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.Icon
 import android.net.Uri
@@ -36,6 +38,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
+import io.github.skavos.calmlauncher.core.designsystem.HideStatusBar
+import io.github.skavos.calmlauncher.core.designsystem.Palette
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.notifications.CalmNotificationListener
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
@@ -116,6 +120,7 @@ class MainActivity : ComponentActivity() {
                     openRequest = openRequest,
                     onConnectCurbox = ::connectCurbox,
                     onAddTile = ::requestAddTile,
+                    onApplyLockScreen = ::applyCalmWallpaper,
                     onSetDefaultHome = ::requestDefaultHome,
                     onOpenAccessibilitySettings = ::openAccessibilitySettings,
                     onOpenUsageAccessSettings = ::openUsageAccessSettings,
@@ -183,6 +188,22 @@ class MainActivity : ComponentActivity() {
                 // The system can't show its dialog here: say where the tile is added by hand.
                 else -> Toast.makeText(this, R.string.tile_add_by_hand, Toast.LENGTH_LONG).show()
             }
+        }
+    }
+
+    /** Calm's night colour as lock-screen and home wallpaper; asked for in the settings. */
+    private fun applyCalmWallpaper() {
+        lifecycleScope.launch {
+            val done = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+                    bitmap.eraseColor(Palette.BACKGROUND_NIGHT.toInt())
+                    WallpaperManager.getInstance(this@MainActivity)
+                        .setBitmap(bitmap, null, true, WallpaperManager.FLAG_LOCK or WallpaperManager.FLAG_SYSTEM)
+                }.isSuccess
+            }
+            val message = if (done) R.string.lock_screen_done else R.string.lock_screen_failed
+            Toast.makeText(this@MainActivity, message, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -318,6 +339,7 @@ private fun CalmApp(
     openRequest: OpenRequest?,
     onConnectCurbox: () -> Unit,
     onAddTile: (String) -> Unit,
+    onApplyLockScreen: () -> Unit,
     onSetDefaultHome: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
@@ -360,6 +382,8 @@ private fun CalmApp(
             val state by homeViewModel.uiState.collectAsStateWithLifecycle()
             // Back on the home screen has nowhere to go: consume it.
             BackHandler {}
+            // Its notification icons are pulls; the time is on the home screen anyway.
+            HideStatusBar(hidden = !state.showStatusBar)
             HomeScreen(
                 state = state,
                 showDefaultHomeHint = !systemStatus.isDefaultHome,
@@ -370,6 +394,7 @@ private fun CalmApp(
                 },
                 onShowDetails = homeViewModel::onShowDetails,
                 onRemoveFavorite = homeViewModel::onRemoveFavorite,
+                onStartOfferedFocus = homeViewModel::onStartOfferedFocus,
                 onSearch = { screen = Screen.Search },
                 onSwipe = { direction ->
                     when (homeViewModel.onSwipe(direction)) {
@@ -453,6 +478,8 @@ private fun CalmApp(
                 onOpenAccessibilitySettings = onOpenAccessibilitySettings,
                 onToggleDistracting = viewModel::toggleDistracting,
                 onSetShowScreenTime = viewModel::setShowScreenTime,
+                onSetShowStatusBar = viewModel::setShowStatusBar,
+                onApplyLockScreen = onApplyLockScreen,
                 onOpenUsageAccessSettings = onOpenUsageAccessSettings,
                 onToggleCollected = viewModel::toggleCollected,
                 onToggleHidden = viewModel::toggleHidden,

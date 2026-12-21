@@ -31,6 +31,7 @@ class DataStoreSettingsRepository(
                 tools = SettingsCodec.decodeTools(prefs[TOOLS]),
                 distractingPackages = prefs[DISTRACTING].orEmpty(),
                 showScreenTime = prefs[SHOW_SCREEN_TIME] ?: true,
+                showStatusBar = prefs[SHOW_STATUS_BAR] ?: false,
                 collectedPackages = prefs[COLLECTED].orEmpty(),
                 hiddenApps = prefs[HIDDEN].orEmpty().mapTo(HashSet(), ::AppKey),
                 nightRestEnabled = prefs[NIGHT_REST] ?: false,
@@ -82,6 +83,10 @@ class DataStoreSettingsRepository(
 
     override suspend fun setShowScreenTime(show: Boolean) {
         dataStore.edit { it[SHOW_SCREEN_TIME] = show }
+    }
+
+    override suspend fun setShowStatusBar(show: Boolean) {
+        dataStore.edit { it[SHOW_STATUS_BAR] = show }
     }
 
     override suspend fun setCollected(packageName: String, collected: Boolean) {
@@ -162,6 +167,7 @@ class DataStoreSettingsRepository(
             prefs[DISTRACTING] = settings.distractingPackages
             prefs[COLLECTED] = settings.collectedPackages
             prefs[SHOW_SCREEN_TIME] = settings.showScreenTime
+            prefs[SHOW_STATUS_BAR] = settings.showStatusBar
             prefs[HIDDEN] = settings.hiddenApps.mapTo(HashSet()) { it.value }
             prefs[NIGHT_REST] = settings.nightRestEnabled
             prefs[BEDTIME] = settings.bedtimeMinute
@@ -180,6 +186,7 @@ class DataStoreSettingsRepository(
         val TOOLS = stringPreferencesKey("tools")
         val DISTRACTING = stringSetPreferencesKey("distracting_packages")
         val SHOW_SCREEN_TIME = booleanPreferencesKey("show_screen_time")
+        val SHOW_STATUS_BAR = booleanPreferencesKey("show_status_bar")
         val COLLECTED = stringSetPreferencesKey("collected_packages")
         val HIDDEN = stringSetPreferencesKey("hidden_apps")
         val NIGHT_REST = booleanPreferencesKey("night_rest")

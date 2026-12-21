@@ -188,6 +188,7 @@ class AppContainer(context: Context) {
                 usage = usageRepository,
                 ticks = minuteTicks { LocalDateTime.now() },
                 is24Hour = { DateFormat.is24HourFormat(appContext) },
+                startFocus = ::startFocusInBackground,
             )
         }
         initializer {

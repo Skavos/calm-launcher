@@ -20,6 +20,8 @@ data class LauncherSettings(
     val hiddenApps: Set<AppKey> = emptySet(),
     /** Passive daily screen time under the date (needs usage access). */
     val showScreenTime: Boolean = true,
+    /** The status bar on the home screen; hidden by default (its icons are pulls). */
+    val showStatusBar: Boolean = false,
     /** Nachtruhe: from bedtime until wake-up only "always allowed" apps open without the pause. */
     val nightRestEnabled: Boolean = false,
     /** Minutes of the day (0..1439). */

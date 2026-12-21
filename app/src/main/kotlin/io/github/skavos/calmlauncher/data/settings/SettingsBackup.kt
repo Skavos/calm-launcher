@@ -43,6 +43,7 @@ object SettingsBackup {
             .put("curboxGroupId", settings.curboxGroupId ?: JSONObject.NULL)
             .put("curboxGroupName", settings.curboxGroupName ?: JSONObject.NULL)
             .put("showScreenTime", settings.showScreenTime)
+            .put("showStatusBar", settings.showStatusBar)
         return json.toString(2)
     }
 
@@ -79,6 +80,7 @@ object SettingsBackup {
             curboxGroupId = json.optStringOrNull("curboxGroupId"),
             curboxGroupName = json.optStringOrNull("curboxGroupName"),
             showScreenTime = json.optBoolean("showScreenTime", defaults.showScreenTime),
+            showStatusBar = json.optBoolean("showStatusBar", defaults.showStatusBar),
         )
     }
 

@@ -33,6 +33,13 @@ data class HomeUiState(
     val focusUntil: String? = null,
     /** Nachtruhe: "In 25 Min. Schlafenszeit", "Nachtruhe bis 7:00"; null on a normal day. */
     val restLine: RestLine? = null,
+    /**
+     * Evening, night and the first half hour after waking, while no focus runs: a quiet offer
+     * above the favourites. Only then, so the home screen stays calm the rest of the day.
+     */
+    val focusOffer: FocusOffer? = null,
+    /** Show the system status bar on the home screen (off by default). */
+    val showStatusBar: Boolean = false,
     /** False until apps and settings have been read once (avoids flashing the empty hint). */
     val isLoaded: Boolean,
 ) {
@@ -46,3 +53,7 @@ data class HomeUiState(
         )
     }
 }
+
+/** [overnight]: "Über Nacht fokussieren"; otherwise the morning: "Bis [until] fokussieren". */
+@Immutable
+data class FocusOffer(val overnight: Boolean, val until: String)
