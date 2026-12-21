@@ -16,6 +16,7 @@ import io.github.skavos.calmlauncher.data.settings.SettingsRepository
 import io.github.skavos.calmlauncher.data.system.AndroidSystemActions
 import io.github.skavos.calmlauncher.data.system.SystemActions
 import io.github.skavos.calmlauncher.feature.home.HomeViewModel
+import io.github.skavos.calmlauncher.feature.search.SearchViewModel
 import io.github.skavos.calmlauncher.feature.settings.SettingsViewModel
 import java.time.LocalDateTime
 import kotlinx.coroutines.CoroutineScope
@@ -46,6 +47,9 @@ class AppContainer(context: Context) {
         }
         initializer {
             SettingsViewModel(apps = appsRepository, settings = settingsRepository)
+        }
+        initializer {
+            SearchViewModel(apps = appsRepository)
         }
     }
 }

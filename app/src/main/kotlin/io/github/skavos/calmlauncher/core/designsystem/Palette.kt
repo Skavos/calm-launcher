@@ -14,6 +14,12 @@ object Palette {
     /** Dark slate, daytime end of the circadian range. */
     const val BACKGROUND_DAY: Long = 0xFF14171A
 
+    /** Raised surfaces: menus, the search field. */
+    const val SURFACE_RAISED: Long = 0xFF1C2024
+
+    /** Hairlines and outlines; decorative only, never used for text. */
+    const val OUTLINE: Long = 0xFF3A4048
+
     /** Off-white primary text; deliberately not pure white. */
     const val ON_BACKGROUND: Long = 0xFFE8EAED
 
@@ -22,6 +28,6 @@ object Palette {
 
     const val MIN_TEXT_CONTRAST: Double = 7.0
 
-    val backgrounds: List<Long> = listOf(BACKGROUND_NIGHT, BACKGROUND_DAY)
+    val backgrounds: List<Long> = listOf(BACKGROUND_NIGHT, BACKGROUND_DAY, SURFACE_RAISED)
     val textColors: List<Long> = listOf(ON_BACKGROUND, ON_BACKGROUND_MUTED)
 }

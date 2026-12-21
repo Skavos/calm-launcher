@@ -22,4 +22,15 @@ class SettingsCodecTest {
     fun `duplicates are dropped`() {
         assertEquals(listOf(AppKey("a/A#0")), SettingsCodec.decodeKeys("a/A#0\na/A#0"))
     }
+
+    @Test
+    fun `tools round-trip and empty lists are dropped`() {
+        val maps = AppKey("maps/M#0")
+        val tools = mapOf(
+            maps to listOf(AppKey("mvg/A#0"), AppKey("parking/P#0")),
+            AppKey("notes/N#0") to emptyList(),
+        )
+        assertEquals(mapOf(maps to tools.getValue(maps)), SettingsCodec.decodeTools(SettingsCodec.encodeTools(tools)))
+        assertEquals(emptyMap<AppKey, List<AppKey>>(), SettingsCodec.decodeTools(null))
+    }
 }

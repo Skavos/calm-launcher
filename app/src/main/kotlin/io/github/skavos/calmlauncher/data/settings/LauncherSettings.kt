@@ -10,6 +10,8 @@ data class LauncherSettings(
     val favorites: List<AppKey> = emptyList(),
     val swipeLeft: AppKey? = null,
     val swipeRight: AppKey? = null,
+    /** Related tools shown on long-press of a favourite, in user order. */
+    val tools: Map<AppKey, List<AppKey>> = emptyMap(),
 ) {
     fun swipeTarget(direction: SwipeDirection): AppKey? = when (direction) {
         SwipeDirection.Left -> swipeLeft

@@ -12,4 +12,7 @@ interface SettingsRepository {
 
     /** Only [SwipeDirection.Left] and [SwipeDirection.Right] are configurable. */
     suspend fun setSwipeTarget(direction: SwipeDirection, app: AppKey?)
+
+    /** Replaces the tool list of [favorite]; an empty list removes it. */
+    suspend fun setTools(favorite: AppKey, tools: List<AppKey>)
 }

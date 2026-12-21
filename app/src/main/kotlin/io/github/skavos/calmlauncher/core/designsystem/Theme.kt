@@ -5,14 +5,44 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
+private val background = Color(Palette.BACKGROUND_NIGHT)
+private val raised = Color(Palette.SURFACE_RAISED)
+private val text = Color(Palette.ON_BACKGROUND)
+private val muted = Color(Palette.ON_BACKGROUND_MUTED)
+
+/** Every role is neutral: no Material default purple may leak into menus or controls. */
 private val CalmColorScheme = darkColorScheme(
-    primary = Color(Palette.ON_BACKGROUND),
-    onPrimary = Color(Palette.BACKGROUND_NIGHT),
-    background = Color(Palette.BACKGROUND_NIGHT),
-    onBackground = Color(Palette.ON_BACKGROUND),
-    surface = Color(Palette.BACKGROUND_NIGHT),
-    onSurface = Color(Palette.ON_BACKGROUND),
-    onSurfaceVariant = Color(Palette.ON_BACKGROUND_MUTED),
+    primary = text,
+    onPrimary = background,
+    primaryContainer = raised,
+    onPrimaryContainer = text,
+    secondary = muted,
+    onSecondary = background,
+    secondaryContainer = raised,
+    onSecondaryContainer = text,
+    tertiary = muted,
+    onTertiary = background,
+    tertiaryContainer = raised,
+    onTertiaryContainer = text,
+    background = background,
+    onBackground = text,
+    surface = background,
+    onSurface = text,
+    surfaceVariant = raised,
+    onSurfaceVariant = muted,
+    surfaceTint = background,
+    inverseSurface = text,
+    inverseOnSurface = background,
+    inversePrimary = background,
+    outline = Color(Palette.OUTLINE),
+    outlineVariant = Color(Palette.OUTLINE),
+    surfaceBright = raised,
+    surfaceDim = background,
+    surfaceContainerLowest = background,
+    surfaceContainerLow = raised,
+    surfaceContainer = raised,
+    surfaceContainerHigh = raised,
+    surfaceContainerHighest = raised,
 )
 
 /** Calm is dark-only and never uses dynamic (wallpaper-derived) colour. */

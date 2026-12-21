@@ -15,4 +15,21 @@ object SettingsCodec {
             .filter { it.isNotBlank() }
             .distinct()
             .map(::AppKey)
+
+    private const val FIELD = "|"
+
+    /** One line per favourite: `favourite|tool|tool`. '|' never occurs in package/class names. */
+    fun encodeTools(tools: Map<AppKey, List<AppKey>>): String =
+        tools.entries
+            .filter { it.value.isNotEmpty() }
+            .joinToString(SEPARATOR) { (favorite, list) -> (listOf(favorite) + list).joinToString(FIELD) { it.value } }
+
+    fun decodeTools(encoded: String?): Map<AppKey, List<AppKey>> =
+        encoded.orEmpty()
+            .split(SEPARATOR)
+            .mapNotNull { line ->
+                val parts = line.split(FIELD).filter { it.isNotBlank() }
+                if (parts.size < 2) null else AppKey(parts.first()) to parts.drop(1).distinct().map(::AppKey)
+            }
+            .toMap()
 }

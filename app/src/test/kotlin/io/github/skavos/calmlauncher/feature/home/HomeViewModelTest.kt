@@ -94,7 +94,7 @@ class HomeViewModelTest {
     fun `tapping a favourite launches it`() = runTest {
         val vm = viewModel(LauncherSettings(favorites = listOf(maps.key)))
 
-        vm.onFavoriteClick(maps.key)
+        vm.onAppClick(maps.key)
 
         assertEquals(listOf(maps.key), apps.launched)
     }

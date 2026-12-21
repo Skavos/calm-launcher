@@ -36,12 +36,30 @@ class SettingsViewModel(
                 swipeRightLabel = labelOf(launcherSettings.swipeRight),
                 maxFavorites = Favorites.MAX,
                 isLoaded = true,
+                tools = launcherSettings.tools.mapValues { (_, keys) ->
+                    Favorites.resolve(keys, appList).map { it.key }
+                },
+                maxTools = Favorites.MAX_TOOLS,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SettingsUiState.Initial)
 
     fun toggleFavorite(key: AppKey) = editFavorites { Favorites.toggle(it, key) }
 
     fun moveFavorite(key: AppKey, offset: Int) = editFavorites { Favorites.move(it, key, offset) }
+
+    /** Adds or removes [tool] in the long-press pop-up of [favorite]. */
+    fun toggleTool(favorite: AppKey, tool: AppKey) {
+        if (favorite == tool) return
+        viewModelScope.launch {
+            editLock.withLock {
+                val launcherSettings = settings.settings.first()
+                val installed = Favorites.resolve(launcherSettings.tools[favorite].orEmpty(), apps.apps.first())
+                val current = installed.map { it.key }
+                val updated = Favorites.toggle(current, tool, max = Favorites.MAX_TOOLS)
+                if (updated != current) settings.setTools(favorite, updated)
+            }
+        }
+    }
 
     fun setSwipeTarget(direction: SwipeDirection, key: AppKey?) {
         viewModelScope.launch { settings.setSwipeTarget(direction, key) }
