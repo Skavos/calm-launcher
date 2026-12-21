@@ -29,36 +29,42 @@ Obtainium installiert Apps direkt aus GitHub-Releases und meldet Updates.
    im Namen.
 2. Öffne die APK. Android fragt nach der Erlaubnis, *unbekannte Apps* zu installieren: einmal
    für den Browser erlauben.
-3. In Obtainium: **App hinzufügen** → URL `https://github.com/Skavos/calm-launcher` →
-   **Hinzufügen** → **Installieren**. Obtainium braucht dafür ebenfalls einmal die
-   Installationserlaubnis.
+3. In Obtainium: **App hinzufügen**. Ins oberste Feld *Quell-URL der App* kommt
+   `https://github.com/Skavos/calm-launcher`. **Alle anderen Schalter so lassen, wie sie
+   sind.** Dann rechts neben dem Feld auf **+** (Hinzufügen) tippen und anschließend auf
+   **Installieren**. Obtainium braucht dafür einmal die Installationserlaubnis.
 4. In den Obtainium-Einstellungen das Update-Intervall auf z. B. täglich setzen.
 
-> Die „Calm Dev“-APKs aus den CI-Läufen brauchst du nicht. Sie sind nur Test-Builds und
-> laufen parallel zur echten App.
+> **Wo ist die APK-Datei?** Nicht bei *Actions* (dort steht bei „Artifacts“ ein Strich – das ist
+> richtig so), sondern unter **github.com/Skavos/calm-launcher/releases** →
+> `calm-launcher-v0.1.0.apk`. Mit Obtainium musst du sie aber nie selbst herunterladen.
+> Die „Calm Dev“-Builds aus den Test-Läufen brauchst du nicht.
 
 ## 3. Calm als Startbildschirm festlegen
 
-- Calm öffnen und auf **„Als Startbildschirm festlegen“** tippen, **oder**
+- Calm öffnen und auf **„Calm als Startbildschirm festlegen“** tippen, **oder**
 - **Einstellungen → Apps → Standard-Apps auswählen → Startbildschirm → Calm**.
 
 Den O-Launcher kannst du eine Woche als Notfall behalten und danach deinstallieren.
 
-## 4. Berechtigungen (alles optional, alles bleibt auf dem Gerät)
+## 4. Was Calm noch braucht – „Noch einrichten“
 
-Calm hat **keine Internet-Berechtigung**. Keine Berechtigung sendet also etwas irgendwohin.
+Lange auf eine freie Stelle drücken → **Einstellungen**. Ganz oben steht **„Noch einrichten“**
+mit allem, was noch fehlt. Jeder Punkt führt direkt zur richtigen Systemseite und verschwindet,
+sobald er erledigt ist. Calm hat **keine Internet-Berechtigung**, es verlässt also nichts das
+Handy.
 
-| Was | Wofür | Wo |
+| Punkt | Wofür | Was du dort tust |
 |---|---|---|
-| **Calm-Dienst** (Bedienungshilfe) | Doppeltippen zum Sperren (Fingerabdruck bleibt aktiv), Benachrichtigungsleiste per Wisch nach unten, Atempause auch bei Öffnen über Benachrichtigung, Link oder „Zuletzt verwendet“ | **Einstellungen → Bedienungshilfen → Installierte Apps → Calm → Ein** |
-| **Nutzungszugriff** | Bildschirmzeit unter dem Datum und in der Atempause | in Calm: **Einstellungen → Nutzungszugriff** |
-| **Mitteilungszugriff** | Stille Sammlung („Gesammelte Mitteilungen“) | in Calm: **Einstellungen → Mitteilungszugriff** |
+| **Doppeltippen zum Sperren** | Sperren per Doppeltippen (Fingerabdruck bleibt aktiv), Benachrichtigungsleiste per Wisch nach unten, Atempause auch bei Links, Benachrichtigungen und „Zuletzt verwendet“ | Bedienungshilfen → Installierte Apps → Calm → Ein |
+| **Bildschirmzeit anzeigen** | Bildschirmzeit unter dem Datum und in der Atempause | Calm in der Liste erlauben |
+| **Benachrichtigungen sammeln** | Die stille Sammlung | Calm den Zugriff erlauben |
 
-**Ist der Calm-Dienst ausgegraut** („Eingeschränkte Einstellung“)?
+**Ist Calm in den Bedienungshilfen ausgegraut** („Eingeschränkte Einstellung“)?
 
 1. **Einstellungen → Apps → Calm** öffnen.
 2. Oben rechts auf **⋮** tippen und **„Eingeschränkte Einstellungen zulassen“** wählen.
-3. Danach den Dienst erneut einschalten.
+3. Danach Calm in den Bedienungshilfen erneut einschalten.
 
 **Wichtig bei Samsung: Akku-Ausnahme.** One UI beendet Hintergrunddienste sonst gern.
 
@@ -66,32 +72,31 @@ Calm hat **keine Internet-Berechtigung**. Keine Berechtigung sendet also etwas i
 - Zusätzlich: **Einstellungen → Akku → Hintergrundnutzungslimits → Nie in Standby versetzte
   Apps → Calm hinzufügen**.
 
-## 5. Calm einstellen
+## 5. Calm einstellen (5 Punkte, mehr gibt es nicht)
 
-Lange auf eine freie Stelle des Startbildschirms drücken → **Einstellungen**.
+### Favoriten (bis zu 6, besser 4–5)
 
-### Gesten
+Nur Apps, die du **aktiv und mit Absicht** nutzt, z. B. Telefon, Maps, AnkiDroid, Kilo.
+Die Reihenfolge bleibt so, wie du sie festlegst; Calm sortiert nie nach Nutzung.
+Die Muskelerinnerung ist ein Teil der Ruhe.
 
-- **Wisch nach rechts** (Finger von links nach rechts) → **Kalender**, wie bisher.
-- **Wisch nach links** → **Klarheit**.
-- Wisch nach oben → Suche + A–Z. Wisch nach unten → Benachrichtigungsleiste.
-  Doppeltippen → sperren.
+Schneller geht es direkt in der App-Liste: **lange auf eine App drücken → „Zu Favoriten“**.
+
+**Passende Apps:** Lange auf einen Favoriten drücken → „Passende Apps wählen“. Dann erscheinen
+verwandte Apps als kleines Menü, statt dass alle Favoriten werden. Zum Beispiel **Maps** mit
+MVGO, PayByPhone, Tankerkönig² und My BMW.
+
+### Wischgesten
+
+- **Nach rechts wischen** (Finger von links nach rechts) → **Kalender**, wie bisher.
+- **Nach links wischen** → **Klarheit**.
+- Immer gleich: nach oben → Suche + A–Z, nach unten → Benachrichtigungsleiste,
+  Doppeltippen → sperren, lange drücken → Einstellungen.
 
 > **Klarheit taucht nicht in der App-Liste auf?** Calm sieht nur echte installierte Apps.
 > Installiere die PWA über **Chrome oder Samsung Internet → „App installieren“**. So entsteht
 > eine richtige App. Eine reine Verknüpfung („Zum Startbildschirm hinzufügen“) sieht Calm
 > nicht.
-
-### Favoriten (höchstens 7, besser 4–5)
-
-Nur Werkzeuge, die du **aktiv und mit Absicht** nutzt, z. B. Telefon, Maps, AnkiDroid, Kilo.
-Die Reihenfolge bleibt so, wie du sie festlegst; Calm sortiert nie nach Nutzung.
-Die Muskelerinnerung ist ein Teil der Ruhe.
-
-### Werkzeuge (langes Drücken auf einen Favoriten)
-
-Verwandte Apps als kleines Pop-up, statt sie alle als Favoriten zu haben. Zum Beispiel
-**Maps** mit MVGO, PayByPhone, Tankerkönig² und My BMW.
 
 ### Ablenkende Apps (der Kern)
 
@@ -99,6 +104,9 @@ Markierte Apps verschwinden vom Startbildschirm und aus der A–Z-Liste. Du erre
 indem du mindestens drei Buchstaben tippst. Dann kommt die 6-Sekunden-Atempause:
 „Zurück zum Alltag“ geht sofort, „Trotzdem öffnen“ erst nach dem Atemzug. Danach hast du
 5 Minuten Ruhe vor der nächsten Pause für dieselbe App.
+
+Auch hier geht es direkt in der App-Liste: **lange drücken → „Als ablenkend markieren“**.
+Am besten genau in dem Moment, in dem du merkst, dass dich eine App schon wieder reinzieht.
 
 Kandidaten aus deiner App-Liste:
 
@@ -110,29 +118,27 @@ Kandidaten aus deiner App-Liste:
 
 Nicht markieren: Bitwarden, Aegis, ING, PayPal, Wallet, Telefon, Kalender, Klarheit.
 
-> Mitteilungen ablenkender Apps landen automatisch still in der Sammlung. Für Trade Republic
-> heißt das: Push-Freigaben (z. B. bei einem Login auf einem neuen Gerät) findest du dann
-> unter „Gesammelte Mitteilungen“.
+> Benachrichtigungen ablenkender Apps landen automatisch still in der Sammlung. Für Trade
+> Republic heißt das: Push-Freigaben (z. B. bei einem Login auf einem neuen Gerät) findest du
+> dann unter „Gesammelte Benachrichtigungen“.
 
-### Mitteilungen still sammeln
+### Benachrichtigungen sammeln
 
-**Still sammeln** nimmt weitere Apps auf, deren Mitteilungen nicht stören sollen, aber nicht
+Hier nimmst du weitere Apps auf, deren Benachrichtigungen nicht stören sollen, aber nicht
 verloren gehen dürfen, z. B. PayPal-Werbung, Spotify oder Shopping-Apps. Anrufe, Wecker,
 Navigation und laufende Medien bleiben **immer** sichtbar.
 
-- Die Sammlung öffnest du, indem du in der Suche **„Mit…“** tippst.
+- Die Sammlung öffnest du, indem du in der Suche **„Ben“** tippst.
 - Oder du legst sie auf eine Wischgeste.
 - Es gibt keinen Zähler und kein Badge.
 - Die Sammlung liegt nur im Arbeitsspeicher; nach einem Neustart ist sie leer.
 
 **Nie sammeln:** Bitwarden, Aegis, ING, Telefon, WhatsApp-Einzelchats (2FA und Menschen).
 
-### Sicherung
+### Mehr
 
-**Einstellungen exportieren** legt eine JSON-Datei ab, z. B. in „Eigene Dateien“. Nach einem
-Handywechsel stellst du mit **Importieren** alles wieder her.
-
----
+Bildschirmzeit ein/aus, Übersicht der Berechtigungen und **Sicherung**. Eine Sicherung
+brauchst du nur bei einem Handywechsel; neu einrichten dauert sonst etwa 3 Minuten.
 
 ## 6. Samsung Modi und Routinen
 
@@ -202,7 +208,7 @@ Handywechsel stellst du mit **Importieren** alles wieder her.
    Ton, Vibration, roter Punkt. Benachrichtigungen fast auf null zu setzen wirkt stärker als
    jede Willenskraft.
 2. **Reibung an der richtigen Stelle.** Ablenkende Apps sind unsichtbar und brauchen eine
-   Atempause; Werkzeuge öffnen sofort. Schon wenige Sekunden Verzögerung reichen, damit aus
+   Atempause; Favoriten öffnen sofort. Schon wenige Sekunden Verzögerung reichen, damit aus
    einem Reflex eine Entscheidung wird. Die Frage „Was steht danach an?“ lenkt den Blick auf
    die eigentliche Absicht.
 3. **Farbe raus, wo es zählt.** Graustufen am Abend und in ablenkenden Apps nehmen Feeds viel
@@ -213,7 +219,7 @@ Handywechsel stellst du mit **Importieren** alles wieder her.
    Aufschieben) etwas Konkretes zurecht: Buch (Openreads), AnkiDroid-Karten, kurz aufstehen
    oder die nächste Aufgabe in Klarheit öffnen.
 6. **Stabile Orte.** Favoriten, Gesten und Reihenfolge nicht ständig ändern. Muskelerinnerung
-   macht Werkzeuge schnell und lässt keine Suchschleifen entstehen.
+   macht Favoriten schnell und lässt keine Suchschleifen entstehen.
 7. **Kein Streak, keine Schuld.** Calm zählt nichts und lobt nichts. Wenn du doch in einem
    Feed landest: zurück zum Alltag, ohne Drama.
 
