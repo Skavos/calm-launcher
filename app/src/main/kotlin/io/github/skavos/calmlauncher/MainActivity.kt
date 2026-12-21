@@ -26,11 +26,16 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
+import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
+import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.system.CalmAccessibilityService
 import io.github.skavos.calmlauncher.feature.home.HomeScreen
 import io.github.skavos.calmlauncher.feature.home.HomeViewModel
+import io.github.skavos.calmlauncher.feature.search.SearchScreen
+import io.github.skavos.calmlauncher.feature.search.SearchViewModel
 import io.github.skavos.calmlauncher.feature.settings.SettingsScreen
 import io.github.skavos.calmlauncher.feature.settings.SettingsViewModel
+import io.github.skavos.calmlauncher.feature.settings.ToolEditorScreen
 
 /** Single activity. Registered for CATEGORY_HOME; see AndroidManifest.xml. */
 class MainActivity : ComponentActivity() {
@@ -118,7 +123,7 @@ data class SystemStatus(
     val isAccessibilityServiceEnabled: Boolean = false,
 )
 
-private enum class Screen { Home, Settings }
+private enum class Screen { Home, Search, Settings, Tools }
 
 @Composable
 private fun CalmApp(
@@ -129,23 +134,49 @@ private fun CalmApp(
     onOpenAccessibilitySettings: () -> Unit,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
+    var toolsFor by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val homeViewModel: HomeViewModel = viewModel(factory = container.viewModelFactory)
+    val searchViewModel: SearchViewModel = viewModel(factory = container.viewModelFactory)
+
+    fun goHome() {
+        searchViewModel.clear()
+        screen = Screen.Home
+    }
 
     // Pressing Home always returns to the home screen.
-    LaunchedEffect(homeIntents) { screen = Screen.Home }
+    LaunchedEffect(homeIntents) { goHome() }
 
     when (screen) {
         Screen.Home -> {
-            val viewModel: HomeViewModel = viewModel(factory = container.viewModelFactory)
-            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            val state by homeViewModel.uiState.collectAsStateWithLifecycle()
             // Back on the home screen has nowhere to go: consume it.
             BackHandler {}
             HomeScreen(
                 state = state,
                 showDefaultHomeHint = !systemStatus.isDefaultHome,
-                onFavoriteClick = viewModel::onFavoriteClick,
-                onSwipe = viewModel::onSwipe,
+                onAppClick = homeViewModel::onAppClick,
+                onEditTools = { key ->
+                    toolsFor = key.value
+                    screen = Screen.Tools
+                },
+                onSearch = { screen = Screen.Search },
+                onSwipe = { direction ->
+                    if (direction == SwipeDirection.Up) screen = Screen.Search else homeViewModel.onSwipe(direction)
+                },
                 onLongPress = { screen = Screen.Settings },
                 onSetDefaultHome = onSetDefaultHome,
+            )
+        }
+
+        Screen.Search -> {
+            val state by searchViewModel.uiState.collectAsStateWithLifecycle()
+            SearchScreen(
+                state = state,
+                onQueryChange = searchViewModel::onQueryChange,
+                onLaunch = { key -> if (searchViewModel.launch(key)) goHome() },
+                onLaunchBestMatch = { if (searchViewModel.launchBestMatch()) goHome() },
+                onClose = ::goHome,
             )
         }
 
@@ -161,8 +192,24 @@ private fun CalmApp(
                 onSetSwipeTarget = viewModel::setSwipeTarget,
                 onSetDefaultHome = onSetDefaultHome,
                 onOpenAccessibilitySettings = onOpenAccessibilitySettings,
-                onClose = { screen = Screen.Home },
+                onClose = ::goHome,
             )
+        }
+
+        Screen.Tools -> {
+            val viewModel: SettingsViewModel = viewModel(factory = container.viewModelFactory)
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            val favorite = toolsFor?.let(::AppKey)
+            if (favorite == null) {
+                LaunchedEffect(Unit) { goHome() }
+            } else {
+                ToolEditorScreen(
+                    state = state,
+                    favorite = favorite,
+                    onToggleTool = viewModel::toggleTool,
+                    onClose = ::goHome,
+                )
+            }
         }
     }
 }

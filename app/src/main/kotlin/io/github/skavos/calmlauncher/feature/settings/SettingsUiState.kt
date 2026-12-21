@@ -19,6 +19,9 @@ data class SettingsUiState(
     val swipeRightLabel: String?,
     val maxFavorites: Int,
     val isLoaded: Boolean,
+    /** Tools per favourite (installed ones only), for the tool editor. */
+    val tools: Map<AppKey, List<AppKey>> = emptyMap(),
+    val maxTools: Int = 0,
 ) {
     val canAddFavorite: Boolean get() = favorites.size < maxFavorites
 

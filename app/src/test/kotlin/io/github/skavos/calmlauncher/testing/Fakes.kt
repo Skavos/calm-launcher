@@ -36,6 +36,10 @@ class FakeSettingsRepository(initial: LauncherSettings = LauncherSettings()) : S
             }
         }
     }
+
+    override suspend fun setTools(favorite: AppKey, tools: List<AppKey>) {
+        settings.update { it.copy(tools = it.tools + (favorite to tools)) }
+    }
 }
 
 class FakeSystemActions : SystemActions {

@@ -90,7 +90,8 @@ feature/<area>/      UiState + ViewModel + stateless composables
 The cloud sandbox has **no Android SDK** and cannot reach Google Maven — do not try to
 install either. Verification happens in GitHub Actions:
 
-- `.github/workflows/ci.yml` (every push/PR): `./gradlew assembleDebug testDebugUnitTest lintDebug`
+- `.github/workflows/ci.yml` (pull requests + pushes to master): `./gradlew assembleDebug testDebugUnitTest lintDebug`.
+  Feature-branch pushes only run CI through their PR, so open the PR right after the first push.
 - `.github/workflows/release.yml` (tags `v*` or manual): signed R8 release →
   GitHub release asset `calm-launcher-vX.Y.Z.apk` (installed/updated via Obtainium).
   Needs secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
@@ -99,6 +100,10 @@ After pushing, check the result with
 `gh api "repos/Skavos/calm-launcher/commits/<sha>/check-runs"`. For a failure, read the
 full job log (the check-run id is the job id) and grep for `What went wrong`:
 `gh api repos/Skavos/calm-launcher/actions/jobs/<id>/logs > <scratchpad>/ci.log`.
+Pure-Kotlin logic (no `android.*`/`androidx.*` imports except `@Immutable`) can also be
+compiled and tested locally with a downloaded `kotlinc` + JUnit jars from Maven Central;
+ViewModels, Compose and Android code are only verified in CI.
+
 Only report a step as done once CI is green.
 
 Signing: debug builds use the committed, non-secret `app/debug.keystore` (stable updates

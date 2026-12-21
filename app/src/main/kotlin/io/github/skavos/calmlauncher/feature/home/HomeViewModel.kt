@@ -36,20 +36,28 @@ class HomeViewModel(
                 time = formatter.time(now.toLocalTime(), is24Hour()),
                 date = formatter.date(now.toLocalDate()),
                 backgroundArgb = CircadianBackground.colorAt(now.toLocalTime()),
-                favorites = Favorites.resolve(launcherSettings.favorites, appList)
-                    .map { FavoriteUi(it.key, it.label, it.isWorkProfile) },
+                favorites = Favorites.resolve(launcherSettings.favorites, appList).map { favorite ->
+                    FavoriteUi(
+                        key = favorite.key,
+                        label = favorite.label,
+                        isWorkProfile = favorite.isWorkProfile,
+                        tools = Favorites.resolve(launcherSettings.tools[favorite.key].orEmpty(), appList)
+                            .map { ToolUi(it.key, it.label) },
+                    )
+                },
                 isLoaded = true,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), HomeUiState.Initial)
 
-    fun onFavoriteClick(key: AppKey) {
+    /** Launches a favourite or one of its tools. */
+    fun onAppClick(key: AppKey) {
         apps.launch(key)
     }
 
     fun onSwipe(direction: SwipeDirection) {
         when (direction) {
             SwipeDirection.Down -> systemActions.expandNotifications()
-            SwipeDirection.Up -> Unit // Search and A–Z list arrive in PR 2.
+            SwipeDirection.Up -> Unit // Navigation to search is handled by the UI layer.
             SwipeDirection.Left, SwipeDirection.Right ->
                 currentSettings.value.swipeTarget(direction)?.let(apps::launch)
         }

@@ -6,6 +6,20 @@
     <string name="home_set_default">Als Startbildschirm festlegen</string>
     <string name="home_no_favorites">Lange auf eine freie Stelle drücken, um Favoriten zu wählen.</string>
 
+    <string name="home_search">Suchen</string>
+    <string name="home_tools_edit">Werkzeuge bearbeiten</string>
+    <string name="home_tools_add">Werkzeuge hinzufügen</string>
+
+    <!-- Search -->
+    <string name="search_hint">App suchen oder rechnen</string>
+    <string name="search_no_results">Nichts gefunden.</string>
+    <string name="search_calculation">= %1$s</string>
+    <string name="search_calculation_copy">Ergebnis kopieren</string>
+
+    <!-- Tools -->
+    <string name="tools_title">Werkzeuge für %1$s</string>
+    <string name="tools_hint">Bis zu %1$d verwandte Apps, die beim langen Drücken erscheinen.</string>
+
     <!-- Settings -->
     <string name="settings_title">Einstellungen</string>
     <string name="settings_done">Fertig</string>

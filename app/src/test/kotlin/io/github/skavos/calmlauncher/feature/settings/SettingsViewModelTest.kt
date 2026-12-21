@@ -90,4 +90,18 @@ class SettingsViewModelTest {
         vm.setSwipeTarget(SwipeDirection.Left, null)
         assertEquals(null, settings.settings.value.swipeLeft)
     }
+
+    @Test
+    fun `tools toggle per favourite, never include the favourite itself and respect the cap`() = runTest {
+        val tools = (1..Favorites.MAX_TOOLS + 1).map { app("Tool $it") }
+        val settings = FakeSettingsRepository()
+        val vm = SettingsViewModel(FakeAppsRepository(listOf(calendar) + tools), settings)
+
+        vm.toggleTool(calendar.key, calendar.key)
+        tools.forEach { vm.toggleTool(calendar.key, it.key) }
+        assertEquals(tools.take(Favorites.MAX_TOOLS).map { it.key }, settings.settings.value.tools[calendar.key])
+
+        vm.toggleTool(calendar.key, tools.first().key)
+        assertEquals(Favorites.MAX_TOOLS - 1, settings.settings.value.tools.getValue(calendar.key).size)
+    }
 }

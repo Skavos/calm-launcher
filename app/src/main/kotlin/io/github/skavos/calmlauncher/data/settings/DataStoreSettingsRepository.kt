@@ -24,6 +24,7 @@ class DataStoreSettingsRepository(
                 favorites = SettingsCodec.decodeKeys(prefs[FAVORITES]),
                 swipeLeft = prefs[SWIPE_LEFT]?.let(::AppKey),
                 swipeRight = prefs[SWIPE_RIGHT]?.let(::AppKey),
+                tools = SettingsCodec.decodeTools(prefs[TOOLS]),
             )
         }
         .distinctUntilChanged()
@@ -48,9 +49,17 @@ class DataStoreSettingsRepository(
         }
     }
 
+    override suspend fun setTools(favorite: AppKey, tools: List<AppKey>) {
+        dataStore.edit { prefs ->
+            val current = SettingsCodec.decodeTools(prefs[TOOLS])
+            prefs[TOOLS] = SettingsCodec.encodeTools(current + (favorite to tools))
+        }
+    }
+
     private companion object {
         val FAVORITES = stringPreferencesKey("favorites")
         val SWIPE_LEFT = stringPreferencesKey("swipe_left")
         val SWIPE_RIGHT = stringPreferencesKey("swipe_right")
+        val TOOLS = stringPreferencesKey("tools")
     }
 }

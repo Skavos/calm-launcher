@@ -5,10 +5,18 @@ import io.github.skavos.calmlauncher.core.designsystem.Palette
 import io.github.skavos.calmlauncher.data.apps.AppKey
 
 @Immutable
+data class ToolUi(
+    val key: AppKey,
+    val label: String,
+)
+
+@Immutable
 data class FavoriteUi(
     val key: AppKey,
     val label: String,
     val isWorkProfile: Boolean = false,
+    /** Related tools for the long-press pop-up, in user order. */
+    val tools: List<ToolUi> = emptyList(),
 )
 
 @Immutable

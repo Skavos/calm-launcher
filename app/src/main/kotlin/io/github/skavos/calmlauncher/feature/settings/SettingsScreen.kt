@@ -138,6 +138,38 @@ fun SettingsScreen(
     }
 }
 
+/** Multi-select of up to [SettingsUiState.maxTools] related apps for one favourite's pop-up. */
+@Composable
+fun ToolEditorScreen(
+    state: SettingsUiState,
+    favorite: AppKey,
+    onToggleTool: (favorite: AppKey, tool: AppKey) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BackHandler(onBack = onClose)
+    val favoriteRow = state.allApps.firstOrNull { it.key == favorite }
+    val selected = state.tools[favorite].orEmpty()
+    val canAdd = selected.size < state.maxTools
+    SettingsList(modifier) {
+        item {
+            Header(
+                title = stringResource(R.string.tools_title, favoriteRow?.displayLabel().orEmpty()),
+                onDone = onClose,
+            )
+        }
+        item { MutedText(stringResource(R.string.tools_hint, state.maxTools)) }
+        items(state.allApps.filter { it.key != favorite }, key = { "tool-${it.key.value}" }) { app ->
+            val checked = app.key in selected
+            AppCheckRow(
+                app = app.copy(isFavorite = checked),
+                enabled = checked || canAdd,
+                onToggle = { onToggleTool(favorite, app.key) },
+            )
+        }
+    }
+}
+
 @Composable
 private fun SwipeTargetPicker(
     direction: SwipeDirection,

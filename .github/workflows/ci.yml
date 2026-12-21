@@ -1,14 +1,15 @@
 name: CI
 
+# Feature branches are checked through their pull request; master after every merge.
+# (Triggering on every push as well would run each PR commit twice.)
 on:
   push:
-    branches: ["**"]
-    tags-ignore: ["**"] # tags are handled by release.yml
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:

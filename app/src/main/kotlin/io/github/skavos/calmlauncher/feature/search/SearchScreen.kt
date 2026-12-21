@@ -1,0 +1,375 @@
+package io.github.skavos.calmlauncher.feature.search
+
+import android.content.ClipData
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.skavos.calmlauncher.R
+import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
+import io.github.skavos.calmlauncher.core.designsystem.Dimens
+import io.github.skavos.calmlauncher.data.apps.AppKey
+import kotlin.math.abs
+import kotlin.math.min
+import kotlinx.coroutines.launch
+
+/**
+ * Search and A–Z list. Empty query: stable alphabetical list with an A–Z bar. Typed query:
+ * ranked results anchored next to the field (best match closest to the thumb). Nothing is
+ * ever launched automatically; the keyboard's "Go" opens the best match explicitly.
+ */
+@Composable
+fun SearchScreen(
+    state: SearchUiState,
+    onQueryChange: (String) -> Unit,
+    onLaunch: (AppKey) -> Unit,
+    onLaunchBestMatch: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BackHandler(onBack = onClose)
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .imePadding(),
+    ) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (state.isQueryEmpty) {
+                AllAppsList(state = state, onLaunch = onLaunch)
+            } else {
+                ResultList(state = state, onLaunch = onLaunch)
+            }
+        }
+        SearchField(
+            query = state.query,
+            onQueryChange = onQueryChange,
+            onGo = onLaunchBestMatch,
+            focusRequester = focusRequester,
+        )
+    }
+}
+
+@Composable
+private fun ResultList(state: SearchUiState, onLaunch: (AppKey) -> Unit) {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        reverseLayout = true, // best match sits right above the field
+    ) {
+        val calculation = state.calculation
+        if (calculation != null) {
+            item(key = "calculation") {
+                val copyLabel = stringResource(R.string.search_calculation_copy)
+                ResultRow(
+                    text = stringResource(R.string.search_calculation, calculation),
+                    onClickLabel = copyLabel,
+                    onClick = {
+                        scope.launch {
+                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(copyLabel, calculation)))
+                        }
+                    },
+                )
+            }
+        }
+        itemsIndexed(state.results, key = { _, item -> "result-${item.key.value}" }) { _, item ->
+            ResultRow(text = item.displayLabel(), onClick = { onLaunch(item.key) })
+        }
+        if (calculation == null && state.results.isEmpty()) {
+            item(key = "empty") {
+                Text(
+                    text = stringResource(R.string.search_no_results),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = Dimens.EdgeMargin, vertical = 16.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AllAppsList(state: SearchUiState, onLaunch: (AppKey) -> Unit) {
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    var scrubbing by remember { mutableStateOf(false) }
+    val fadePx = with(LocalDensity.current) { 32.dp.toPx() }
+
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            itemsIndexed(state.allApps, key = { _, item -> "app-${item.key.value}" }) { index, item ->
+                ResultRow(
+                    text = item.displayLabel(),
+                    onClick = { onLaunch(item.key) },
+                    // Edge fade per item in the draw phase (no full-screen offscreen layer).
+                    modifier = Modifier.graphicsLayer { alpha = listState.edgeAlpha(index, fadePx) },
+                )
+            }
+        }
+        if (state.letterPositions.size > 1) {
+            AlphabetBar(
+                letters = state.letterPositions.keys.toList(),
+                // Shield the bar from the back gesture only while it rests or is scrubbed,
+                // never while the list itself scrolls.
+                excludeBackGesture = scrubbing || !listState.isScrollInProgress,
+                onScrubbingChange = { scrubbing = it },
+                onLetter = { letter ->
+                    state.letterPositions[letter]?.let { scope.launch { listState.scrollToItem(it) } }
+                },
+                modifier = Modifier.align(Alignment.CenterEnd),
+            )
+        }
+    }
+}
+
+/** Alpha for the item at [index]: fades out within [fadePx] of the top and bottom viewport edges. */
+private fun LazyListState.edgeAlpha(index: Int, fadePx: Float): Float {
+    val info = layoutInfo
+    val item = info.visibleItemsInfo.firstOrNull { it.index == index } ?: return 1f
+    val top = item.offset.toFloat()
+    val bottom = (info.viewportEndOffset - (item.offset + item.size)).toFloat()
+    val distance = min(top, bottom) + item.size / 2f
+    return (distance / (fadePx + item.size / 2f)).coerceIn(0.15f, 1f)
+}
+
+/**
+ * Compact A–Z bar. A tap jumps directly; dragging scrubs once the finger has moved 6 dp, so a
+ * horizontal back swipe that starts here is not mistaken for scrubbing.
+ */
+@Composable
+private fun AlphabetBar(
+    letters: List<Char>,
+    excludeBackGesture: Boolean,
+    onScrubbingChange: (Boolean) -> Unit,
+    onLetter: (Char) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val currentOnLetter by rememberUpdatedState(onLetter)
+    val currentOnScrubbingChange by rememberUpdatedState(onScrubbingChange)
+    val density = LocalDensity.current
+    val slopPx = with(density) { 6.dp.toPx() }
+    val maxExclusionPx = with(density) { 200.dp.toPx() } // system limit per edge
+    var touchY by remember { mutableFloatStateOf(-1f) }
+
+    val exclusion = if (excludeBackGesture) {
+        Modifier.systemGestureExclusion { coordinates ->
+            val height = coordinates.size.height.toFloat()
+            val center = if (touchY >= 0f) touchY else height / 2f
+            val top = (center - maxExclusionPx / 2f).coerceIn(0f, (height - maxExclusionPx).coerceAtLeast(0f))
+            Rect(0f, top, coordinates.size.width.toFloat(), min(height, top + maxExclusionPx))
+        }
+    } else {
+        Modifier
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxHeight(0.8f)
+            .width(32.dp)
+            .then(exclusion)
+            .pointerInput(letters) {
+                fun select(y: Float) {
+                    val index = ((y / size.height) * letters.size).toInt().coerceIn(0, letters.lastIndex)
+                    currentOnLetter(letters[index])
+                }
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    touchY = down.position.y
+                    var scrubbing = false
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) {
+                            if (!scrubbing) select(change.position.y)
+                            break
+                        }
+                        if (!scrubbing && abs(change.position.y - down.position.y) > slopPx) {
+                            scrubbing = true
+                            currentOnScrubbingChange(true)
+                        }
+                        if (scrubbing) {
+                            touchY = change.position.y
+                            select(change.position.y)
+                            change.consume()
+                        }
+                    }
+                    if (scrubbing) currentOnScrubbingChange(false)
+                }
+            },
+        verticalArrangement = Arrangement.SpaceEvenly,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        letters.forEach { letter ->
+            Text(
+                text = letter.toString(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ResultRow(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onClickLabel: String? = null,
+) {
+    Box(
+        modifier = modifier
+            .padding(start = Dimens.EdgeMargin, end = Dimens.EdgeMargin + 16.dp)
+            .fillMaxWidth()
+            .height(Dimens.RowHeight)
+            .clickable(onClickLabel = onClickLabel, onClick = onClick),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onGo: () -> Unit,
+    focusRequester: FocusRequester,
+) {
+    Row(
+        modifier = Modifier
+            .padding(horizontal = Dimens.EdgeMargin, vertical = 12.dp)
+            .fillMaxWidth()
+            .height(52.dp)
+            .clip(RoundedCornerShape(26.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_search),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(Modifier.width(12.dp))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (query.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.search_hint),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onBackground),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.onBackground),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                    imeAction = ImeAction.Go,
+                ),
+                keyboardActions = KeyboardActions(onGo = { onGo() }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchItemUi.displayLabel(): String =
+    if (isWorkProfile) stringResource(R.string.app_label_work, label) else label
+
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+private fun SearchScreenPreview() {
+    val apps = listOf("Aegis", "Bitwarden", "Kalender", "Kilo", "Klarheit", "Telefon").map {
+        io.github.skavos.calmlauncher.data.apps.AppEntry(AppKey.of("preview.$it", "Main", 0), it)
+    }
+    CalmTheme {
+        SearchScreen(
+            state = SearchUiState.from("k", apps),
+            onQueryChange = {},
+            onLaunch = {},
+            onLaunchBestMatch = {},
+            onClose = {},
+        )
+    }
+}

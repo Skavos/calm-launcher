@@ -8,16 +8,19 @@ object Favorites {
 
     const val MAX = 7
 
+    /** Maximum number of tools in one favourite's pop-up. */
+    const val MAX_TOOLS = 6
+
     /** Installed favourites in stored order; uninstalled ones are skipped, the rest keep their order. */
     fun resolve(keys: List<AppKey>, apps: List<AppEntry>): List<AppEntry> {
         val byKey = apps.associateBy { it.key }
         return keys.mapNotNull { byKey[it] }
     }
 
-    /** Removes [key] if present, otherwise appends it unless [MAX] is reached. */
-    fun toggle(keys: List<AppKey>, key: AppKey): List<AppKey> = when {
+    /** Removes [key] if present, otherwise appends it unless [max] is reached. */
+    fun toggle(keys: List<AppKey>, key: AppKey, max: Int = MAX): List<AppKey> = when {
         key in keys -> keys - key
-        keys.size >= MAX -> keys
+        keys.size >= max -> keys
         else -> keys + key
     }
 
