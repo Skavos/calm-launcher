@@ -87,6 +87,7 @@ class SettingsViewModel(
                 swipeRightIsHub = launcherSettings.swipeRight == HubTarget.KEY,
                 distractingCount = appList.mapTo(HashSet()) { it.key.packageName }.count { it in distracting },
                 showScreenTime = launcherSettings.showScreenTime,
+                showStatusBar = launcherSettings.showStatusBar,
                 hiddenCount = visible.count { it.key in hidden },
                 hideableApps = appList.map {
                     val isDistracting = launcherSettings.isDistracting(it.key)
@@ -171,6 +172,10 @@ class SettingsViewModel(
 
     fun setShowScreenTime(show: Boolean) {
         viewModelScope.launch { settings.setShowScreenTime(show) }
+    }
+
+    fun setShowStatusBar(show: Boolean) {
+        viewModelScope.launch { settings.setShowStatusBar(show) }
     }
 
     fun setNightRestEnabled(enabled: Boolean) {

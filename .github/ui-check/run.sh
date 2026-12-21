@@ -187,7 +187,15 @@ tap_text "Schlafenszeit"
 shot 10b-night-time-picker
 tap_text "Abbrechen"
 back
-tap_text "Fertig"
+# Last in settings: a new wallpaper makes Android rebuild Calm, which lands on the home screen.
+tap_text "Mehr"
+if tap_text "Sperrbildschirm in Calm-Farbe"; then
+  shot 10c-lock-screen-dialog
+  tap_text "Ersetzen" || problem "lock-screen dialog did not appear"
+  sleep 3
+fi
+has_text "Suchen" || { back; tap_text "Fertig"; }
+home
 shot 11-home
 
 log "Long-press on the first favourite"

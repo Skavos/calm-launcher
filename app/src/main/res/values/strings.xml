@@ -19,6 +19,8 @@
     <string name="tile_hub">Gesammelt</string>
     <string name="tile_hub_subtitle">Benachrichtigungen</string>
     <string name="home_focus">Fokus bis %1$s</string>
+    <string name="home_focus_offer_night">Über Nacht fokussieren</string>
+    <string name="home_focus_offer_morning">Bis %1$s fokussieren</string>
     <string name="home_rest_wind_down">In %1$d Min. Schlafenszeit</string>
     <string name="home_rest_night">Nachtruhe bis %1$s</string>
     <string name="home_rest_morning">Guten Morgen. Ab %1$s ist alles offen.</string>
@@ -51,6 +53,10 @@
     <string name="search_mark_distracting">Als ablenkend markieren</string>
     <string name="search_hide">Ausblenden</string>
     <string name="search_unhide">Wieder einblenden</string>
+    <string name="search_rename">Umbenennen</string>
+    <string name="search_rename_title">Name in Calm</string>
+    <string name="search_rename_save">Speichern</string>
+    <string name="search_rename_reset">Originalname</string>
     <string name="search_remove_shortcut">Entfernen</string>
     <string name="pin_added">„%1$s“ ist jetzt in der App-Liste.</string>
     <string name="pin_added_unnamed">Zur App-Liste hinzugefügt.</string>
@@ -136,7 +142,15 @@
     <string name="settings_night_hint">Ab Schlafenszeit öffnet Calm jede App erst nach der Atempause, bis eine halbe Stunde nach dem Aufstehen. Eine halbe Stunde vorher steht ein ruhiger Hinweis auf dem Startbildschirm.</string>
     <string name="settings_cancel">Abbrechen</string>
     <string name="settings_more">Mehr</string>
-    <string name="settings_more_summary">Bildschirmzeit, Sicherung, Berechtigungen</string>
+    <string name="settings_more_summary">Anzeige, Berechtigungen, Sicherung</string>
+    <string name="settings_status_bar">Statusleiste auf dem Startbildschirm</string>
+    <string name="settings_lock_screen">Sperrbildschirm in Calm-Farbe</string>
+    <string name="settings_lock_screen_hint">Gleiches ruhiges Dunkelgrau wie hier</string>
+    <string name="settings_lock_screen_title">Hintergrundbild ersetzen?</string>
+    <string name="settings_lock_screen_body">Sperrbildschirm und Hintergrund bekommen Calms Farbe. Dein bisheriges Bild kannst du jederzeit in den Android-Einstellungen wieder wählen.</string>
+    <string name="settings_lock_screen_confirm">Ersetzen</string>
+    <string name="lock_screen_done">Sperrbildschirm ist jetzt in Calm-Farbe.</string>
+    <string name="lock_screen_failed">Das hat nicht geklappt. Bitte noch einmal versuchen.</string>
 
     <!-- Settings: favourites -->
     <string name="settings_favorites_hint">Am besten 4–5 Apps, die du bewusst nutzt. Die Reihenfolge bleibt so, wie du sie festlegst.</string>

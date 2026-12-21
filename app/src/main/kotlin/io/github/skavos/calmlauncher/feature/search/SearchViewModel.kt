@@ -45,7 +45,7 @@ class SearchViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SearchUiState.Initial)
 
     private fun stateFor(q: String, appList: List<AppEntry>, s: LauncherSettings) =
-        SearchUiState.from(q, appList, s.distractingPackages, s.favorites, s.hiddenApps)
+        SearchUiState.from(q, appList, s.distractingPackages, s.favorites, s.hiddenApps, s.customLabels.keys)
 
     /** The state for exactly the text that is in the field right now, even if [uiState] lags. */
     fun currentState(): SearchUiState {
@@ -92,6 +92,11 @@ class SearchViewModel(
                 settings.setHidden(key, key !in settings.settings.first().hiddenApps)
             }
         }
+    }
+
+    /** Long-press menu: a name of one's own ("Kilo" instead of "kilo"); null or blank restores the original. */
+    fun rename(key: AppKey, label: String?) {
+        viewModelScope.launch { settings.setCustomLabel(key, label) }
     }
 
     /** Long-press menu of a web app: unpin it from Calm. */

@@ -33,4 +33,19 @@ class SettingsCodecTest {
         assertEquals(mapOf(maps to tools.getValue(maps)), SettingsCodec.decodeTools(SettingsCodec.encodeTools(tools)))
         assertEquals(emptyMap<AppKey, List<AppKey>>(), SettingsCodec.decodeTools(null))
     }
+
+    @Test
+    fun `custom labels round-trip, even with the separator in the name`() {
+        val labels = mapOf(AppKey("a/A#0") to "Kilo", AppKey("b/B#10") to "Mail | Arbeit")
+        assertEquals(labels, SettingsCodec.decodeLabels(SettingsCodec.encodeLabels(labels)))
+    }
+
+    @Test
+    fun `labels are cleaned to one trimmed line and blanks are dropped`() {
+        assertEquals("Kilo App", SettingsCodec.cleanLabel("  Kilo\n  App "))
+        assertEquals(null, SettingsCodec.cleanLabel("   "))
+        assertEquals(SettingsCodec.MAX_LABEL, SettingsCodec.cleanLabel("x".repeat(100))!!.length)
+        assertEquals(emptyMap<AppKey, String>(), SettingsCodec.decodeLabels(SettingsCodec.encodeLabels(mapOf(AppKey("a/A#0") to " "))))
+        assertEquals(emptyMap<AppKey, String>(), SettingsCodec.decodeLabels(null))
+    }
 }

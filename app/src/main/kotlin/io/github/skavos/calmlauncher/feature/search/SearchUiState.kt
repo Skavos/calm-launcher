@@ -16,6 +16,8 @@ data class SearchItemUi(
     val isHidden: Boolean = false,
     /** A web app pinned from the browser: "Entfernen" instead of "App-Info". */
     val isShortcut: Boolean = false,
+    /** The user gave it a name of their own: "Umbenennen" also offers the original back. */
+    val isRenamed: Boolean = false,
 )
 
 @Immutable
@@ -47,6 +49,7 @@ data class SearchUiState(
             distractingPackages: Set<String> = emptySet(),
             favorites: List<AppKey> = emptyList(),
             hiddenApps: Set<AppKey> = emptySet(),
+            renamedApps: Set<AppKey> = emptySet(),
         ): SearchUiState {
             // Web apps never inherit their browser's flag (see LauncherSettings.isDistracting).
             val isDistracting = { app: AppEntry -> !app.isShortcut && app.key.packageName in distractingPackages }
@@ -58,6 +61,7 @@ data class SearchUiState(
                 isFavorite = key in favoriteSet,
                 isHidden = key in hiddenApps,
                 isShortcut = isShortcut,
+                isRenamed = key in renamedApps,
             )
             // Hidden apps leave the browsable list but stay one or two letters away.
             val all = apps.filterNot { isDistracting(it) || it.key in hiddenApps }.map { it.toItem() }

@@ -32,4 +32,28 @@ object SettingsCodec {
                 if (parts.size < 2) null else AppKey(parts.first()) to parts.drop(1).distinct().map(::AppKey)
             }
             .toMap()
+
+    /** One line per renamed app: `key|name`. Keys never contain '|'; the name may. */
+    fun encodeLabels(labels: Map<AppKey, String>): String =
+        labels.entries
+            .mapNotNull { (key, label) -> cleanLabel(label)?.let { "${key.value}$FIELD$it" } }
+            .sorted()
+            .joinToString(SEPARATOR)
+
+    fun decodeLabels(encoded: String?): Map<AppKey, String> =
+        encoded.orEmpty()
+            .split(SEPARATOR)
+            .mapNotNull { line ->
+                val key = line.substringBefore(FIELD, "")
+                val label = cleanLabel(line.substringAfter(FIELD, ""))
+                if (key.isBlank() || label == null) null else AppKey(key) to label
+            }
+            .toMap()
+
+    /** Single line, trimmed, at most [MAX_LABEL] characters; null if nothing is left. */
+    fun cleanLabel(label: String): String? =
+        label.replace(WHITESPACE, " ").trim().take(MAX_LABEL).trim().takeIf(String::isNotEmpty)
+
+    const val MAX_LABEL = 40
+    private val WHITESPACE = Regex("\\s+")
 }

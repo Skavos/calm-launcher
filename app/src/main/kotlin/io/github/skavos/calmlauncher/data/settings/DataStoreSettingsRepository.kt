@@ -31,8 +31,10 @@ class DataStoreSettingsRepository(
                 tools = SettingsCodec.decodeTools(prefs[TOOLS]),
                 distractingPackages = prefs[DISTRACTING].orEmpty(),
                 showScreenTime = prefs[SHOW_SCREEN_TIME] ?: true,
+                showStatusBar = prefs[SHOW_STATUS_BAR] ?: false,
                 collectedPackages = prefs[COLLECTED].orEmpty(),
                 hiddenApps = prefs[HIDDEN].orEmpty().mapTo(HashSet(), ::AppKey),
+                customLabels = SettingsCodec.decodeLabels(prefs[LABELS]),
                 nightRestEnabled = prefs[NIGHT_REST] ?: false,
                 bedtimeMinute = prefs[BEDTIME]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_BEDTIME,
                 wakeMinute = prefs[WAKE]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_WAKE,
@@ -84,6 +86,10 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[SHOW_SCREEN_TIME] = show }
     }
 
+    override suspend fun setShowStatusBar(show: Boolean) {
+        dataStore.edit { it[SHOW_STATUS_BAR] = show }
+    }
+
     override suspend fun setCollected(packageName: String, collected: Boolean) {
         dataStore.edit { prefs ->
             val current = prefs[COLLECTED].orEmpty()
@@ -95,6 +101,14 @@ class DataStoreSettingsRepository(
         dataStore.edit { prefs ->
             val current = prefs[HIDDEN].orEmpty()
             prefs[HIDDEN] = if (hidden) current + app.value else current - app.value
+        }
+    }
+
+    override suspend fun setCustomLabel(app: AppKey, label: String?) {
+        dataStore.edit { prefs ->
+            val current = SettingsCodec.decodeLabels(prefs[LABELS])
+            val clean = label?.let(SettingsCodec::cleanLabel)
+            prefs[LABELS] = SettingsCodec.encodeLabels(if (clean == null) current - app else current + (app to clean))
         }
     }
 
@@ -162,7 +176,9 @@ class DataStoreSettingsRepository(
             prefs[DISTRACTING] = settings.distractingPackages
             prefs[COLLECTED] = settings.collectedPackages
             prefs[SHOW_SCREEN_TIME] = settings.showScreenTime
+            prefs[SHOW_STATUS_BAR] = settings.showStatusBar
             prefs[HIDDEN] = settings.hiddenApps.mapTo(HashSet()) { it.value }
+            prefs[LABELS] = SettingsCodec.encodeLabels(settings.customLabels)
             prefs[NIGHT_REST] = settings.nightRestEnabled
             prefs[BEDTIME] = settings.bedtimeMinute
             prefs[WAKE] = settings.wakeMinute
@@ -180,8 +196,10 @@ class DataStoreSettingsRepository(
         val TOOLS = stringPreferencesKey("tools")
         val DISTRACTING = stringSetPreferencesKey("distracting_packages")
         val SHOW_SCREEN_TIME = booleanPreferencesKey("show_screen_time")
+        val SHOW_STATUS_BAR = booleanPreferencesKey("show_status_bar")
         val COLLECTED = stringSetPreferencesKey("collected_packages")
         val HIDDEN = stringSetPreferencesKey("hidden_apps")
+        val LABELS = stringPreferencesKey("custom_labels")
         val NIGHT_REST = booleanPreferencesKey("night_rest")
         val BEDTIME = intPreferencesKey("bedtime_minute")
         val WAKE = intPreferencesKey("wake_minute")

@@ -32,11 +32,14 @@ import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -69,6 +72,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -81,6 +86,7 @@ import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
+import io.github.skavos.calmlauncher.data.settings.SettingsCodec
 import kotlin.math.abs
 import kotlin.math.min
 import kotlinx.coroutines.launch
@@ -103,12 +109,27 @@ fun SearchScreen(
     onShowDetails: (AppKey) -> Unit,
     onToggleHidden: (AppKey) -> Unit,
     onRemoveShortcut: (AppKey) -> Unit,
+    onRename: (AppKey, String?) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onClose)
+    var renaming by remember { mutableStateOf<SearchItemUi?>(null) }
     val actions = remember(onLaunch, onToggleFavorite, onMarkDistracting, onShowDetails, onToggleHidden, onRemoveShortcut) {
-        AppActions(onLaunch, onToggleFavorite, onMarkDistracting, onShowDetails, onToggleHidden, onRemoveShortcut)
+        AppActions(
+            onLaunch, onToggleFavorite, onMarkDistracting, onShowDetails, onToggleHidden, onRemoveShortcut,
+            onRename = { item -> renaming = item },
+        )
+    }
+    renaming?.let { item ->
+        RenameDialog(
+            item = item,
+            onSave = { label ->
+                renaming = null
+                onRename(item.key, label)
+            },
+            onDismiss = { renaming = null },
+        )
     }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -338,6 +359,7 @@ private class AppActions(
     val onShowDetails: (AppKey) -> Unit,
     val onToggleHidden: (AppKey) -> Unit,
     val onRemoveShortcut: (AppKey) -> Unit,
+    val onRename: (SearchItemUi) -> Unit,
 )
 
 /** Tap opens; long-press offers the few things one does with an app, right where it is. */
@@ -379,6 +401,10 @@ private fun AppRow(
             MenuItem(stringResource(if (item.isHidden) R.string.search_unhide else R.string.search_hide)) {
                 menuOpen = false
                 actions.onToggleHidden(item.key)
+            }
+            MenuItem(stringResource(R.string.search_rename)) {
+                menuOpen = false
+                actions.onRename(item)
             }
             if (item.isShortcut) {
                 // A web app belongs to the browser: marking it would mark the whole browser.
@@ -493,6 +519,40 @@ private fun SearchField(
     }
 }
 
+/** A name of one's own; "Originalname" brings the app's own name back. */
+@Composable
+private fun RenameDialog(item: SearchItemUi, onSave: (String?) -> Unit, onDismiss: () -> Unit) {
+    var text by remember(item.key) {
+        mutableStateOf(TextFieldValue(item.label, selection = TextRange(0, item.label.length)))
+    }
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.search_rename_title)) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { if (it.text.length <= SettingsCodec.MAX_LABEL) text = it },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { onSave(text.text) }),
+                modifier = Modifier.focusRequester(focusRequester),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(text.text) }) { Text(stringResource(R.string.search_rename_save)) }
+        },
+        dismissButton = {
+            if (item.isRenamed) {
+                TextButton(onClick = { onSave(null) }) { Text(stringResource(R.string.search_rename_reset)) }
+            } else {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) }
+            }
+        },
+    )
+}
+
 @Composable
 private fun SearchItemUi.displayLabel(): String =
     if (isWorkProfile) stringResource(R.string.app_label_work, label) else label
@@ -515,6 +575,7 @@ private fun SearchScreenPreview() {
             onShowDetails = {},
             onToggleHidden = {},
             onRemoveShortcut = {},
+            onRename = { _, _ -> },
             onClose = {},
         )
     }

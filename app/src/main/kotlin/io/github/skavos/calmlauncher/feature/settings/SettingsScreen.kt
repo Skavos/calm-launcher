@@ -91,6 +91,8 @@ fun SettingsScreen(
     onToggleCollected: (String) -> Unit,
     onToggleHidden: (AppKey) -> Unit,
     onSetShowScreenTime: (Boolean) -> Unit,
+    onSetShowStatusBar: (Boolean) -> Unit,
+    onApplyLockScreen: () -> Unit,
     onSetNightRest: (Boolean) -> Unit,
     onSetBedtime: (Int) -> Unit,
     onSetWakeTime: (Int) -> Unit,
@@ -119,6 +121,7 @@ fun SettingsScreen(
     LaunchedEffect(page == SettingsPage.Focus) { if (page == SettingsPage.Focus) onOpenFocus() }
     var picking by rememberSaveable { mutableStateOf<SwipeDirection?>(null) }
     var pickingTime by rememberSaveable { mutableStateOf<TimeField?>(null) }
+    var confirmLockScreen by rememberSaveable { mutableStateOf(false) }
     val toMain = { page = SettingsPage.Main }
 
     BackHandler {
@@ -234,6 +237,20 @@ fun SettingsScreen(
                     onCheckedChange = onSetShowScreenTime,
                 )
             }
+            item {
+                SwitchRow(
+                    title = stringResource(R.string.settings_status_bar),
+                    checked = state.showStatusBar,
+                    onCheckedChange = onSetShowStatusBar,
+                )
+            }
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_lock_screen),
+                    value = stringResource(R.string.settings_lock_screen_hint),
+                    onClick = { confirmLockScreen = true },
+                )
+            }
             sectionTitle { stringResource(R.string.settings_permissions) }
             item { PermissionRow(R.string.settings_perm_home, setup.isDefaultHome, onSetDefaultHome) }
             item {
@@ -343,6 +360,23 @@ fun SettingsScreen(
                 pickingTime = null
             },
             onDismiss = { pickingTime = null },
+        )
+    }
+
+    if (confirmLockScreen) {
+        AlertDialog(
+            onDismissRequest = { confirmLockScreen = false },
+            title = { Text(stringResource(R.string.settings_lock_screen_title)) },
+            text = { Text(stringResource(R.string.settings_lock_screen_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmLockScreen = false
+                    onApplyLockScreen()
+                }) { Text(stringResource(R.string.settings_lock_screen_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmLockScreen = false }) { Text(stringResource(R.string.settings_cancel)) }
+            },
         )
     }
 }
@@ -1031,6 +1065,8 @@ private fun SettingsScreenPreview() {
             onConnectCurbox = {},
             onAddTile = {},
             onSetShowScreenTime = {},
+            onSetShowStatusBar = {},
+            onApplyLockScreen = {},
             onSetDefaultHome = {},
             onOpenAccessibilitySettings = {},
             onOpenUsageAccessSettings = {},

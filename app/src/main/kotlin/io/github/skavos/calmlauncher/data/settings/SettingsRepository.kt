@@ -20,9 +20,14 @@ interface SettingsRepository {
 
     suspend fun setShowScreenTime(show: Boolean)
 
+    suspend fun setShowStatusBar(show: Boolean)
+
     suspend fun setCollected(packageName: String, collected: Boolean)
 
     suspend fun setHidden(app: AppKey, hidden: Boolean)
+
+    /** Renames [app] in Calm; null or blank restores the app's own name. */
+    suspend fun setCustomLabel(app: AppKey, label: String?)
 
     suspend fun setNightRestEnabled(enabled: Boolean)
 

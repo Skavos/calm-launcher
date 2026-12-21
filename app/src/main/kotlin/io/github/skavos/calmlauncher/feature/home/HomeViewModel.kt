@@ -12,6 +12,7 @@ import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.gate.AppOpener
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import io.github.skavos.calmlauncher.data.rest.NightRest
+import io.github.skavos.calmlauncher.data.rest.RestPhase
 import io.github.skavos.calmlauncher.data.settings.Favorites
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
@@ -42,6 +43,8 @@ class HomeViewModel(
     usage: UsageRepository,
     ticks: Flow<LocalDateTime>,
     private val is24Hour: () -> Boolean,
+    /** Starts a focus session; at night it lasts until after wake-up (see FocusPlan). */
+    private val startFocus: () -> Unit = {},
     private val formatter: ClockFormatter = ClockFormatter(),
     private val zone: ZoneId = ZoneId.systemDefault(),
 ) : ViewModel() {
@@ -63,6 +66,13 @@ class HomeViewModel(
         combine(apps.apps, settings.settings, ticks, screenTime, focusUntil) { appList, launcherSettings, now, usageText, focusEnd ->
             val visible = appList.filterNot { launcherSettings.isDistracting(it.key) }
             val focusEndTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(focusEnd), zone)
+            val minuteOfDay = now.hour * 60 + now.minute
+            val phase = if (launcherSettings.nightRestEnabled) {
+                NightRest.phaseAt(minuteOfDay, launcherSettings.bedtimeMinute, launcherSettings.wakeMinute)
+            } else {
+                RestPhase.None
+            }
+            val focusRunning = focusEndTime.isAfter(now)
             HomeUiState(
                 time = formatter.time(now.toLocalTime(), is24Hour()),
                 date = formatter.date(now.toLocalDate()),
@@ -71,13 +81,23 @@ class HomeViewModel(
                     favorite.toUi(tools = Favorites.resolve(launcherSettings.tools[favorite.key].orEmpty(), visible))
                 },
                 screenTime = usageText,
-                focusUntil = if (focusEndTime.isAfter(now)) NightRest.format(focusEndTime.hour * 60 + focusEndTime.minute) else null,
+                focusUntil = if (focusRunning) NightRest.format(focusEndTime.hour * 60 + focusEndTime.minute) else null,
                 restLine = NightRest.lineAt(
-                    minuteOfDay = now.hour * 60 + now.minute,
+                    minuteOfDay = minuteOfDay,
                     enabled = launcherSettings.nightRestEnabled,
                     bedtime = launcherSettings.bedtimeMinute,
                     wake = launcherSettings.wakeMinute,
                 ),
+                focusOffer = when {
+                    focusRunning -> null
+                    phase == RestPhase.WindDown || phase == RestPhase.Night ->
+                        FocusOffer(overnight = true, until = NightRest.format(launcherSettings.wakeMinute + NightRest.MORNING_MINUTES))
+                    // Waking up is when the hand reaches for the phone out of habit.
+                    phase == RestPhase.Morning ->
+                        FocusOffer(overnight = false, until = NightRest.format(launcherSettings.wakeMinute + NightRest.MORNING_MINUTES))
+                    else -> null
+                },
+                showStatusBar = launcherSettings.showStatusBar,
                 isLoaded = true,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), HomeUiState.Initial)
@@ -98,6 +118,9 @@ class HomeViewModel(
             if (key in keys) settings.setFavorites(keys - key)
         }
     }
+
+    /** The evening or morning offer: runs until half an hour after wake-up (see FocusPlan). */
+    fun onStartOfferedFocus() = startFocus()
 
     /** Double tap on free space. Returns false if locking needs the accessibility service. */
     fun onDoubleTap(): Boolean = systemActions.lockScreen()

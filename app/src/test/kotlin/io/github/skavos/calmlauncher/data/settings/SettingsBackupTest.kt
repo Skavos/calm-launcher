@@ -24,6 +24,8 @@ class SettingsBackupTest {
             collectedPackages = setOf("com.mail"),
             hiddenApps = setOf(camera, AppKey.ofShortcut("org.mozilla.firefox", "klarheit", 0)),
             showScreenTime = false,
+            showStatusBar = true,
+            customLabels = mapOf(camera to "Foto"),
             nightRestEnabled = true,
             bedtimeMinute = 22 * 60 + 30,
             wakeMinute = 6 * 60 + 45,

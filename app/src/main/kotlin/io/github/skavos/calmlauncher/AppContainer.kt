@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.skavos.calmlauncher.core.time.minuteTicks
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.apps.LauncherAppsRepository
+import io.github.skavos.calmlauncher.data.apps.RenamedAppsRepository
 import io.github.skavos.calmlauncher.data.focus.AndroidCurbox
 import io.github.skavos.calmlauncher.data.focus.FocusRepository
 import io.github.skavos.calmlauncher.data.gate.AppOpener
@@ -58,8 +59,11 @@ class AppContainer(context: Context) {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val launcherAppsRepository = LauncherAppsRepository(appContext, appScope)
-    val appsRepository: AppsRepository = launcherAppsRepository
     val settingsRepository: SettingsRepository = DataStoreSettingsRepository(appContext.settingsDataStore)
+
+    /** Apps with the names the user gave them; everything in Calm reads apps through this. */
+    val appsRepository: AppsRepository =
+        RenamedAppsRepository(launcherAppsRepository, settingsRepository.settings.map { it.customLabels })
     val systemActions: SystemActions = AndroidSystemActions(appContext)
 
     /** A web app was just pinned to Calm: show it without waiting for the system callback. */
@@ -188,6 +192,7 @@ class AppContainer(context: Context) {
                 usage = usageRepository,
                 ticks = minuteTicks { LocalDateTime.now() },
                 is24Hour = { DateFormat.is24HourFormat(appContext) },
+                startFocus = ::startFocusInBackground,
             )
         }
         initializer {

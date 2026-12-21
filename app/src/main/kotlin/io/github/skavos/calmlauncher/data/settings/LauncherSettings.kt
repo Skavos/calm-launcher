@@ -18,8 +18,12 @@ data class LauncherSettings(
     val collectedPackages: Set<String> = emptySet(),
     /** Not in the A–Z list, still found by search (no pause). Per app, not per package. */
     val hiddenApps: Set<AppKey> = emptySet(),
+    /** Names the user gave apps ("Kilo" instead of "kilo"); used everywhere Calm shows the app. */
+    val customLabels: Map<AppKey, String> = emptyMap(),
     /** Passive daily screen time under the date (needs usage access). */
     val showScreenTime: Boolean = true,
+    /** The status bar on the home screen; hidden by default (its icons are pulls). */
+    val showStatusBar: Boolean = false,
     /** Nachtruhe: from bedtime until wake-up only "always allowed" apps open without the pause. */
     val nightRestEnabled: Boolean = false,
     /** Minutes of the day (0..1439). */
