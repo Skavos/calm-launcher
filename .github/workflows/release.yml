@@ -74,7 +74,8 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           VERSION: ${{ steps.version.outputs.name }}
-        run: ./gradlew testReleaseUnitTest lintRelease assembleRelease "-Pcalm.versionName=$VERSION" --stacktrace
+        # AGP 9 creates unit-test tasks only for the debug build type (same sources).
+        run: ./gradlew testDebugUnitTest lintRelease assembleRelease "-Pcalm.versionName=$VERSION" --stacktrace
 
       - name: Verify signature and name APK
         env:
