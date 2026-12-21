@@ -3,7 +3,7 @@
 Ein ruhiger, schneller und vollständig offline arbeitender Android-Launcher – gebaut für
 das Samsung Galaxy S24 FE.
 
-- **Werkzeuge ohne Reibung:** 5–7 fest angeordnete Favoriten im Daumenbereich, Fuzzy-Suche,
+- **Werkzeuge ohne Reibung:** bis zu 6 fest angeordnete Favoriten im Daumenbereich, Fuzzy-Suche,
   stabile A–Z-Liste.
 - **Ablenkung mit Bedacht:** Als ablenkend markierte Apps sind unsichtbar und öffnen erst nach
   einer ruhigen Atempause (ein Atemzug, etwa 10 Sekunden).

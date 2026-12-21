@@ -75,7 +75,7 @@ Store kommen. Calm zeigt dafür unter „Noch einrichten“ die Zeile **„Schal
 - Zusätzlich: **Einstellungen → Akku → Hintergrundnutzungslimits → Nie in Standby versetzte
   Apps → Calm hinzufügen**.
 
-## 5. Calm einstellen (sieben Punkte, mehr gibt es nicht)
+## 5. Calm einstellen
 
 ### Favoriten (bis zu 6, besser 4–5)
 
@@ -96,10 +96,9 @@ MVGO, PayByPhone, Tankerkönig² und My BMW.
 - Immer gleich: nach oben → Suche + A–Z, nach unten → Benachrichtigungsleiste,
   Doppeltippen → sperren, lange drücken → Einstellungen.
 
-> **Klarheit taucht nicht in der App-Liste auf?** Calm sieht nur echte installierte Apps.
-> Installiere die PWA über **Chrome oder Samsung Internet → „App installieren“**. So entsteht
-> eine richtige App. Eine reine Verknüpfung („Zum Startbildschirm hinzufügen“) sieht Calm
-> nicht.
+> **Klarheit taucht nicht in der App-Liste auf?** Einmal neu hinzufügen, während Calm der
+> Startbildschirm ist: in Firefox **⋮ → „Zum Startbildschirm hinzufügen“** (siehe
+> [Web-Apps](#web-apps-klarheit-kilo)). Verknüpfungen aus einem anderen Launcher wandern nicht mit.
 
 ### Ablenkende Apps (der Kern)
 
