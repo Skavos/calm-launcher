@@ -62,11 +62,28 @@ tap_text() {
   return 1
 }
 
+# Taps the search field itself (an EditText node), wherever it currently sits.
+tap_field() {
+  dump
+  local pos
+  pos=$(python3 - "$OUT/ui.xml" <<'PY2'
+import re, sys, xml.etree.ElementTree as ET
+for n in ET.parse(sys.argv[1]).getroot().iter("node"):
+    if n.get("class") == "android.widget.EditText":
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+        print((x1 + x2) // 2, (y1 + y2) // 2); sys.exit(0)
+sys.exit(1)
+PY2
+) && { adb shell input tap $pos; sleep 0.8; return 0; }
+  problem "search field not found"
+  return 1
+}
+
 foreground() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"; }
 long_press() { adb shell input swipe "$1" "$2" "$1" "$2" 900; sleep 0.8; }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 0.8; }
 home() { adb shell input keyevent KEYCODE_HOME; sleep 0.8; wait_text "Suchen" 10 prefix >/dev/null || true; }
-open_search() { adb shell input swipe 540 1300 540 400 150; wait_text "App suchen oder rechnen" 10 || true; }
+open_search() { adb shell input swipe 540 1300 540 400 150; sleep 1.5; }
 
 cold_starts() {
   for i in 1 2 3; do
@@ -84,6 +101,7 @@ frame_stats() {
 adb shell wm size 1080x2340
 adb shell wm density 450
 adb shell settings put system screen_off_timeout 1800000
+adb shell svc power stayon true
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 
@@ -99,6 +117,12 @@ sleep 6
 log "Cold start once Android has optimised the app in the background (ms)"
 adb shell cmd package compile -m speed-profile -f "$PKG" >/dev/null
 cold_starts
+log "For comparison: Google's Clock app on the same emulator (ms)"
+for i in 1 2; do
+  adb shell am force-stop com.google.android.deskclock
+  sleep 1
+  adb shell am start -W -n com.google.android.deskclock/com.android.deskclock.DeskClock | grep -E "TotalTime"
+done
 home
 shot 01-home-empty
 
@@ -197,7 +221,8 @@ if has_text "Camera"; then
 fi
 
 log "Typing a distracting app quickly (needs >= 3 letters)"
-tap_text "App suchen oder rechnen"
+has_text "App suchen oder rechnen" || problem "Search hint not visible to TalkBack"
+tap_field
 adb shell input text "chr"
 shot 16-search-chr
 has_text "chr" || problem "Fast typing lost letters (field does not show 'chr')"
@@ -246,6 +271,7 @@ foreground
 home
 
 log "Double tap on free space locks the screen"
+adb shell svc power stayon false
 locked=false
 for gap in 0.08 0.15 0.22; do
   adb shell "input tap 540 1000 & sleep $gap; input tap 540 1000"
