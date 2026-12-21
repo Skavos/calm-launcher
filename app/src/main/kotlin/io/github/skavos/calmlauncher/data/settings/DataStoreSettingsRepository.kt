@@ -1,0 +1,56 @@
+package io.github.skavos.calmlauncher.data.settings
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
+import io.github.skavos.calmlauncher.data.apps.AppKey
+import java.io.IOException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+
+class DataStoreSettingsRepository(
+    private val dataStore: DataStore<Preferences>,
+) : SettingsRepository {
+
+    override val settings: Flow<LauncherSettings> = dataStore.data
+        .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
+        .map { prefs ->
+            LauncherSettings(
+                favorites = SettingsCodec.decodeKeys(prefs[FAVORITES]),
+                swipeLeft = prefs[SWIPE_LEFT]?.let(::AppKey),
+                swipeRight = prefs[SWIPE_RIGHT]?.let(::AppKey),
+            )
+        }
+        .distinctUntilChanged()
+
+    override suspend fun setFavorites(favorites: List<AppKey>) {
+        dataStore.edit { it[FAVORITES] = SettingsCodec.encodeKeys(favorites) }
+    }
+
+    override suspend fun setSwipeTarget(direction: SwipeDirection, app: AppKey?) {
+        val key = when (direction) {
+            SwipeDirection.Left -> SWIPE_LEFT
+            SwipeDirection.Right -> SWIPE_RIGHT
+            SwipeDirection.Up, SwipeDirection.Down ->
+                throw IllegalArgumentException("Swipe $direction is not configurable")
+        }
+        dataStore.edit { prefs ->
+            if (app == null) {
+                prefs.remove(key)
+            } else {
+                prefs[key] = app.value
+            }
+        }
+    }
+
+    private companion object {
+        val FAVORITES = stringPreferencesKey("favorites")
+        val SWIPE_LEFT = stringPreferencesKey("swipe_left")
+        val SWIPE_RIGHT = stringPreferencesKey("swipe_right")
+    }
+}
