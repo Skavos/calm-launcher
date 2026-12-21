@@ -135,4 +135,21 @@ class SettingsViewModelTest {
 
         assertFalse(settings.settings.value.showScreenTime)
     }
+
+    @Test
+    fun `collected apps are toggled, distracting apps are always collected`() = runTest {
+        val settings = FakeSettingsRepository(LauncherSettings(distractingPackages = setOf(camera.key.packageName)))
+        val vm = SettingsViewModel(apps, settings)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        vm.toggleCollected(tasks.key.packageName)
+        vm.toggleCollected(camera.key.packageName) // no effect: distracting
+
+        assertEquals(setOf(tasks.key.packageName), settings.settings.value.collectedPackages)
+        val rows = vm.uiState.value.packages.associateBy { it.label }
+        assertTrue(rows.getValue("Kamera").isCollected)
+        assertTrue(rows.getValue("Tasks").isCollected)
+        assertFalse(rows.getValue("Kalender").isCollected)
+        assertEquals(1, vm.uiState.value.collectedCount)
+    }
 }

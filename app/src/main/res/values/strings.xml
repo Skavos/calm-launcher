@@ -25,6 +25,14 @@
     <string name="search_calculation">= %1$s</string>
     <string name="search_calculation_copy">Ergebnis kopieren</string>
 
+    <!-- Notification hub -->
+    <string name="hub_title">Gesammelte Mitteilungen</string>
+    <string name="hub_clear_all">Alle löschen</string>
+    <string name="hub_clear_app">Löschen</string>
+    <string name="hub_empty">Nichts gesammelt.</string>
+    <string name="hub_no_access_title">Mitteilungszugriff fehlt</string>
+    <string name="hub_no_access_text">Ohne Zugriff kann Calm keine Mitteilungen sammeln. Tippen, um ihn zu erteilen.</string>
+
     <!-- Tools -->
     <string name="tools_title">Werkzeuge für %1$s</string>
     <string name="tools_hint">Bis zu %1$d verwandte Apps, die beim langen Drücken erscheinen.</string>
@@ -51,6 +59,17 @@
     <string name="settings_usage_access_on">Erteilt</string>
     <string name="settings_usage_access_off">Fehlt · nötig für die Bildschirmzeit</string>
     <string name="settings_show_screen_time">Bildschirmzeit anzeigen</string>
+    <string name="settings_notifications_title">Mitteilungen</string>
+    <string name="settings_notification_access">Mitteilungszugriff</string>
+    <string name="settings_notification_access_on">Erteilt</string>
+    <string name="settings_notification_access_off">Fehlt · nötig für die stille Sammlung</string>
+    <string name="settings_collected_apps">Still sammeln</string>
+    <string name="settings_collected_none">Nur ablenkende Apps</string>
+    <plurals name="settings_collected_count">
+        <item quantity="one">Ablenkende Apps und %1$d weitere</item>
+        <item quantity="other">Ablenkende Apps und %1$d weitere</item>
+    </plurals>
+    <string name="settings_collected_hint">Mitteilungen dieser Apps verschwinden aus der Leiste und warten still unter „Gesammelte Mitteilungen“ – erreichbar über die Suche oder eine Wischgeste. Anrufe, Wecker, Navigation und laufende Medien bleiben immer sichtbar. Nichts wird gespeichert: Nach einem Neustart ist die Sammlung leer.</string>
     <string name="settings_accessibility_title">Bedienungshilfe</string>
     <string name="settings_accessibility_service">Calm-Dienst</string>
     <string name="settings_accessibility_on">Aktiv</string>

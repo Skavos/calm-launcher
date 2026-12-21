@@ -1,6 +1,7 @@
 package io.github.skavos.calmlauncher
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.NotificationManager
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -22,21 +23,27 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
-import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.notifications.CalmNotificationListener
+import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import io.github.skavos.calmlauncher.data.system.CalmAccessibilityService
+import io.github.skavos.calmlauncher.feature.home.HomeNavigation
 import io.github.skavos.calmlauncher.feature.home.HomeScreen
 import io.github.skavos.calmlauncher.feature.home.HomeViewModel
+import io.github.skavos.calmlauncher.feature.hub.HubScreen
+import io.github.skavos.calmlauncher.feature.hub.HubViewModel
 import io.github.skavos.calmlauncher.feature.search.SearchScreen
 import io.github.skavos.calmlauncher.feature.search.SearchViewModel
 import io.github.skavos.calmlauncher.feature.settings.SettingsScreen
 import io.github.skavos.calmlauncher.feature.settings.SettingsViewModel
 import io.github.skavos.calmlauncher.feature.settings.ToolEditorScreen
+import kotlinx.coroutines.launch
 
 /** Single activity. Registered for CATEGORY_HOME; see AndroidManifest.xml. */
 class MainActivity : ComponentActivity() {
@@ -70,6 +77,7 @@ class MainActivity : ComponentActivity() {
                     onSetDefaultHome = ::requestDefaultHome,
                     onOpenAccessibilitySettings = ::openAccessibilitySettings,
                     onOpenUsageAccessSettings = ::openUsageAccessSettings,
+                    onOpenNotificationAccessSettings = ::openNotificationAccessSettings,
                 )
             }
         }
@@ -96,6 +104,8 @@ class MainActivity : ComponentActivity() {
                     .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
                     .any { it.resolveInfo.serviceInfo.let { s -> ComponentName(s.packageName, s.name) } == ownService },
             hasUsageAccess = (application as CalmApplication).container.usageRepository.hasPermission(),
+            hasNotificationAccess = getSystemService(NotificationManager::class.java)
+                .isNotificationListenerAccessGranted(ComponentName(this, CalmNotificationListener::class.java)),
         )
     }
 
@@ -118,6 +128,13 @@ class MainActivity : ComponentActivity() {
         if (!openSystemSettings(direct)) openSystemSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
     }
 
+    private fun openNotificationAccessSettings() {
+        val component = ComponentName(this, CalmNotificationListener::class.java).flattenToString()
+        val direct = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+            .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component)
+        if (!openSystemSettings(direct)) openSystemSettings(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+    }
+
     private fun openSystemSettings(intent: Intent): Boolean = try {
         startActivity(intent)
         true
@@ -131,9 +148,10 @@ data class SystemStatus(
     val isDefaultHome: Boolean = true,
     val isAccessibilityServiceEnabled: Boolean = false,
     val hasUsageAccess: Boolean = false,
+    val hasNotificationAccess: Boolean = false,
 )
 
-private enum class Screen { Home, Search, Settings, Tools }
+private enum class Screen { Home, Search, Hub, Settings, Tools }
 
 @Composable
 private fun CalmApp(
@@ -143,6 +161,7 @@ private fun CalmApp(
     onSetDefaultHome: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
+    onOpenNotificationAccessSettings: () -> Unit,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
     var toolsFor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -173,7 +192,11 @@ private fun CalmApp(
                 },
                 onSearch = { screen = Screen.Search },
                 onSwipe = { direction ->
-                    if (direction == SwipeDirection.Up) screen = Screen.Search else homeViewModel.onSwipe(direction)
+                    when (homeViewModel.onSwipe(direction)) {
+                        HomeNavigation.Search -> screen = Screen.Search
+                        HomeNavigation.Hub -> screen = Screen.Hub
+                        null -> Unit
+                    }
                 },
                 onLongPress = { screen = Screen.Settings },
                 onSetDefaultHome = onSetDefaultHome,
@@ -185,8 +208,38 @@ private fun CalmApp(
             SearchScreen(
                 state = state,
                 onQueryChange = searchViewModel::onQueryChange,
-                onLaunch = { key -> if (searchViewModel.launch(key)) goHome() },
-                onLaunchBestMatch = { if (searchViewModel.launchBestMatch()) goHome() },
+                onLaunch = { key ->
+                    if (key == HubTarget.KEY) {
+                        searchViewModel.clear()
+                        screen = Screen.Hub
+                    } else if (searchViewModel.launch(key)) {
+                        goHome()
+                    }
+                },
+                onLaunchBestMatch = {
+                    if (searchViewModel.launchBestMatch()) {
+                        goHome()
+                    } else if (state.showHubEntry) {
+                        searchViewModel.clear()
+                        screen = Screen.Hub
+                    }
+                },
+                onClose = ::goHome,
+            )
+        }
+
+        Screen.Hub -> {
+            val viewModel: HubViewModel = viewModel(factory = container.viewModelFactory)
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            val scope = rememberCoroutineScope()
+            HubScreen(
+                state = state,
+                hasAccess = systemStatus.hasNotificationAccess,
+                onOpen = { item -> scope.launch { if (viewModel.open(item.key, item.packageName)) goHome() } },
+                onDismiss = viewModel::dismiss,
+                onClearApp = viewModel::clearApp,
+                onClearAll = viewModel::clearAll,
+                onGrantAccess = onOpenNotificationAccessSettings,
                 onClose = ::goHome,
             )
         }
@@ -199,6 +252,7 @@ private fun CalmApp(
                 isDefaultHome = systemStatus.isDefaultHome,
                 isAccessibilityServiceEnabled = systemStatus.isAccessibilityServiceEnabled,
                 hasUsageAccess = systemStatus.hasUsageAccess,
+                hasNotificationAccess = systemStatus.hasNotificationAccess,
                 onToggleFavorite = viewModel::toggleFavorite,
                 onMoveFavorite = viewModel::moveFavorite,
                 onSetSwipeTarget = viewModel::setSwipeTarget,
@@ -207,6 +261,8 @@ private fun CalmApp(
                 onToggleDistracting = viewModel::toggleDistracting,
                 onSetShowScreenTime = viewModel::setShowScreenTime,
                 onOpenUsageAccessSettings = onOpenUsageAccessSettings,
+                onToggleCollected = viewModel::toggleCollected,
+                onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
                 onClose = ::goHome,
             )
         }

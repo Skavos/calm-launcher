@@ -67,6 +67,7 @@ import io.github.skavos.calmlauncher.R
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import kotlin.math.abs
 import kotlin.math.min
 import kotlinx.coroutines.launch
@@ -75,6 +76,7 @@ import kotlinx.coroutines.launch
  * Search and A–Z list. Empty query: stable alphabetical list with an A–Z bar. Typed query:
  * ranked results anchored next to the field (best match closest to the thumb). Nothing is
  * ever launched automatically; the keyboard's "Go" opens the best match explicitly.
+ * [onLaunch] also receives [HubTarget.KEY] when the hub entry is tapped.
  */
 @Composable
 fun SearchScreen(
@@ -121,6 +123,11 @@ private fun ResultList(state: SearchUiState, onLaunch: (AppKey) -> Unit) {
         reverseLayout = true, // best match sits right above the field
     ) {
         val calculation = state.calculation
+        if (state.showHubEntry) {
+            item(key = "hub") {
+                ResultRow(text = stringResource(R.string.hub_title), onClick = { onLaunch(HubTarget.KEY) })
+            }
+        }
         if (calculation != null) {
             item(key = "calculation") {
                 val copyLabel = stringResource(R.string.search_calculation_copy)
@@ -138,7 +145,7 @@ private fun ResultList(state: SearchUiState, onLaunch: (AppKey) -> Unit) {
         itemsIndexed(state.results, key = { _, item -> "result-${item.key.value}" }) { _, item ->
             ResultRow(text = item.displayLabel(), onClick = { onLaunch(item.key) })
         }
-        if (calculation == null && state.results.isEmpty()) {
+        if (calculation == null && state.results.isEmpty() && !state.showHubEntry) {
             item(key = "empty") {
                 Text(
                     text = stringResource(R.string.search_no_results),

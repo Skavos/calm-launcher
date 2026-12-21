@@ -17,6 +17,8 @@ data class PackageRowUi(
     val packageName: String,
     val label: String,
     val isChecked: Boolean,
+    /** Notifications go silently to the hub (always true for distracting apps). */
+    val isCollected: Boolean = isChecked,
 )
 
 @Immutable
@@ -34,6 +36,10 @@ data class SettingsUiState(
     val packages: List<PackageRowUi> = emptyList(),
     val distractingCount: Int = 0,
     val showScreenTime: Boolean = true,
+    val swipeLeftIsHub: Boolean = false,
+    val swipeRightIsHub: Boolean = false,
+    /** Extra apps collected in the hub (distracting apps not counted). */
+    val collectedCount: Int = 0,
 ) {
     val canAddFavorite: Boolean get() = favorites.size < maxFavorites
 

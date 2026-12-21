@@ -47,6 +47,7 @@ import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.notifications.HubTarget
 
 @Composable
 fun SettingsScreen(
@@ -54,6 +55,7 @@ fun SettingsScreen(
     isDefaultHome: Boolean,
     isAccessibilityServiceEnabled: Boolean,
     hasUsageAccess: Boolean,
+    hasNotificationAccess: Boolean,
     onToggleFavorite: (AppKey) -> Unit,
     onMoveFavorite: (AppKey, Int) -> Unit,
     onSetSwipeTarget: (SwipeDirection, AppKey?) -> Unit,
@@ -62,25 +64,47 @@ fun SettingsScreen(
     onToggleDistracting: (String) -> Unit,
     onSetShowScreenTime: (Boolean) -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
+    onToggleCollected: (String) -> Unit,
+    onOpenNotificationAccessSettings: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var picking by rememberSaveable { mutableStateOf<SwipeDirection?>(null) }
     var pickingDistracting by rememberSaveable { mutableStateOf(false) }
+    var pickingCollected by rememberSaveable { mutableStateOf(false) }
 
     BackHandler {
         when {
             picking != null -> picking = null
             pickingDistracting -> pickingDistracting = false
+            pickingCollected -> pickingCollected = false
             else -> onClose()
         }
     }
 
     if (pickingDistracting) {
-        DistractingPicker(
+        PackagePicker(
+            title = stringResource(R.string.settings_distracting_apps),
+            hint = stringResource(R.string.settings_distracting_hint),
             packages = state.packages,
+            isChecked = { it.isChecked },
+            isEnabled = { true },
             onToggle = onToggleDistracting,
             onDone = { pickingDistracting = false },
+            modifier = modifier,
+        )
+        return
+    }
+    if (pickingCollected) {
+        PackagePicker(
+            title = stringResource(R.string.settings_collected_apps),
+            hint = stringResource(R.string.settings_collected_hint),
+            packages = state.packages,
+            isChecked = { it.isCollected },
+            // Distracting apps are always collected.
+            isEnabled = { !it.isChecked },
+            onToggle = onToggleCollected,
+            onDone = { pickingCollected = false },
             modifier = modifier,
         )
         return
@@ -128,14 +152,20 @@ fun SettingsScreen(
         item {
             ValueRow(
                 title = stringResource(R.string.settings_swipe_right),
-                value = state.swipeRightLabel ?: stringResource(R.string.settings_swipe_none),
+                value = when {
+                    state.swipeRightIsHub -> stringResource(R.string.hub_title)
+                    else -> state.swipeRightLabel ?: stringResource(R.string.settings_swipe_none)
+                },
                 onClick = { picking = SwipeDirection.Right },
             )
         }
         item {
             ValueRow(
                 title = stringResource(R.string.settings_swipe_left),
-                value = state.swipeLeftLabel ?: stringResource(R.string.settings_swipe_none),
+                value = when {
+                    state.swipeLeftIsHub -> stringResource(R.string.hub_title)
+                    else -> state.swipeLeftLabel ?: stringResource(R.string.settings_swipe_none)
+                },
                 onClick = { picking = SwipeDirection.Left },
             )
         }
@@ -164,6 +194,28 @@ fun SettingsScreen(
                 title = stringResource(R.string.settings_show_screen_time),
                 checked = state.showScreenTime,
                 onCheckedChange = onSetShowScreenTime,
+            )
+        }
+
+        sectionTitle { stringResource(R.string.settings_notifications_title) }
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_notification_access),
+                value = stringResource(
+                    if (hasNotificationAccess) R.string.settings_notification_access_on else R.string.settings_notification_access_off,
+                ),
+                onClick = onOpenNotificationAccessSettings,
+            )
+        }
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_collected_apps),
+                value = if (state.collectedCount == 0) {
+                    stringResource(R.string.settings_collected_none)
+                } else {
+                    pluralStringResource(R.plurals.settings_collected_count, state.collectedCount, state.collectedCount)
+                },
+                onClick = { pickingCollected = true },
             )
         }
 
@@ -221,19 +273,28 @@ fun ToolEditorScreen(
     }
 }
 
-/** Marks whole packages as distracting (track 2). Checked apps disappear from all lists. */
+/** Multi-select over whole packages (distracting apps, apps collected in the hub). */
 @Composable
-private fun DistractingPicker(
+private fun PackagePicker(
+    title: String,
+    hint: String,
     packages: List<PackageRowUi>,
+    isChecked: (PackageRowUi) -> Boolean,
+    isEnabled: (PackageRowUi) -> Boolean,
     onToggle: (String) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SettingsList(modifier) {
-        item { Header(title = stringResource(R.string.settings_distracting_apps), onDone = onDone) }
-        item { MutedText(stringResource(R.string.settings_distracting_hint)) }
-        items(packages, key = { "distracting-${it.packageName}" }) { row ->
-            CheckRow(label = row.label, checked = row.isChecked, enabled = true, onToggle = { onToggle(row.packageName) })
+        item { Header(title = title, onDone = onDone) }
+        item { MutedText(hint) }
+        items(packages, key = { "package-${it.packageName}" }) { row ->
+            CheckRow(
+                label = row.label,
+                checked = isChecked(row),
+                enabled = isEnabled(row),
+                onToggle = { onToggle(row.packageName) },
+            )
         }
     }
 }
@@ -251,6 +312,7 @@ private fun SwipeTargetPicker(
     SettingsList(modifier) {
         item { Header(title = title, onDone = null) }
         item { ValueRow(title = stringResource(R.string.settings_swipe_none), value = null, onClick = { onPick(null) }) }
+        item { ValueRow(title = stringResource(R.string.hub_title), value = null, onClick = { onPick(HubTarget.KEY) }) }
         items(apps, key = { "pick-${it.key.value}" }) { app ->
             ValueRow(title = app.displayLabel(), value = null, onClick = { onPick(app.key) })
         }
@@ -462,6 +524,7 @@ private fun SettingsScreenPreview() {
             isDefaultHome = false,
             isAccessibilityServiceEnabled = false,
             hasUsageAccess = false,
+            hasNotificationAccess = false,
             onToggleFavorite = {},
             onMoveFavorite = { _, _ -> },
             onSetSwipeTarget = { _, _ -> },
@@ -470,6 +533,8 @@ private fun SettingsScreenPreview() {
             onToggleDistracting = {},
             onSetShowScreenTime = {},
             onOpenUsageAccessSettings = {},
+            onToggleCollected = {},
+            onOpenNotificationAccessSettings = {},
             onClose = {},
         )
     }

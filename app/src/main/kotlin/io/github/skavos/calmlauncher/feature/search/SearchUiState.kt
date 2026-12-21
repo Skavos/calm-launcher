@@ -3,6 +3,7 @@ package io.github.skavos.calmlauncher.feature.search
 import androidx.compose.runtime.Immutable
 import io.github.skavos.calmlauncher.data.apps.AppEntry
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.notifications.HubTarget
 
 @Immutable
 data class SearchItemUi(
@@ -23,6 +24,8 @@ data class SearchUiState(
     /** A–Z bar letters with the index of their first entry in [allApps]. */
     val letterPositions: Map<Char, Int>,
     val isLoaded: Boolean,
+    /** The query deliberately names the notification hub ("Mitteilungen"). */
+    val showHubEntry: Boolean = false,
 ) {
     val isQueryEmpty: Boolean get() = query.isBlank()
 
@@ -40,6 +43,7 @@ data class SearchUiState(
                 allApps = all,
                 letterPositions = AlphabetIndex.firstPositions(all.map { it.label }),
                 isLoaded = true,
+                showHubEntry = HubTarget.matches(query),
             )
         }
 

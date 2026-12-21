@@ -3,6 +3,7 @@ package io.github.skavos.calmlauncher.feature.home
 import io.github.skavos.calmlauncher.core.designsystem.Palette
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.usage.UsageSnapshot
 import io.github.skavos.calmlauncher.testing.FakeAppOpener
@@ -90,13 +91,21 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `swipe down pulls the notification shade, swipe up does nothing yet`() = runTest {
+    fun `swipe down pulls the notification shade, swipe up asks for search`() = runTest {
         val vm = viewModel(LauncherSettings())
 
-        vm.onSwipe(SwipeDirection.Down)
-        vm.onSwipe(SwipeDirection.Up)
+        assertNull(vm.onSwipe(SwipeDirection.Down))
+        assertEquals(HomeNavigation.Search, vm.onSwipe(SwipeDirection.Up))
 
         assertEquals(1, system.expandCount)
+        assertEquals(emptyList<AppKey>(), opener.opened + opener.gated)
+    }
+
+    @Test
+    fun `a side swipe can lead to the notification hub`() = runTest {
+        val vm = viewModel(LauncherSettings(swipeLeft = HubTarget.KEY))
+
+        assertEquals(HomeNavigation.Hub, vm.onSwipe(SwipeDirection.Left))
         assertEquals(emptyList<AppKey>(), opener.opened + opener.gated)
     }
 
