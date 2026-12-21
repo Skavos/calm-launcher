@@ -172,13 +172,15 @@ zusätzlich die Apps, Websites und Shorts dieser Gruppe.
   Gruppe auswählen (in Curbox unter Fokus angelegt, siehe Abschnitt 10).
 - **Über Nacht:** Mit Nachtruhe läuft ein Fokus, den du abends oder nachts startest, bis eine
   halbe Stunde nach dem Aufstehen. Ein Tipp vor dem Schlafen hält bis zum Morgen.
-- **Früher beenden** geht nur hier in den Einstellungen, nicht per Kachel – und mit Curbox nur,
-  wenn die Gruppe das erlaubt.
+- **Früher beenden** geht nur hier; ein Tipp auf die laufende Kachel führt hierher. Mit
+  Curbox geht es nur, wenn die Gruppe das erlaubt.
 
 ### Kacheln in den Schnelleinstellungen
 
-Zwei Finger von oben ziehen → **Stift** (Bearbeiten) → **„Fokus“** und **„Gesammelt“** nach
-oben in die ersten Kacheln ziehen.
+Am einfachsten: **Einstellungen → Fokus → „Kachel hinzufügen“** (und genauso unter
+**Benachrichtigungen sammeln**). Android fragt dann selbst, ob die Kachel dazu soll. Ist sie
+drin, verschwindet die Zeile. Von Hand: Leiste ganz herunterziehen → **Stift** → Kachel nach
+oben ziehen.
 
 - **Fokus:** ein Tipp startet den Fokus. Läuft er schon, zeigt die Kachel „bis 14:30“.
 - **Gesammelt:** öffnet die gesammelten Benachrichtigungen. Ohne Zähler, mit Absicht.

@@ -295,4 +295,42 @@ class SettingsViewModelTest {
         runCurrent()
         assertEquals(null, vm.uiState.value.focus.runningUntil)
     }
+
+    @Test
+    fun `favourites marked distracting since do not block the six places`() = runTest {
+        val hidden = (1..3).map { app("Ablenkend $it") }
+        val visible = (1..3).map { app("Ruhig $it") }
+        val repo = FakeAppsRepository(hidden + visible + camera)
+        val settings = FakeSettingsRepository(
+            LauncherSettings(
+                favorites = (hidden + visible).map { it.key },
+                distractingPackages = hidden.map { it.key.packageName }.toSet(),
+            ),
+        )
+        val vm = SettingsViewModel(repo, settings)
+
+        vm.toggleFavorite(camera.key)
+
+        assertEquals((visible + camera).map { it.key }, settings.settings.value.favorites)
+    }
+
+
+    @Test
+    fun `a tile already in the panel is no longer offered`() = runTest {
+        val settings = FakeSettingsRepository(LauncherSettings(addedTiles = setOf(LauncherSettings.TILE_FOCUS)))
+        val vm = SettingsViewModel(apps, settings)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        runCurrent()
+
+        assertTrue(vm.uiState.value.focus.tileAdded)
+        assertFalse(vm.uiState.value.hubTileAdded)
+
+        settings.setTileAdded(LauncherSettings.TILE_HUB, added = true)
+        settings.setTileAdded(LauncherSettings.TILE_FOCUS, added = false)
+        runCurrent()
+
+        assertFalse(vm.uiState.value.focus.tileAdded)
+        assertTrue(vm.uiState.value.hubTileAdded)
+    }
+
 }

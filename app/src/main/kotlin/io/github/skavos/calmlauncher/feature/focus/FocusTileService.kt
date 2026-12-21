@@ -8,6 +8,7 @@ import android.service.quicksettings.TileService
 import io.github.skavos.calmlauncher.CalmApplication
 import io.github.skavos.calmlauncher.MainActivity
 import io.github.skavos.calmlauncher.R
+import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.focus.FocusPlan
 import io.github.skavos.calmlauncher.data.rest.NightRest
 import java.time.Instant
@@ -30,6 +31,8 @@ class FocusTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
+        // Also covers a tile added before Calm remembered it.
+        container.markTile(LauncherSettings.TILE_FOCUS, added = true)
         render()
         // Picks up a session started in Curbox itself, then shows it.
         scope = MainScope().also { it.launch { container.focus.refresh(); render() } }
@@ -39,6 +42,16 @@ class FocusTileService : TileService() {
         scope?.cancel()
         scope = null
         super.onStopListening()
+    }
+
+    override fun onTileAdded() {
+        super.onTileAdded()
+        container.markTile(LauncherSettings.TILE_FOCUS, added = true)
+    }
+
+    override fun onTileRemoved() {
+        container.markTile(LauncherSettings.TILE_FOCUS, added = false)
+        super.onTileRemoved()
     }
 
     override fun onClick() {

@@ -103,6 +103,12 @@ class AppContainer(context: Context) {
         appScope.launch { startFocus() }
     }
 
+    /** Tile services report being added or removed; settings then offer the tile or not. */
+    fun markTile(tile: String, added: Boolean) {
+        if ((tile in currentSettings.value.addedTiles) == added) return
+        appScope.launch { settingsRepository.setTileAdded(tile, added) }
+    }
+
     /** Ends focus early; false if Curbox keeps the session. */
     suspend fun stopFocus(): Boolean = focus.stop().also { FocusTileService.requestUpdate(appContext) }
 

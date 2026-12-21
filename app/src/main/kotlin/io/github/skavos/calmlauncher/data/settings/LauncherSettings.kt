@@ -35,12 +35,16 @@ data class LauncherSettings(
     val curboxGroupName: String? = null,
     /** End of the running focus session (epoch millis); 0 = none. Not part of the backup. */
     val focusUntil: Long = 0L,
+    /** Quick Settings tiles the user has added ([TILE_FOCUS], [TILE_HUB]). Not part of the backup. */
+    val addedTiles: Set<String> = emptySet(),
 ) {
     companion object {
         const val DEFAULT_BEDTIME = 23 * 60
         const val DEFAULT_WAKE = 7 * 60
         const val DEFAULT_FOCUS_MINUTES = 30
         val FOCUS_MINUTE_CHOICES = listOf(25, 30, 50, 90)
+        const val TILE_FOCUS = "focus"
+        const val TILE_HUB = "hub"
     }
 
     /**

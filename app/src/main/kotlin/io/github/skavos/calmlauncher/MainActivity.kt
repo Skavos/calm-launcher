@@ -2,12 +2,14 @@ package io.github.skavos.calmlauncher
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.NotificationManager
+import android.app.StatusBarManager
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -37,11 +39,14 @@ import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.notifications.CalmNotificationListener
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
+import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.system.CalmAccessibilityService
+import io.github.skavos.calmlauncher.feature.focus.FocusTileService
 import io.github.skavos.calmlauncher.feature.home.HomeNavigation
 import io.github.skavos.calmlauncher.feature.home.HomeScreen
 import io.github.skavos.calmlauncher.feature.home.HomeViewModel
 import io.github.skavos.calmlauncher.feature.hub.HubScreen
+import io.github.skavos.calmlauncher.feature.hub.HubTileService
 import io.github.skavos.calmlauncher.feature.hub.HubViewModel
 import io.github.skavos.calmlauncher.feature.search.SearchScreen
 import io.github.skavos.calmlauncher.feature.search.SearchViewModel
@@ -110,6 +115,7 @@ class MainActivity : ComponentActivity() {
                     homeIntents = homeIntents,
                     openRequest = openRequest,
                     onConnectCurbox = ::connectCurbox,
+                    onAddTile = ::requestAddTile,
                     onSetDefaultHome = ::requestDefaultHome,
                     onOpenAccessibilitySettings = ::openAccessibilitySettings,
                     onOpenUsageAccessSettings = ::openUsageAccessSettings,
@@ -150,6 +156,33 @@ class MainActivity : ComponentActivity() {
             curboxPermissionRequest.launch(request)
         } catch (e: ActivityNotFoundException) {
             settingsViewModel.refreshCurbox()
+        }
+    }
+
+    /**
+     * Offers a tile through the system's own "add tile" dialog: one tap instead of a trip
+     * through the Quick Settings editor.
+     */
+    private fun requestAddTile(tile: String) {
+        val (service, label, icon) = when (tile) {
+            LauncherSettings.TILE_FOCUS -> Triple(FocusTileService::class.java, R.string.tile_focus, R.drawable.ic_tile_focus)
+            else -> Triple(HubTileService::class.java, R.string.tile_hub, R.drawable.ic_tile_hub)
+        }
+        val container = (application as CalmApplication).container
+        getSystemService(StatusBarManager::class.java).requestAddTileService(
+            ComponentName(this, service),
+            getString(label),
+            Icon.createWithResource(this, icon),
+            mainExecutor,
+        ) { result ->
+            when (result) {
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED,
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED,
+                -> container.markTile(tile, added = true)
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> Unit
+                // The system can't show its dialog here: say where the tile is added by hand.
+                else -> Toast.makeText(this, R.string.tile_add_by_hand, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -284,6 +317,7 @@ private fun CalmApp(
     homeIntents: Int,
     openRequest: OpenRequest?,
     onConnectCurbox: () -> Unit,
+    onAddTile: (String) -> Unit,
     onSetDefaultHome: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
@@ -335,6 +369,7 @@ private fun CalmApp(
                     screen = Screen.Tools
                 },
                 onShowDetails = homeViewModel::onShowDetails,
+                onRemoveFavorite = homeViewModel::onRemoveFavorite,
                 onSearch = { screen = Screen.Search },
                 onSwipe = { direction ->
                     when (homeViewModel.onSwipe(direction)) {
@@ -432,6 +467,7 @@ private fun CalmApp(
                 onSetFocusMinutes = viewModel::setFocusMinutes,
                 onSelectCurboxGroup = viewModel::selectCurboxGroup,
                 onConnectCurbox = onConnectCurbox,
+                onAddTile = onAddTile,
                 onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
                 onOpenAppInfo = onOpenAppInfo,
                 onExport = onExport,

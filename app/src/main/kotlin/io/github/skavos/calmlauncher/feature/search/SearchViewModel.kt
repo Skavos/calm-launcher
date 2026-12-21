@@ -68,7 +68,10 @@ class SearchViewModel(
     fun toggleFavorite(key: AppKey) {
         viewModelScope.launch {
             editLock.withLock {
-                val installed = Favorites.resolve(settings.settings.first().favorites, apps.apps.first()).map { it.key }
+                // Distracting favourites are invisible and must not take up a place (see SettingsViewModel).
+                val current = settings.settings.first()
+                val visible = apps.apps.first().filterNot { current.isDistracting(it.key) }
+                val installed = Favorites.resolve(current.favorites, visible).map { it.key }
                 val updated = Favorites.toggle(installed, key)
                 if (updated != installed) settings.setFavorites(updated)
             }

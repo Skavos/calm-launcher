@@ -25,8 +25,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 enum class HomeNavigation { Search, Hub }
 
@@ -34,7 +36,7 @@ class HomeViewModel(
     /** End of the running focus session in epoch millis (see FocusRepository). */
     focusUntil: StateFlow<Long>,
     private val apps: AppsRepository,
-    settings: SettingsRepository,
+    private val settings: SettingsRepository,
     private val opener: AppOpener,
     private val systemActions: SystemActions,
     usage: UsageRepository,
@@ -86,6 +88,16 @@ class HomeViewModel(
     }
 
     fun onShowDetails(key: AppKey): Boolean = apps.showDetails(key)
+
+    /** Long-press menu on a favourite: remove it where you see it. */
+    fun onRemoveFavorite(key: AppKey) {
+        viewModelScope.launch {
+            val current = settings.settings.first()
+            val visible = apps.apps.first().filterNot { current.isDistracting(it.key) }
+            val keys = Favorites.resolve(current.favorites, visible).map { it.key }
+            if (key in keys) settings.setFavorites(keys - key)
+        }
+    }
 
     /** Double tap on free space. Returns false if locking needs the accessibility service. */
     fun onDoubleTap(): Boolean = systemActions.lockScreen()

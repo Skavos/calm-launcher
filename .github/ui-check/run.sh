@@ -280,6 +280,16 @@ home
 long_press 540 1000
 tap_text "Fokus"
 shot 22-focus-page
+# The system's own "add tile" dialog; the row disappears once the tile is in.
+if tap_text "Kachel hinzufügen"; then
+  sleep 2
+  shot 22b-add-tile-dialog 0
+  tap_text "Add tile" exact 5 || tap_text "Kachel hinzufügen" exact 5 || problem "system 'add tile' dialog did not appear"
+  sleep 1
+  has_text "Kachel hinzufügen" && problem "'Kachel hinzufügen' still offered after adding the tile"
+else
+  problem "'Kachel hinzufügen' not offered on the focus page"
+fi
 tap_text "Jetzt starten"
 wait_text "Läuft bis" 10 prefix
 shot 23-focus-running
@@ -299,7 +309,6 @@ tap_text "Zurück zum Alltag"
 home
 
 log "Quick Settings tiles"
-adb shell cmd statusbar add-tile "$FOCUS_TILE"
 adb shell cmd statusbar add-tile "$HUB_TILE"
 adb shell cmd statusbar expand-settings
 sleep 2
@@ -310,7 +319,14 @@ adb shell cmd statusbar click-tile "$HUB_TILE"
 wait_text "Gesammelte Benachrichtigungen" 10 && shot 27-hub-from-tile
 home
 # During focus the tile leads to the focus settings, where it can be ended deliberately.
-adb shell cmd statusbar click-tile "$FOCUS_TILE"
+# Tapped in the open panel, as a person would.
+adb shell cmd statusbar expand-settings
+sleep 2
+tap_text "Fokus" exact 5 || adb shell cmd statusbar click-tile "$FOCUS_TILE"
+if ! wait_text "Früher beenden" 10; then
+  problem "focus tile did not open the focus page during a session"
+  adb logcat -d -t 300 | grep -iE "calmlauncher|TileService|BackgroundActivity|Background activity|ActivityTaskManager" | tail -40 || true
+fi
 tap_text "Früher beenden"
 wait_text "Jetzt starten" 10
 shot 28-focus-ended

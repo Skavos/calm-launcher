@@ -105,21 +105,25 @@
         <item quantity="other">Von ablenkenden Apps und %1$d weiteren</item>
     </plurals>
     <string name="settings_focus">Fokus</string>
+    <string name="settings_focus_intro">Ablenkende Apps bleiben zu, bis die Zeit um ist.</string>
+    <string name="settings_focus_tile_value">Fokus direkt aus der Leiste starten</string>
+    <string name="settings_tile_add">Kachel hinzufügen</string>
+    <string name="settings_collect_tile_value">Gesammeltes direkt aus der Leiste öffnen</string>
+    <string name="tile_add_by_hand">Leiste ganz herunterziehen, Stift antippen und die Kachel nach oben ziehen.</string>
     <string name="settings_focus_summary">%1$d Min.</string>
     <string name="settings_focus_summary_curbox">%1$d Min. · mit Curbox</string>
     <string name="settings_focus_running">Läuft bis %1$s</string>
     <string name="settings_focus_stop">Früher beenden</string>
-    <string name="settings_focus_stop_refused">Curbox beendet diesen Fokus nicht früher. So ist die Gruppe in Curbox eingestellt.</string>
+    <string name="settings_focus_stop_refused">Curbox lässt diesen Fokus nicht früher enden.</string>
     <string name="settings_focus_start">Jetzt starten</string>
     <string name="settings_focus_start_overnight">Bis %1$s, über die Nacht</string>
     <string name="settings_focus_length">Dauer</string>
     <string name="settings_focus_curbox">Curbox</string>
-    <string name="settings_focus_curbox_missing">Mit Curbox sperrt der Fokus auch Websites und Shorts. Dafür Curbox installieren (F-Droid).</string>
+    <string name="settings_focus_curbox_missing">Optional: Mit Curbox (F-Droid) sperrt Fokus auch Websites und Shorts.</string>
     <string name="settings_focus_curbox_connect">Mit Curbox verbinden</string>
-    <string name="settings_focus_curbox_connect_hint">Curbox fragt einmal, ob Calm Fokus-Zeiten starten darf.</string>
-    <string name="settings_focus_curbox_none">Nur Calm</string>
-    <string name="settings_focus_curbox_no_groups">Leg in Curbox unter Fokus eine Gruppe an, dann erscheint sie hier.</string>
-    <string name="settings_focus_hint">Im Fokus öffnen sich ablenkende Apps nicht, auch nicht nach der Pause. Mit einer Curbox-Gruppe sperrt Curbox zusätzlich deren Apps, Websites und Shorts.\n\nAm schnellsten per Kachel: Schnelleinstellungen ganz herunterziehen, auf den Stift tippen und „Fokus“ nach oben ziehen.\n\nMit Nachtruhe läuft ein Fokus, den du abends startest, bis eine halbe Stunde nach dem Aufstehen.</string>
+    <string name="settings_focus_curbox_connect_hint">Sperrt dann auch Websites und Shorts</string>
+    <string name="settings_focus_curbox_none">Keine Gruppe</string>
+    <string name="settings_focus_curbox_no_groups">In Curbox gibt es noch keine Fokus-Gruppe.</string>
     <string name="settings_night">Nachtruhe</string>
     <string name="settings_night_summary">%1$s – %2$s</string>
     <string name="settings_night_summary_off">Aus</string>
@@ -150,7 +154,7 @@
     <string name="settings_distracting_hint">Markierte Apps verschwinden vom Startbildschirm und aus der App-Liste. Du findest sie nur, wenn du mindestens drei Buchstaben tippst – dann kommt erst eine kurze Atempause.</string>
 
     <!-- Settings: collected notifications -->
-    <string name="settings_collect_hint">Benachrichtigungen dieser Apps landen nicht in der Leiste, sondern still unter „Gesammelte Benachrichtigungen“. Du öffnest sie über die Kachel „Gesammelt“ in den Schnelleinstellungen, in der Suche mit „Ben“ oder per Wischgeste. Anrufe, Wecker und Navigation bleiben immer sichtbar. Ablenkende Apps werden immer gesammelt. Nach einem Neustart ist die Sammlung leer.</string>
+    <string name="settings_collect_hint">Benachrichtigungen der gewählten Apps landen still unter „Gesammelt“ statt in der Leiste, von ablenkenden Apps immer. Anrufe, Wecker und Navigation bleiben sichtbar. Nach einem Neustart ist alles weg.</string>
 
     <!-- Settings: more -->
     <string name="settings_screen_time">Bildschirmzeit anzeigen</string>

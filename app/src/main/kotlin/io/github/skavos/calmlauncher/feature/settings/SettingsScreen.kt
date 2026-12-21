@@ -61,6 +61,7 @@ import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.focus.CurboxGroup
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
+import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 
 /** What the system currently allows; only missing items are shown under "Noch einrichten". */
 @Immutable
@@ -100,6 +101,7 @@ fun SettingsScreen(
     onSetFocusMinutes: (Int) -> Unit,
     onSelectCurboxGroup: (CurboxGroup?) -> Unit,
     onConnectCurbox: () -> Unit,
+    onAddTile: (String) -> Unit,
     onSetDefaultHome: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
@@ -208,6 +210,19 @@ fun SettingsScreen(
             onToggle = onToggleCollected,
             onBack = toMain,
             modifier = modifier,
+            top = if (state.hubTileAdded) {
+                null
+            } else {
+                {
+                    item {
+                        ValueRow(
+                            title = stringResource(R.string.settings_tile_add),
+                            value = stringResource(R.string.settings_collect_tile_value),
+                            onClick = { onAddTile(LauncherSettings.TILE_HUB) },
+                        )
+                    }
+                }
+            },
         )
 
         SettingsPage.More -> SettingsList(modifier) {
@@ -298,6 +313,7 @@ fun SettingsScreen(
             onSetMinutes = onSetFocusMinutes,
             onSelectGroup = onSelectCurboxGroup,
             onConnectCurbox = onConnectCurbox,
+            onAddTile = { onAddTile(LauncherSettings.TILE_FOCUS) },
             onBack = toMain,
             modifier = modifier,
         )
@@ -500,11 +516,14 @@ private fun FocusPage(
     onSetMinutes: (Int) -> Unit,
     onSelectGroup: (CurboxGroup?) -> Unit,
     onConnectCurbox: () -> Unit,
+    onAddTile: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Short and only what applies now: the overnight case shows itself in the start row.
     SettingsList(modifier) {
         item { Header(stringResource(R.string.settings_focus), onBack = onBack) }
+        item { MutedText(stringResource(R.string.settings_focus_intro)) }
         if (focus.runningUntil != null) {
             item {
                 ValueRow(
@@ -521,6 +540,15 @@ private fun FocusPage(
                     value = focus.overnightUntil?.let { stringResource(R.string.settings_focus_start_overnight, it) }
                         ?: stringResource(R.string.settings_focus_summary, focus.minutes),
                     onClick = onStart,
+                )
+            }
+        }
+        if (!focus.tileAdded) {
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_tile_add),
+                    value = stringResource(R.string.settings_focus_tile_value),
+                    onClick = onAddTile,
                 )
             }
         }
@@ -561,7 +589,6 @@ private fun FocusPage(
                 if (focus.curboxGroups.isEmpty()) item { MutedText(stringResource(R.string.settings_focus_curbox_no_groups)) }
             }
         }
-        item { MutedText(stringResource(R.string.settings_focus_hint)) }
     }
 }
 
@@ -687,6 +714,8 @@ private fun PackagePicker(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     showSuggestions: Boolean = false,
+    /** Rows between the hint and the app list. */
+    top: (LazyListScope.() -> Unit)? = null,
 ) {
     // Suggestions come from the apps' own categories; nothing is ticked automatically.
     val suggested = if (showSuggestions) packages.filter { it.isSuggested } else emptyList()
@@ -694,6 +723,7 @@ private fun PackagePicker(
     SettingsList(modifier) {
         item { Header(title = title, onBack = onBack) }
         item { MutedText(hint) }
+        top?.invoke(this)
         if (suggested.isNotEmpty()) {
             sectionTitle { stringResource(R.string.settings_distracting_suggested) }
             packageRows(suggested, isChecked, isEnabled, onToggle)
@@ -999,6 +1029,7 @@ private fun SettingsScreenPreview() {
             onSetFocusMinutes = {},
             onSelectCurboxGroup = {},
             onConnectCurbox = {},
+            onAddTile = {},
             onSetShowScreenTime = {},
             onSetDefaultHome = {},
             onOpenAccessibilitySettings = {},

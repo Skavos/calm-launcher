@@ -41,6 +41,9 @@ interface SettingsRepository {
     /** End of the running focus session in epoch millis; 0 ends it. */
     suspend fun setFocusUntil(epochMillis: Long)
 
+    /** Remembers whether a Quick Settings tile is in the user's panel, so Calm stops offering it. */
+    suspend fun setTileAdded(tile: String, added: Boolean)
+
     /** Replaces everything at once (backup import). */
     suspend fun replaceAll(settings: LauncherSettings)
 }

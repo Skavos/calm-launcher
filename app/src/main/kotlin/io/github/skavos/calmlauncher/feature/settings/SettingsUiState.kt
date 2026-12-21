@@ -60,6 +60,8 @@ data class SettingsUiState(
     val bedtimeLabel: String = "",
     val wakeLabel: String = "",
     val focus: FocusUi = FocusUi(),
+    /** The "Gesammelt" tile is in the Quick Settings panel: stop offering it. */
+    val hubTileAdded: Boolean = false,
 ) {
     val canAddFavorite: Boolean get() = favorites.size < maxFavorites
 
@@ -92,4 +94,6 @@ data class FocusUi(
     val curboxGroupName: String? = null,
     /** Curbox refused to end the session early (its group has "no early exit"). */
     val stopRefused: Boolean = false,
+    /** The "Fokus" tile is in the Quick Settings panel: stop offering it. */
+    val tileAdded: Boolean = false,
 )

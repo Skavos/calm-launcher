@@ -41,6 +41,7 @@ class DataStoreSettingsRepository(
                 curboxGroupId = prefs[CURBOX_GROUP_ID],
                 curboxGroupName = prefs[CURBOX_GROUP_NAME],
                 focusUntil = prefs[FOCUS_UNTIL] ?: 0L,
+                addedTiles = prefs[ADDED_TILES].orEmpty(),
             )
         }
         .distinctUntilChanged()
@@ -139,12 +140,21 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[FOCUS_UNTIL] = epochMillis }
     }
 
+    override suspend fun setTileAdded(tile: String, added: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[ADDED_TILES].orEmpty()
+            prefs[ADDED_TILES] = if (added) current + tile else current - tile
+        }
+    }
+
     override suspend fun replaceAll(settings: LauncherSettings) {
         dataStore.edit { prefs ->
-            // A running focus session is no setting: an import must not end it.
+            // A running focus session and the added tiles are device state: an import keeps them.
             val focusUntil = prefs[FOCUS_UNTIL]
+            val addedTiles = prefs[ADDED_TILES]
             prefs.clear()
             focusUntil?.let { prefs[FOCUS_UNTIL] = it }
+            addedTiles?.let { prefs[ADDED_TILES] = it }
             prefs[FAVORITES] = SettingsCodec.encodeKeys(settings.favorites)
             settings.swipeLeft?.let { prefs[SWIPE_LEFT] = it.value }
             settings.swipeRight?.let { prefs[SWIPE_RIGHT] = it.value }
@@ -180,6 +190,7 @@ class DataStoreSettingsRepository(
         val CURBOX_GROUP_ID = stringPreferencesKey("curbox_group_id")
         val CURBOX_GROUP_NAME = stringPreferencesKey("curbox_group_name")
         val FOCUS_UNTIL = longPreferencesKey("focus_until")
+        val ADDED_TILES = stringSetPreferencesKey("added_tiles")
         const val DAY = 24 * 60
     }
 }

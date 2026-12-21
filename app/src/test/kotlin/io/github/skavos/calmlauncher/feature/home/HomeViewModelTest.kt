@@ -201,4 +201,25 @@ class HomeViewModelTest {
         assertNull(vm.uiState.value.focusUntil)
         assertEquals(RestPhase.WindDown, vm.uiState.value.restLine?.phase)
     }
+
+    @Test
+    fun `removing a favourite from its menu keeps the others in order`() = runTest {
+        val settings = FakeSettingsRepository(LauncherSettings(favorites = listOf(calendar.key, maps.key, tasks.key)))
+        val vm = HomeViewModel(
+            focusUntil = focusUntil,
+            zone = ZoneOffset.UTC,
+            apps = apps,
+            settings = settings,
+            opener = opener,
+            systemActions = system,
+            usage = usage,
+            ticks = flowOf(LocalDateTime.of(2026, 12, 21, 7, 42)),
+            is24Hour = { true },
+        )
+
+        vm.onRemoveFavorite(maps.key)
+
+        assertEquals(listOf(calendar.key, tasks.key), settings.settings.value.favorites)
+    }
+
 }

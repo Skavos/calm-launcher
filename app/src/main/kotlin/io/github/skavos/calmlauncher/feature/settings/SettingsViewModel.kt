@@ -104,6 +104,7 @@ class SettingsViewModel(
                 bedtimeLabel = NightRest.format(launcherSettings.bedtimeMinute),
                 wakeLabel = NightRest.format(launcherSettings.wakeMinute),
                 focus = focusUi(launcherSettings, focusEnd, curbox, refused),
+                hubTileAdded = LauncherSettings.TILE_HUB in launcherSettings.addedTiles,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SettingsUiState.Initial)
 
@@ -244,6 +245,7 @@ class SettingsViewModel(
             curboxGroupId = s.curboxGroupId,
             curboxGroupName = s.curboxGroupName,
             stopRefused = refused,
+            tileAdded = LauncherSettings.TILE_FOCUS in s.addedTiles,
         )
     }
 
@@ -253,12 +255,16 @@ class SettingsViewModel(
 
     /**
      * Edits operate on the currently installed favourites, read fresh under a lock so that
-     * quick consecutive taps never overwrite each other. Uninstalled favourites are dropped.
+     * quick consecutive taps never overwrite each other. Uninstalled favourites are dropped,
+     * and so are favourites marked distracting since: they are invisible, so they must not
+     * take up one of the six places either.
      */
     private fun editFavorites(edit: (List<AppKey>) -> List<AppKey>) {
         viewModelScope.launch {
             editLock.withLock {
-                val installed = Favorites.resolve(settings.settings.first().favorites, apps.apps.first())
+                val launcherSettings = settings.settings.first()
+                val visible = apps.apps.first().filterNot { launcherSettings.isDistracting(it.key) }
+                val installed = Favorites.resolve(launcherSettings.favorites, visible)
                 val current = installed.map { it.key }
                 val updated = edit(current)
                 if (updated != current) settings.setFavorites(updated)

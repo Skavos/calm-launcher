@@ -105,4 +105,22 @@ class SearchViewModelTest {
         assertFalse(vm.removeShortcut(video.key))
         assertEquals(listOf("Video"), vm.uiState.value.allApps.map { it.label })
     }
+
+    @Test
+    fun `a hidden distracting favourite does not take a place`() = runTest {
+        val others = (1 until Favorites.MAX).map { app("App $it") }
+        val repo = FakeAppsRepository(others + maps + video)
+        val settings = FakeSettingsRepository(
+            LauncherSettings(
+                favorites = (others + video).map { it.key },
+                distractingPackages = setOf(video.key.packageName),
+            ),
+        )
+        val vm = SearchViewModel(repo, settings, FakeAppOpener())
+
+        vm.toggleFavorite(maps.key)
+
+        assertEquals((others + maps).map { it.key }, settings.settings.value.favorites)
+    }
+
 }
