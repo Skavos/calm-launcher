@@ -2,8 +2,9 @@ package io.github.skavos.calmlauncher.feature.search
 
 import android.content.ClipData
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -31,11 +32,14 @@ import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,13 +52,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -62,6 +74,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import io.github.skavos.calmlauncher.R
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
@@ -81,15 +94,37 @@ import kotlinx.coroutines.launch
 @Composable
 fun SearchScreen(
     state: SearchUiState,
+    query: String,
     onQueryChange: (String) -> Unit,
     onLaunch: (AppKey) -> Unit,
     onLaunchBestMatch: () -> Unit,
+    onToggleFavorite: (AppKey) -> Unit,
+    onMarkDistracting: (AppKey) -> Unit,
+    onShowDetails: (AppKey) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onClose)
+    val actions = remember(onLaunch, onToggleFavorite, onMarkDistracting, onShowDetails) {
+        AppActions(onLaunch, onToggleFavorite, onMarkDistracting, onShowDetails)
+    }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    // Browsing the list means the person is done typing: fold the keyboard away so the list
+    // gets the whole screen. Tapping the field brings it back.
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val hideKeyboardOnScroll = remember(keyboard, focusManager) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && available.y != 0f) {
+                    keyboard?.hide()
+                    focusManager.clearFocus()
+                }
+                return Offset.Zero
+            }
+        }
+    }
 
     Column(
         modifier = modifier
@@ -98,15 +133,15 @@ fun SearchScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .imePadding(),
     ) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(hideKeyboardOnScroll)) {
             if (state.isQueryEmpty) {
-                AllAppsList(state = state, onLaunch = onLaunch)
+                AllAppsList(state = state, actions = actions)
             } else {
-                ResultList(state = state, onLaunch = onLaunch)
+                ResultList(state = state, actions = actions)
             }
         }
         SearchField(
-            query = state.query,
+            query = query,
             onQueryChange = onQueryChange,
             onGo = onLaunchBestMatch,
             focusRequester = focusRequester,
@@ -115,7 +150,7 @@ fun SearchScreen(
 }
 
 @Composable
-private fun ResultList(state: SearchUiState, onLaunch: (AppKey) -> Unit) {
+private fun ResultList(state: SearchUiState, actions: AppActions) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     LazyColumn(
@@ -125,7 +160,7 @@ private fun ResultList(state: SearchUiState, onLaunch: (AppKey) -> Unit) {
         val calculation = state.calculation
         if (state.showHubEntry) {
             item(key = "hub") {
-                ResultRow(text = stringResource(R.string.hub_title), onClick = { onLaunch(HubTarget.KEY) })
+                ResultRow(text = stringResource(R.string.hub_title), onClick = { actions.onLaunch(HubTarget.KEY) })
             }
         }
         if (calculation != null) {
@@ -143,7 +178,7 @@ private fun ResultList(state: SearchUiState, onLaunch: (AppKey) -> Unit) {
             }
         }
         itemsIndexed(state.results, key = { _, item -> "result-${item.key.value}" }) { _, item ->
-            ResultRow(text = item.displayLabel(), onClick = { onLaunch(item.key) })
+            AppRow(item = item, canAddFavorite = state.canAddFavorite, actions = actions)
         }
         if (calculation == null && state.results.isEmpty() && !state.showHubEntry) {
             item(key = "empty") {
@@ -159,11 +194,13 @@ private fun ResultList(state: SearchUiState, onLaunch: (AppKey) -> Unit) {
 }
 
 @Composable
-private fun AllAppsList(state: SearchUiState, onLaunch: (AppKey) -> Unit) {
+private fun AllAppsList(state: SearchUiState, actions: AppActions) {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var scrubbing by remember { mutableStateOf(false) }
     val fadePx = with(LocalDensity.current) { 32.dp.toPx() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -171,9 +208,10 @@ private fun AllAppsList(state: SearchUiState, onLaunch: (AppKey) -> Unit) {
             modifier = Modifier.fillMaxSize(),
         ) {
             itemsIndexed(state.allApps, key = { _, item -> "app-${item.key.value}" }) { index, item ->
-                ResultRow(
-                    text = item.displayLabel(),
-                    onClick = { onLaunch(item.key) },
+                AppRow(
+                    item = item,
+                    canAddFavorite = state.canAddFavorite,
+                    actions = actions,
                     // Edge fade per item in the draw phase (no full-screen offscreen layer).
                     modifier = Modifier.graphicsLayer { alpha = listState.edgeAlpha(index, fadePx) },
                 )
@@ -185,7 +223,13 @@ private fun AllAppsList(state: SearchUiState, onLaunch: (AppKey) -> Unit) {
                 // Shield the bar from the back gesture only while it rests or is scrubbed,
                 // never while the list itself scrolls.
                 excludeBackGesture = scrubbing || !listState.isScrollInProgress,
-                onScrubbingChange = { scrubbing = it },
+                onScrubbingChange = {
+                    scrubbing = it
+                    if (it) {
+                        keyboard?.hide()
+                        focusManager.clearFocus()
+                    }
+                },
                 onLetter = { letter ->
                     state.letterPositions[letter]?.let { scope.launch { listState.scrollToItem(it) } }
                 },
@@ -283,19 +327,87 @@ private fun AlphabetBar(
     }
 }
 
+/** Everything a row can do; one stable holder instead of four lambdas per row. */
+@Stable
+private class AppActions(
+    val onLaunch: (AppKey) -> Unit,
+    val onToggleFavorite: (AppKey) -> Unit,
+    val onMarkDistracting: (AppKey) -> Unit,
+    val onShowDetails: (AppKey) -> Unit,
+)
+
+/** Tap opens; long-press offers the few things one does with an app, right where it is. */
+@Composable
+private fun AppRow(
+    item: SearchItemUi,
+    canAddFavorite: Boolean,
+    actions: AppActions,
+    modifier: Modifier = Modifier,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
+    Box(modifier) {
+        ResultRow(
+            text = item.displayLabel(),
+            onClick = { actions.onLaunch(item.key) },
+            onLongClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                menuOpen = true
+            },
+        )
+        DropdownMenu(
+            expanded = menuOpen,
+            onDismissRequest = { menuOpen = false },
+            offset = DpOffset(Dimens.EdgeMargin, 0.dp),
+            shape = RoundedCornerShape(16.dp),
+        ) {
+            when {
+                item.isFavorite -> MenuItem(stringResource(R.string.search_remove_favorite)) {
+                    menuOpen = false
+                    actions.onToggleFavorite(item.key)
+                }
+                canAddFavorite -> MenuItem(stringResource(R.string.search_add_favorite)) {
+                    menuOpen = false
+                    actions.onToggleFavorite(item.key)
+                }
+                else -> MenuItem(stringResource(R.string.search_favorites_full), enabled = false) {}
+            }
+            MenuItem(stringResource(R.string.search_mark_distracting)) {
+                menuOpen = false
+                actions.onMarkDistracting(item.key)
+            }
+            MenuItem(stringResource(R.string.app_info)) {
+                menuOpen = false
+                actions.onShowDetails(item.key)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuItem(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(text, style = MaterialTheme.typography.bodyLarge) },
+        onClick = onClick,
+        enabled = enabled,
+    )
+}
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ResultRow(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onClickLabel: String? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     Box(
         modifier = modifier
             .padding(start = Dimens.EdgeMargin, end = Dimens.EdgeMargin + 16.dp)
             .fillMaxWidth()
             .height(Dimens.RowHeight)
-            .clickable(onClickLabel = onClickLabel, onClick = onClick),
+            .combinedClickable(onClickLabel = onClickLabel, onClick = onClick, onLongClick = onLongClick),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(
@@ -332,31 +444,36 @@ private fun SearchField(
             modifier = Modifier.size(20.dp),
         )
         Spacer(Modifier.width(12.dp))
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (query.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.search_hint),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onBackground),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.onBackground),
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Go,
-                ),
-                keyboardActions = KeyboardActions(onGo = { onGo() }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester),
-            )
-        }
+        // The hint lives inside the field's decoration so it belongs to the field for
+        // TalkBack; as a sibling underneath, the field covered it and it was never read.
+        BasicTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onBackground),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.onBackground),
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Go,
+            ),
+            keyboardActions = KeyboardActions(onGo = { onGo() }),
+            decorationBox = { innerTextField ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (query.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.search_hint),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    innerTextField()
+                }
+            },
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focusRequester),
+        )
     }
 }
 
@@ -373,9 +490,13 @@ private fun SearchScreenPreview() {
     CalmTheme {
         SearchScreen(
             state = SearchUiState.from("k", apps),
+            query = "k",
             onQueryChange = {},
             onLaunch = {},
             onLaunchBestMatch = {},
+            onToggleFavorite = {},
+            onMarkDistracting = {},
+            onShowDetails = {},
             onClose = {},
         )
     }

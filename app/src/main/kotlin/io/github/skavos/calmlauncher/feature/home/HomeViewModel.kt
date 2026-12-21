@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.stateIn
 enum class HomeNavigation { Search, Hub }
 
 class HomeViewModel(
-    apps: AppsRepository,
+    private val apps: AppsRepository,
     settings: SettingsRepository,
     private val opener: AppOpener,
     private val systemActions: SystemActions,
@@ -70,6 +70,8 @@ class HomeViewModel(
     fun onAppClick(key: AppKey) {
         opener.open(key)
     }
+
+    fun onShowDetails(key: AppKey): Boolean = apps.showDetails(key)
 
     /** Double tap on free space. Returns false if locking needs the accessibility service. */
     fun onDoubleTap(): Boolean = systemActions.lockScreen()

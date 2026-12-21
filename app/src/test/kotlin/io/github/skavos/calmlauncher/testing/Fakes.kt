@@ -21,6 +21,10 @@ class FakeAppsRepository(initial: List<AppEntry> = emptyList()) : AppsRepository
     val launched = mutableListOf<AppKey>()
 
     override fun launch(key: AppKey): Boolean = launched.add(key)
+
+    val detailsShown = mutableListOf<AppKey>()
+
+    override fun showDetails(key: AppKey): Boolean = detailsShown.add(key)
 }
 
 class FakeSettingsRepository(initial: LauncherSettings = LauncherSettings()) : SettingsRepository {
