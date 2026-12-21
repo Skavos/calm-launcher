@@ -75,6 +75,7 @@ fun HomeScreen(
     onSearch: () -> Unit,
     onSwipe: (SwipeDirection) -> Unit,
     onLongPress: () -> Unit,
+    onDoubleTap: () -> Unit,
     onSetDefaultHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -86,6 +87,7 @@ fun HomeScreen(
     val minSwipePx = with(LocalDensity.current) { Dimens.MinSwipeDistance.toPx() }
     val currentOnSwipe by rememberUpdatedState(onSwipe)
     val currentOnLongPress by rememberUpdatedState(onLongPress)
+    val currentOnDoubleTap by rememberUpdatedState(onDoubleTap)
     val haptics = LocalHapticFeedback.current
 
     Box(
@@ -112,6 +114,7 @@ fun HomeScreen(
                 .matchParentSize()
                 .pointerInput(Unit) {
                     detectTapGestures(
+                        onDoubleTap = { currentOnDoubleTap() },
                         onLongPress = {
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             currentOnLongPress()
@@ -340,6 +343,7 @@ private fun HomeScreenPreview() {
             onSearch = {},
             onSwipe = {},
             onLongPress = {},
+            onDoubleTap = {},
             onSetDefaultHome = {},
         )
     }

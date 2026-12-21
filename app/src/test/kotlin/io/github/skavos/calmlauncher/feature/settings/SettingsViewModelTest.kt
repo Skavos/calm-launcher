@@ -152,4 +152,23 @@ class SettingsViewModelTest {
         assertFalse(rows.getValue("Kalender").isCollected)
         assertEquals(1, vm.uiState.value.collectedCount)
     }
+
+    @Test
+    fun `export and import restore all settings`() = runTest {
+        val original = LauncherSettings(favorites = listOf(tasks.key), distractingPackages = setOf("com.video"))
+        val json = SettingsViewModel(apps, FakeSettingsRepository(original)).exportJson()
+
+        val target = FakeSettingsRepository()
+        assertTrue(SettingsViewModel(apps, target).importJson(json))
+        assertEquals(original, target.settings.value)
+    }
+
+    @Test
+    fun `importing an invalid file changes nothing`() = runTest {
+        val settings = FakeSettingsRepository(LauncherSettings(favorites = listOf(tasks.key)))
+        val vm = SettingsViewModel(apps, settings)
+
+        assertFalse(vm.importJson("{}"))
+        assertEquals(listOf(tasks.key), settings.settings.value.favorites)
+    }
 }

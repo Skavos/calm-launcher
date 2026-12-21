@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -107,6 +108,17 @@ class HomeViewModelTest {
 
         assertEquals(HomeNavigation.Hub, vm.onSwipe(SwipeDirection.Left))
         assertEquals(emptyList<AppKey>(), opener.opened + opener.gated)
+    }
+
+    @Test
+    fun `double tap locks only through the accessibility service`() = runTest {
+        val vm = viewModel(LauncherSettings())
+
+        assertTrue(vm.onDoubleTap())
+        assertEquals(1, system.lockCount)
+
+        system.canLock = false
+        assertFalse(vm.onDoubleTap())
     }
 
     @Test

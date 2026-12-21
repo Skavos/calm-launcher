@@ -11,6 +11,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
+import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -26,7 +28,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.data.apps.AppKey
@@ -43,7 +47,10 @@ import io.github.skavos.calmlauncher.feature.search.SearchViewModel
 import io.github.skavos.calmlauncher.feature.settings.SettingsScreen
 import io.github.skavos.calmlauncher.feature.settings.SettingsViewModel
 import io.github.skavos.calmlauncher.feature.settings.ToolEditorScreen
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Single activity. Registered for CATEGORY_HOME; see AndroidManifest.xml. */
 class MainActivity : ComponentActivity() {
@@ -58,6 +65,21 @@ class MainActivity : ComponentActivity() {
             refreshSystemStatus()
             // The role dialog is suppressed after repeated refusals; offer the system page instead.
             if (!systemStatus.isDefaultHome) openSystemSettings(Intent(Settings.ACTION_HOME_SETTINGS))
+        }
+
+    /** Same instance the settings screen uses (activity-scoped ViewModelStore, default key). */
+    private val settingsViewModel: SettingsViewModel by lazy {
+        ViewModelProvider(this, (application as CalmApplication).container.viewModelFactory)[SettingsViewModel::class.java]
+    }
+
+    private val exportRequest =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            if (uri != null) exportSettings(uri)
+        }
+
+    private val importRequest =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) importSettings(uri)
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,6 +100,9 @@ class MainActivity : ComponentActivity() {
                     onOpenAccessibilitySettings = ::openAccessibilitySettings,
                     onOpenUsageAccessSettings = ::openUsageAccessSettings,
                     onOpenNotificationAccessSettings = ::openNotificationAccessSettings,
+                    onExport = { exportRequest.launch(getString(R.string.settings_export_file_name)) },
+                    onImport = { importRequest.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+                    onLockUnavailable = { toast(R.string.home_lock_needs_service) },
                 )
             }
         }
@@ -135,6 +160,45 @@ class MainActivity : ComponentActivity() {
         if (!openSystemSettings(direct)) openSystemSettings(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
     }
 
+    private fun exportSettings(uri: Uri) {
+        lifecycleScope.launch {
+            val ok = try {
+                val json = settingsViewModel.exportJson()
+                withContext(Dispatchers.IO) {
+                    contentResolver.openOutputStream(uri, "wt")?.use { it.write(json.toByteArray()) } != null
+                }
+            } catch (e: IOException) {
+                false
+            } catch (e: SecurityException) {
+                false
+            }
+            toast(if (ok) R.string.settings_export_done else R.string.settings_backup_failed)
+        }
+    }
+
+    private fun importSettings(uri: Uri) {
+        lifecycleScope.launch {
+            val text = try {
+                withContext(Dispatchers.IO) {
+                    contentResolver.openInputStream(uri)?.use { stream ->
+                        // A settings file is a few KB; refuse anything absurdly large.
+                        String(stream.readNBytes(MAX_BACKUP_BYTES))
+                    }
+                }
+            } catch (e: IOException) {
+                null
+            } catch (e: SecurityException) {
+                null
+            }
+            val ok = text != null && settingsViewModel.importJson(text)
+            toast(if (ok) R.string.settings_import_done else R.string.settings_backup_failed)
+        }
+    }
+
+    private fun toast(@StringRes message: Int) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
     private fun openSystemSettings(intent: Intent): Boolean = try {
         startActivity(intent)
         true
@@ -142,6 +206,8 @@ class MainActivity : ComponentActivity() {
         false
     }
 }
+
+private const val MAX_BACKUP_BYTES = 1 shl 20
 
 @Immutable
 data class SystemStatus(
@@ -162,6 +228,9 @@ private fun CalmApp(
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
     onOpenNotificationAccessSettings: () -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
+    onLockUnavailable: () -> Unit,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
     var toolsFor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -199,6 +268,7 @@ private fun CalmApp(
                     }
                 },
                 onLongPress = { screen = Screen.Settings },
+                onDoubleTap = { if (!homeViewModel.onDoubleTap()) onLockUnavailable() },
                 onSetDefaultHome = onSetDefaultHome,
             )
         }
@@ -263,6 +333,8 @@ private fun CalmApp(
                 onOpenUsageAccessSettings = onOpenUsageAccessSettings,
                 onToggleCollected = viewModel::toggleCollected,
                 onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
+                onExport = onExport,
+                onImport = onImport,
                 onClose = ::goHome,
             )
         }
