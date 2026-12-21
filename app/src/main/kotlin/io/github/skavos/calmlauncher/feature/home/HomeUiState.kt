@@ -26,6 +26,8 @@ data class HomeUiState(
     /** Opaque ARGB of the circadian background. */
     val backgroundArgb: Long,
     val favorites: List<FavoriteUi>,
+    /** Today's total screen time, formatted; null when hidden or without usage access. */
+    val screenTime: String? = null,
     /** False until apps and settings have been read once (avoids flashing the empty hint). */
     val isLoaded: Boolean,
 ) {

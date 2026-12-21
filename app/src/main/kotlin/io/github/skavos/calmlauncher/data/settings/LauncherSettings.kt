@@ -12,6 +12,10 @@ data class LauncherSettings(
     val swipeRight: AppKey? = null,
     /** Related tools shown on long-press of a favourite, in user order. */
     val tools: Map<AppKey, List<AppKey>> = emptyMap(),
+    /** Track 2: hidden everywhere, reachable only by typing, always behind the gate. */
+    val distractingPackages: Set<String> = emptySet(),
+    /** Passive daily screen time under the date (needs usage access). */
+    val showScreenTime: Boolean = true,
 ) {
     fun swipeTarget(direction: SwipeDirection): AppKey? = when (direction) {
         SwipeDirection.Left -> swipeLeft

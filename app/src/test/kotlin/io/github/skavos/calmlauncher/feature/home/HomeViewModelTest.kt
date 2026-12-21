@@ -4,17 +4,22 @@ import io.github.skavos.calmlauncher.core.designsystem.Palette
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
+import io.github.skavos.calmlauncher.data.usage.UsageSnapshot
+import io.github.skavos.calmlauncher.testing.FakeAppOpener
 import io.github.skavos.calmlauncher.testing.FakeAppsRepository
 import io.github.skavos.calmlauncher.testing.FakeSettingsRepository
 import io.github.skavos.calmlauncher.testing.FakeSystemActions
+import io.github.skavos.calmlauncher.testing.FakeUsageRepository
 import io.github.skavos.calmlauncher.testing.MainDispatcherRule
 import io.github.skavos.calmlauncher.testing.app
+import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -30,12 +35,16 @@ class HomeViewModelTest {
 
     private val apps = FakeAppsRepository(listOf(calendar, maps, tasks))
     private val system = FakeSystemActions()
+    private val opener = FakeAppOpener(distracting = setOf(tasks.key.packageName))
+    private val usage = FakeUsageRepository()
 
     private fun viewModel(settings: LauncherSettings, at: LocalDateTime = LocalDateTime.of(2026, 12, 21, 7, 42)) =
         HomeViewModel(
             apps = apps,
             settings = FakeSettingsRepository(settings),
+            opener = opener,
             systemActions = system,
+            usage = usage,
             ticks = flowOf(at),
             is24Hour = { true },
         )
@@ -67,7 +76,8 @@ class HomeViewModelTest {
         vm.onSwipe(SwipeDirection.Right)
         vm.onSwipe(SwipeDirection.Left)
 
-        assertEquals(listOf(tasks.key, calendar.key), apps.launched)
+        assertEquals(listOf(calendar.key), opener.opened)
+        assertEquals(listOf(tasks.key), opener.gated)
     }
 
     @Test
@@ -76,7 +86,7 @@ class HomeViewModelTest {
 
         vm.onSwipe(SwipeDirection.Right)
 
-        assertEquals(emptyList<AppKey>(), apps.launched)
+        assertEquals(emptyList<AppKey>(), opener.opened + opener.gated)
     }
 
     @Test
@@ -87,7 +97,7 @@ class HomeViewModelTest {
         vm.onSwipe(SwipeDirection.Up)
 
         assertEquals(1, system.expandCount)
-        assertEquals(emptyList<AppKey>(), apps.launched)
+        assertEquals(emptyList<AppKey>(), opener.opened + opener.gated)
     }
 
     @Test
@@ -96,6 +106,44 @@ class HomeViewModelTest {
 
         vm.onAppClick(maps.key)
 
-        assertEquals(listOf(maps.key), apps.launched)
+        assertEquals(listOf(maps.key), opener.opened)
+    }
+
+    @Test
+    fun `distracting apps are hidden from favourites and tools`() = runTest {
+        val vm = viewModel(
+            LauncherSettings(
+                favorites = listOf(tasks.key, maps.key),
+                tools = mapOf(maps.key to listOf(tasks.key, calendar.key)),
+                distractingPackages = setOf(tasks.key.packageName),
+            ),
+        )
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        val favorites = vm.uiState.value.favorites
+        assertEquals(listOf("Karten"), favorites.map { it.label })
+        assertEquals(listOf("Kalender"), favorites.single().tools.map { it.label })
+    }
+
+    @Test
+    fun `screen time shows today's total when enabled and permitted`() = runTest {
+        usage.snapshot = UsageSnapshot(LocalDate.of(2026, 12, 21), mapOf("a" to 45 * 60_000L, "b" to 27 * 60_000L))
+        val vm = viewModel(LauncherSettings())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        assertEquals("1 Std. 12 Min.", vm.uiState.value.screenTime)
+    }
+
+    @Test
+    fun `screen time is hidden when switched off or without usage access`() = runTest {
+        usage.snapshot = UsageSnapshot(LocalDate.of(2026, 12, 21), mapOf("a" to 60_000L))
+        val off = viewModel(LauncherSettings(showScreenTime = false))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { off.uiState.collect {} }
+        assertNull(off.uiState.value.screenTime)
+
+        usage.permission = false
+        val denied = viewModel(LauncherSettings())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { denied.uiState.collect {} }
+        assertNull(denied.uiState.value.screenTime)
     }
 }

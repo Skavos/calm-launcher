@@ -29,12 +29,14 @@ data class SearchUiState(
     companion object {
         val Initial = SearchUiState("", null, emptyList(), emptyList(), emptyMap(), isLoaded = false)
 
-        fun from(query: String, apps: List<AppEntry>): SearchUiState {
-            val all = apps.map { it.toItem() }
+        /** Distracting apps never appear in the browsable list, only for a deliberate query. */
+        fun from(query: String, apps: List<AppEntry>, distractingPackages: Set<String> = emptySet()): SearchUiState {
+            val isDistracting = { app: AppEntry -> app.key.packageName in distractingPackages }
+            val all = apps.filterNot(isDistracting).map { it.toItem() }
             return SearchUiState(
                 query = query,
                 calculation = Calculator.evaluate(query)?.let(Calculator::format),
-                results = AppSearch.search(query, apps).map { it.toItem() },
+                results = AppSearch.search(query, apps, isDistracting).map { it.toItem() },
                 allApps = all,
                 letterPositions = AlphabetIndex.firstPositions(all.map { it.label }),
                 isLoaded = true,

@@ -6,7 +6,10 @@ import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
+import io.github.skavos.calmlauncher.data.gate.AppOpener
 import io.github.skavos.calmlauncher.data.system.SystemActions
+import io.github.skavos.calmlauncher.data.usage.UsageRepository
+import io.github.skavos.calmlauncher.data.usage.UsageSnapshot
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -39,6 +42,38 @@ class FakeSettingsRepository(initial: LauncherSettings = LauncherSettings()) : S
 
     override suspend fun setTools(favorite: AppKey, tools: List<AppKey>) {
         settings.update { it.copy(tools = it.tools + (favorite to tools)) }
+    }
+
+    override suspend fun setDistracting(packageName: String, distracting: Boolean) {
+        settings.update {
+            it.copy(
+                distractingPackages = if (distracting) it.distractingPackages + packageName else it.distractingPackages - packageName,
+            )
+        }
+    }
+
+    override suspend fun setShowScreenTime(show: Boolean) {
+        settings.update { it.copy(showScreenTime = show) }
+    }
+}
+
+class FakeUsageRepository(
+    var snapshot: UsageSnapshot? = null,
+    var permission: Boolean = true,
+) : UsageRepository {
+    override fun hasPermission(): Boolean = permission
+
+    override suspend fun today(): UsageSnapshot? = if (permission) snapshot else null
+}
+
+/** Records opened keys; distracting packages are "gated" instead of launched. */
+class FakeAppOpener(private val distracting: Set<String> = emptySet()) : AppOpener {
+    val opened = mutableListOf<AppKey>()
+    val gated = mutableListOf<AppKey>()
+
+    override fun open(key: AppKey): Boolean {
+        if (key.packageName in distracting) gated += key else opened += key
+        return true
     }
 }
 

@@ -26,12 +26,15 @@ class SettingsViewModel(
 
     val uiState: StateFlow<SettingsUiState> =
         combine(apps.apps, settings.settings) { appList, launcherSettings ->
-            val favorites = Favorites.resolve(launcherSettings.favorites, appList)
+            val distracting = launcherSettings.distractingPackages
+            // Distracting apps are invisible everywhere except the picker and a typed search.
+            val visible = appList.filterNot { it.key.packageName in distracting }
+            val favorites = Favorites.resolve(launcherSettings.favorites, visible)
             val favoriteKeys = favorites.mapTo(HashSet()) { it.key }
             fun labelOf(key: AppKey?) = key?.let { k -> appList.firstOrNull { it.key == k }?.label }
             SettingsUiState(
                 favorites = favorites.map { it.toRow(isFavorite = true) },
-                allApps = appList.map { it.toRow(isFavorite = it.key in favoriteKeys) },
+                allApps = visible.map { it.toRow(isFavorite = it.key in favoriteKeys) },
                 swipeLeftLabel = labelOf(launcherSettings.swipeLeft),
                 swipeRightLabel = labelOf(launcherSettings.swipeRight),
                 maxFavorites = Favorites.MAX,
@@ -40,6 +43,11 @@ class SettingsViewModel(
                     Favorites.resolve(keys, appList).map { it.key }
                 },
                 maxTools = Favorites.MAX_TOOLS,
+                packages = appList.distinctBy { it.key.packageName }.map {
+                    PackageRowUi(it.key.packageName, it.label, isChecked = it.key.packageName in distracting)
+                },
+                distractingCount = appList.mapTo(HashSet()) { it.key.packageName }.count { it in distracting },
+                showScreenTime = launcherSettings.showScreenTime,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SettingsUiState.Initial)
 
@@ -59,6 +67,20 @@ class SettingsViewModel(
                 if (updated != current) settings.setTools(favorite, updated)
             }
         }
+    }
+
+    /** Track 2: hidden from home and the A–Z list, reachable by typing, always behind the pause. */
+    fun toggleDistracting(packageName: String) {
+        viewModelScope.launch {
+            editLock.withLock {
+                val current = packageName in settings.settings.first().distractingPackages
+                settings.setDistracting(packageName, !current)
+            }
+        }
+    }
+
+    fun setShowScreenTime(show: Boolean) {
+        viewModelScope.launch { settings.setShowScreenTime(show) }
     }
 
     fun setSwipeTarget(direction: SwipeDirection, key: AppKey?) {

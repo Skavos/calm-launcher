@@ -15,4 +15,8 @@ interface SettingsRepository {
 
     /** Replaces the tool list of [favorite]; an empty list removes it. */
     suspend fun setTools(favorite: AppKey, tools: List<AppKey>)
+
+    suspend fun setDistracting(packageName: String, distracting: Boolean)
+
+    suspend fun setShowScreenTime(show: Boolean)
 }

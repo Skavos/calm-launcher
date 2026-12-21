@@ -1,0 +1,53 @@
+package io.github.skavos.calmlauncher.feature.gate
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.skavos.calmlauncher.core.format.DurationFormat
+import io.github.skavos.calmlauncher.data.gate.GateGrace
+import io.github.skavos.calmlauncher.data.usage.UsageRepository
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * The breathing pause. "Zurück zum Alltag" is always available immediately; only
+ * "Trotzdem öffnen" waits for [pauseMillis] (6 s, the median pause in the one sec field study).
+ */
+class GateViewModel(
+    private val packageName: String,
+    appLabel: String,
+    usage: UsageRepository,
+    private val grace: GateGrace,
+    pauseMillis: Long = PAUSE_MILLIS,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(GateUiState(appLabel, usageToday = null, canProceed = false))
+    val state: StateFlow<GateUiState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val snapshot = usage.today()
+            if (snapshot != null) {
+                _state.update { it.copy(usageToday = DurationFormat.format(snapshot.millisFor(packageName))) }
+            }
+        }
+        viewModelScope.launch {
+            delay(pauseMillis)
+            _state.update { it.copy(canProceed = true) }
+        }
+    }
+
+    /** Returns true if the app may be opened now; grants the grace period for it. */
+    fun proceed(): Boolean {
+        if (!_state.value.canProceed) return false
+        grace.allow(packageName)
+        return true
+    }
+
+    companion object {
+        const val PAUSE_MILLIS = 6_000L
+    }
+}

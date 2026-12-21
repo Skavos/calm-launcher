@@ -11,6 +11,14 @@ data class AppRowUi(
     val isFavorite: Boolean = false,
 )
 
+/** One row per package: work-profile copies of an app share the distraction flag. */
+@Immutable
+data class PackageRowUi(
+    val packageName: String,
+    val label: String,
+    val isChecked: Boolean,
+)
+
 @Immutable
 data class SettingsUiState(
     val favorites: List<AppRowUi>,
@@ -22,6 +30,10 @@ data class SettingsUiState(
     /** Tools per favourite (installed ones only), for the tool editor. */
     val tools: Map<AppKey, List<AppKey>> = emptyMap(),
     val maxTools: Int = 0,
+    /** All launchable packages for the distraction picker, alphabetical. */
+    val packages: List<PackageRowUi> = emptyList(),
+    val distractingCount: Int = 0,
+    val showScreenTime: Boolean = true,
 ) {
     val canAddFavorite: Boolean get() = favorites.size < maxFavorites
 

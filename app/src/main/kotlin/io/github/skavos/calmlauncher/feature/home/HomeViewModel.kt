@@ -3,25 +3,33 @@ package io.github.skavos.calmlauncher.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.skavos.calmlauncher.core.designsystem.CircadianBackground
+import io.github.skavos.calmlauncher.core.format.DurationFormat
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.core.time.ClockFormatter
+import io.github.skavos.calmlauncher.data.apps.AppEntry
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
+import io.github.skavos.calmlauncher.data.gate.AppOpener
 import io.github.skavos.calmlauncher.data.settings.Favorites
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
 import io.github.skavos.calmlauncher.data.system.SystemActions
+import io.github.skavos.calmlauncher.data.usage.UsageRepository
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 class HomeViewModel(
-    private val apps: AppsRepository,
+    apps: AppsRepository,
     settings: SettingsRepository,
+    private val opener: AppOpener,
     private val systemActions: SystemActions,
+    usage: UsageRepository,
     ticks: Flow<LocalDateTime>,
     private val is24Hour: () -> Boolean,
     private val formatter: ClockFormatter = ClockFormatter(),
@@ -30,28 +38,34 @@ class HomeViewModel(
     private val currentSettings: StateFlow<LauncherSettings> =
         settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, LauncherSettings())
 
+    /**
+     * Refreshed on every minute tick while the home screen is visible. stateIn keeps the last
+     * value across short absences, so the line never flickers and never falls back to "0 Min.".
+     */
+    private val screenTime: StateFlow<String?> =
+        combine(ticks, settings.settings.map { it.showScreenTime }.distinctUntilChanged()) { _, show -> show }
+            .map { show -> if (show) usage.today()?.let { DurationFormat.format(it.totalMillis) } else null }
+            .distinctUntilChanged()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), null)
+
     val uiState: StateFlow<HomeUiState> =
-        combine(apps.apps, settings.settings, ticks) { appList, launcherSettings, now ->
+        combine(apps.apps, settings.settings, ticks, screenTime) { appList, launcherSettings, now, usageText ->
+            val visible = appList.filterNot { it.key.packageName in launcherSettings.distractingPackages }
             HomeUiState(
                 time = formatter.time(now.toLocalTime(), is24Hour()),
                 date = formatter.date(now.toLocalDate()),
                 backgroundArgb = CircadianBackground.colorAt(now.toLocalTime()),
-                favorites = Favorites.resolve(launcherSettings.favorites, appList).map { favorite ->
-                    FavoriteUi(
-                        key = favorite.key,
-                        label = favorite.label,
-                        isWorkProfile = favorite.isWorkProfile,
-                        tools = Favorites.resolve(launcherSettings.tools[favorite.key].orEmpty(), appList)
-                            .map { ToolUi(it.key, it.label) },
-                    )
+                favorites = Favorites.resolve(launcherSettings.favorites, visible).map { favorite ->
+                    favorite.toUi(tools = Favorites.resolve(launcherSettings.tools[favorite.key].orEmpty(), visible))
                 },
+                screenTime = usageText,
                 isLoaded = true,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), HomeUiState.Initial)
 
-    /** Launches a favourite or one of its tools. */
+    /** Opens a favourite or one of its tools. */
     fun onAppClick(key: AppKey) {
-        apps.launch(key)
+        opener.open(key)
     }
 
     fun onSwipe(direction: SwipeDirection) {
@@ -59,7 +73,14 @@ class HomeViewModel(
             SwipeDirection.Down -> systemActions.expandNotifications()
             SwipeDirection.Up -> Unit // Navigation to search is handled by the UI layer.
             SwipeDirection.Left, SwipeDirection.Right ->
-                currentSettings.value.swipeTarget(direction)?.let(apps::launch)
+                currentSettings.value.swipeTarget(direction)?.let(opener::open)
         }
     }
+
+    private fun AppEntry.toUi(tools: List<AppEntry>) = FavoriteUi(
+        key = key,
+        label = label,
+        isWorkProfile = isWorkProfile,
+        tools = tools.map { ToolUi(it.key, it.label) },
+    )
 }

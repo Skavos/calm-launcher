@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
@@ -68,6 +69,7 @@ class MainActivity : ComponentActivity() {
                     homeIntents = homeIntents,
                     onSetDefaultHome = ::requestDefaultHome,
                     onOpenAccessibilitySettings = ::openAccessibilitySettings,
+                    onOpenUsageAccessSettings = ::openUsageAccessSettings,
                 )
             }
         }
@@ -93,6 +95,7 @@ class MainActivity : ComponentActivity() {
                 accessibilityManager
                     .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
                     .any { it.resolveInfo.serviceInfo.let { s -> ComponentName(s.packageName, s.name) } == ownService },
+            hasUsageAccess = (application as CalmApplication).container.usageRepository.hasPermission(),
         )
     }
 
@@ -109,6 +112,12 @@ class MainActivity : ComponentActivity() {
         openSystemSettings(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
+    /** Deep-links to Calm's own entry where One UI supports it, else the list of all apps. */
+    private fun openUsageAccessSettings() {
+        val direct = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.fromParts("package", packageName, null))
+        if (!openSystemSettings(direct)) openSystemSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+    }
+
     private fun openSystemSettings(intent: Intent): Boolean = try {
         startActivity(intent)
         true
@@ -121,6 +130,7 @@ class MainActivity : ComponentActivity() {
 data class SystemStatus(
     val isDefaultHome: Boolean = true,
     val isAccessibilityServiceEnabled: Boolean = false,
+    val hasUsageAccess: Boolean = false,
 )
 
 private enum class Screen { Home, Search, Settings, Tools }
@@ -132,6 +142,7 @@ private fun CalmApp(
     homeIntents: Int,
     onSetDefaultHome: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
+    onOpenUsageAccessSettings: () -> Unit,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
     var toolsFor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -187,11 +198,15 @@ private fun CalmApp(
                 state = state,
                 isDefaultHome = systemStatus.isDefaultHome,
                 isAccessibilityServiceEnabled = systemStatus.isAccessibilityServiceEnabled,
+                hasUsageAccess = systemStatus.hasUsageAccess,
                 onToggleFavorite = viewModel::toggleFavorite,
                 onMoveFavorite = viewModel::moveFavorite,
                 onSetSwipeTarget = viewModel::setSwipeTarget,
                 onSetDefaultHome = onSetDefaultHome,
                 onOpenAccessibilitySettings = onOpenAccessibilitySettings,
+                onToggleDistracting = viewModel::toggleDistracting,
+                onSetShowScreenTime = viewModel::setShowScreenTime,
+                onOpenUsageAccessSettings = onOpenUsageAccessSettings,
                 onClose = ::goHome,
             )
         }
