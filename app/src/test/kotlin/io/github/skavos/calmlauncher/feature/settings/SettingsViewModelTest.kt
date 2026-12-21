@@ -189,6 +189,24 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `a distracting browser keeps its web apps, and distracting apps show as hidden`() = runTest {
+        val firefox = app("Firefox")
+        val kilo = AppEntry(AppKey.ofShortcut(firefox.key.packageName, "kilo", 0), "Kilo")
+        val settings = FakeSettingsRepository(
+            LauncherSettings(favorites = listOf(kilo.key), distractingPackages = setOf(firefox.key.packageName)),
+        )
+        val vm = SettingsViewModel(FakeAppsRepository(listOf(firefox, kilo)), settings)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        val state = vm.uiState.value
+        assertEquals(listOf("Kilo"), state.favorites.map { it.label })
+        assertEquals(listOf("Kilo"), state.allApps.map { it.label })
+        val browserRow = state.hideableApps.single { it.label == "Firefox" }
+        assertTrue(browserRow.isHidden && browserRow.isDistracting)
+        assertFalse(state.hideableApps.single { it.label == "Kilo" }.isDistracting)
+    }
+
+    @Test
     fun `hiding toggles per app and is counted`() = runTest {
         val settings = FakeSettingsRepository()
         val vm = SettingsViewModel(apps, settings)

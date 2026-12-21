@@ -9,6 +9,7 @@ class ForegroundGate(
     private val isDistracting: (String) -> Boolean,
     private val grace: GateGrace,
     private val isTransient: (String) -> Boolean,
+    private val entryPass: EntryPass? = null,
 ) {
     private var lastApp: String? = null
 
@@ -18,6 +19,9 @@ class ForegroundGate(
         val previous = lastApp
         lastApp = packageName
         if (packageName == previous) return false
-        return isDistracting(packageName) && !grace.isAllowed(packageName)
+        if (!isDistracting(packageName)) return false
+        // A web app opened from Calm lives in the (distracting) browser: let that entry through.
+        if (entryPass?.consume(packageName) == true) return false
+        return !grace.isAllowed(packageName)
     }
 }

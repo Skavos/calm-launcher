@@ -11,6 +11,8 @@ data class AppRowUi(
     val isFavorite: Boolean = false,
     /** Not in the A–Z list (still found by search). */
     val isHidden: Boolean = false,
+    /** Distracting apps are hidden anyway; shown ticked and greyed on the hidden page. */
+    val isDistracting: Boolean = false,
 )
 
 /** One row per package: work-profile copies of an app share the distraction flag. */
@@ -45,6 +47,8 @@ data class SettingsUiState(
     /** Extra apps collected in the hub (distracting apps not counted). */
     val collectedCount: Int = 0,
     val hiddenCount: Int = 0,
+    /** Every app for the "Ausgeblendete Apps" page, distracting ones included (greyed). */
+    val hideableApps: List<AppRowUi> = emptyList(),
 ) {
     val canAddFavorite: Boolean get() = favorites.size < maxFavorites
 

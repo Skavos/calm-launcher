@@ -53,7 +53,7 @@ class HomeViewModel(
 
     val uiState: StateFlow<HomeUiState> =
         combine(apps.apps, settings.settings, ticks, screenTime) { appList, launcherSettings, now, usageText ->
-            val visible = appList.filterNot { it.key.packageName in launcherSettings.distractingPackages }
+            val visible = appList.filterNot { launcherSettings.isDistracting(it.key) }
             HomeUiState(
                 time = formatter.time(now.toLocalTime(), is24Hour()),
                 date = formatter.date(now.toLocalDate()),

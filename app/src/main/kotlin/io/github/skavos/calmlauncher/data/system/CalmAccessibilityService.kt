@@ -32,6 +32,7 @@ class CalmAccessibilityService : AccessibilityService() {
             isDistracting = container::isDistracting,
             grace = container.gateGrace,
             isTransient = { it in transient },
+            entryPass = container.entryPass,
         )
     }
 
