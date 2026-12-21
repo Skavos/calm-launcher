@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copy rules: plain everyday German, say what something *does* (not what it is called
+    internally), use the same words as One UI ("Benachrichtigungen", "Bedienungshilfe").
+-->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="de">
     <string name="app_name">Calm</string>
 
     <!-- Home -->
-    <string name="home_set_default">Als Startbildschirm festlegen</string>
-    <string name="home_no_favorites">Lange auf eine freie Stelle drücken, um Favoriten zu wählen.</string>
-
+    <string name="home_set_default">Calm als Startbildschirm festlegen</string>
+    <string name="home_no_favorites">Lange auf eine freie Stelle drücken, um Favoriten auszuwählen.</string>
     <string name="home_search">Suchen</string>
-    <string name="home_tools_edit">Werkzeuge bearbeiten</string>
-    <string name="home_tools_add">Werkzeuge hinzufügen</string>
-    <string name="home_screen_time">%1$s Bildschirmzeit</string>
-    <string name="home_lock_needs_service">Doppeltippen sperrt den Bildschirm, sobald der Calm-Dienst in den Bedienungshilfen aktiv ist.</string>
+    <string name="home_related_choose">Passende Apps wählen</string>
+    <string name="home_related_edit">Passende Apps ändern</string>
+    <string name="home_screen_time">Heute %1$s Bildschirmzeit</string>
+    <string name="home_lock_needs_service">Zum Sperren per Doppeltippen: lange drücken → Einstellungen → Doppeltippen zum Sperren.</string>
+    <string name="app_info">App-Info</string>
 
-    <!-- Gate (breathing pause) -->
+    <!-- Breathing pause -->
     <string name="gate_inhale">Einatmen</string>
     <string name="gate_exhale">Ausatmen</string>
     <string name="gate_question">Was steht danach an?</string>
@@ -22,74 +26,96 @@
 
     <!-- Search -->
     <string name="search_hint">App suchen oder rechnen</string>
-    <string name="search_no_results">Nichts gefunden.</string>
+    <string name="search_no_results">Keine App gefunden.</string>
     <string name="search_calculation">= %1$s</string>
     <string name="search_calculation_copy">Ergebnis kopieren</string>
+    <string name="search_add_favorite">Zu Favoriten</string>
+    <string name="search_remove_favorite">Aus Favoriten entfernen</string>
+    <string name="search_favorites_full">Favoriten sind voll</string>
+    <string name="search_mark_distracting">Als ablenkend markieren</string>
 
-    <!-- Notification hub -->
-    <string name="hub_title">Gesammelte Mitteilungen</string>
+    <!-- Collected notifications -->
+    <string name="hub_title">Gesammelte Benachrichtigungen</string>
     <string name="hub_clear_all">Alle löschen</string>
     <string name="hub_clear_app">Löschen</string>
-    <string name="hub_empty">Nichts gesammelt.</string>
-    <string name="hub_no_access_title">Mitteilungszugriff fehlt</string>
-    <string name="hub_no_access_text">Ohne Zugriff kann Calm keine Mitteilungen sammeln. Tippen, um ihn zu erteilen.</string>
+    <string name="hub_empty">Nichts Neues.</string>
+    <string name="hub_no_access_title">Calm darf noch keine Benachrichtigungen sammeln</string>
+    <string name="hub_no_access_text">Tippen, um es zu erlauben.</string>
 
-    <!-- Tools -->
-    <string name="tools_title">Werkzeuge für %1$s</string>
-    <string name="tools_hint">Bis zu %1$d verwandte Apps, die beim langen Drücken erscheinen.</string>
+    <!-- Related apps (long-press on a favourite) -->
+    <string name="related_title">Passende Apps zu %1$s</string>
+    <string name="related_hint">Erscheinen, wenn du %1$s lange drückst. Bis zu %2$d.</string>
 
-    <!-- Settings -->
+    <!-- Settings: main page -->
     <string name="settings_title">Einstellungen</string>
     <string name="settings_done">Fertig</string>
-    <string name="settings_default_home">Als Startbildschirm festlegen</string>
-    <string name="settings_favorites_title">Favoriten · %1$d/%2$d</string>
-    <string name="settings_favorites_empty">Noch keine Favoriten. Wähle unten bis zu %1$d Apps.</string>
-    <string name="settings_gestures_title">Gesten</string>
-    <string name="settings_swipe_right">Wisch nach rechts</string>
-    <string name="settings_swipe_left">Wisch nach links</string>
+    <string name="settings_back">Zurück</string>
+    <string name="settings_setup_title">Noch einrichten</string>
+    <string name="settings_setup_home">Als Startbildschirm festlegen</string>
+    <string name="settings_setup_home_hint">Damit Calm erscheint, wenn du auf Home drückst</string>
+    <string name="settings_setup_lock">Doppeltippen zum Sperren</string>
+    <string name="settings_setup_lock_hint">Unter „Installierte Apps“ Calm einschalten. Dann kommt die Atempause auch bei Links und Benachrichtigungen.</string>
+    <string name="settings_setup_usage">Bildschirmzeit anzeigen</string>
+    <string name="settings_setup_usage_hint">Calm in der Liste erlauben</string>
+    <string name="settings_setup_notifications">Benachrichtigungen sammeln</string>
+    <string name="settings_setup_notifications_hint">Calm den Zugriff erlauben</string>
+
+    <string name="settings_favorites">Favoriten</string>
+    <string name="settings_none">Noch keine</string>
+    <string name="settings_gestures">Wischgesten</string>
+    <string name="settings_gestures_summary">Rechts: %1$s · Links: %2$s</string>
+    <string name="settings_distracting">Ablenkende Apps</string>
+    <string name="settings_collect">Benachrichtigungen sammeln</string>
+    <string name="settings_collect_summary_none">Von ablenkenden Apps</string>
+    <plurals name="settings_collect_summary">
+        <item quantity="one">Von ablenkenden Apps und %1$d weiteren</item>
+        <item quantity="other">Von ablenkenden Apps und %1$d weiteren</item>
+    </plurals>
+    <string name="settings_more">Mehr</string>
+    <string name="settings_more_summary">Bildschirmzeit, Sicherung, Berechtigungen</string>
+
+    <!-- Settings: favourites -->
+    <string name="settings_favorites_hint">Am besten 4–5 Apps, die du bewusst nutzt. Die Reihenfolge bleibt so, wie du sie festlegst.</string>
+    <string name="settings_favorites_count">Deine Favoriten · %1$d von %2$d</string>
+    <string name="settings_add">Hinzufügen</string>
+    <string name="settings_favorites_full">Favoriten sind voll. Entferne erst eine App.</string>
+
+    <!-- Settings: gestures -->
+    <string name="settings_swipe_right">Nach rechts wischen</string>
+    <string name="settings_swipe_left">Nach links wischen</string>
     <string name="settings_swipe_none">Nichts</string>
-    <string name="settings_distraction_title">Ablenkung</string>
-    <string name="settings_distracting_apps">Ablenkende Apps</string>
-    <string name="settings_distracting_none">Keine ausgewählt</string>
-    <plurals name="settings_distracting_count">
-        <item quantity="one">%1$d App · nur über die Suche, mit Atempause</item>
-        <item quantity="other">%1$d Apps · nur über die Suche, mit Atempause</item>
-    </plurals>
-    <string name="settings_distracting_hint">Markierte Apps verschwinden vom Startbildschirm und aus der App-Liste. Du erreichst sie nur, wenn du mindestens drei Buchstaben ihres Namens tippst – und dann nach einer kurzen Atempause.</string>
-    <string name="settings_usage_access">Nutzungszugriff</string>
-    <string name="settings_usage_access_on">Erteilt</string>
-    <string name="settings_usage_access_off">Fehlt · nötig für die Bildschirmzeit</string>
-    <string name="settings_show_screen_time">Bildschirmzeit anzeigen</string>
-    <string name="settings_notifications_title">Mitteilungen</string>
-    <string name="settings_notification_access">Mitteilungszugriff</string>
-    <string name="settings_notification_access_on">Erteilt</string>
-    <string name="settings_notification_access_off">Fehlt · nötig für die stille Sammlung</string>
-    <string name="settings_collected_apps">Still sammeln</string>
-    <string name="settings_collected_none">Nur ablenkende Apps</string>
-    <plurals name="settings_collected_count">
-        <item quantity="one">Ablenkende Apps und %1$d weitere</item>
-        <item quantity="other">Ablenkende Apps und %1$d weitere</item>
-    </plurals>
-    <string name="settings_collected_hint">Mitteilungen dieser Apps verschwinden aus der Leiste und warten still unter „Gesammelte Mitteilungen“ – erreichbar über die Suche oder eine Wischgeste. Anrufe, Wecker, Navigation und laufende Medien bleiben immer sichtbar. Nichts wird gespeichert: Nach einem Neustart ist die Sammlung leer.</string>
-    <string name="settings_accessibility_title">Bedienungshilfe</string>
-    <string name="settings_accessibility_service">Calm-Dienst</string>
-    <string name="settings_accessibility_on">Aktiv</string>
-    <string name="settings_accessibility_off">Aus · für Doppeltippen zum Sperren, die Benachrichtigungsleiste und die Atempause auch bei Benachrichtigungen, Links und „Zuletzt verwendet“</string>
+    <string name="settings_gestures_fixed">Immer gleich: Nach oben wischen öffnet die Suche, nach unten die Benachrichtigungsleiste. Doppeltippen sperrt, lange drücken öffnet die Einstellungen.</string>
+
+    <!-- Settings: distracting apps -->
+    <string name="settings_distracting_hint">Markierte Apps verschwinden vom Startbildschirm und aus der App-Liste. Du findest sie nur, wenn du mindestens drei Buchstaben tippst – dann kommt erst eine kurze Atempause.</string>
+
+    <!-- Settings: collected notifications -->
+    <string name="settings_collect_hint">Benachrichtigungen dieser Apps landen nicht in der Leiste, sondern still unter „Gesammelte Benachrichtigungen“. Du öffnest sie, indem du in der Suche „Ben“ tippst, oder per Wischgeste. Anrufe, Wecker und Navigation bleiben immer sichtbar. Ablenkende Apps werden immer gesammelt. Nach einem Neustart ist die Sammlung leer.</string>
+
+    <!-- Settings: more -->
+    <string name="settings_screen_time">Bildschirmzeit anzeigen</string>
+    <string name="settings_permissions">Berechtigungen</string>
+    <string name="settings_perm_home">Startbildschirm</string>
+    <string name="settings_perm_accessibility">Bedienungshilfe</string>
+    <string name="settings_perm_usage">Nutzungsdaten</string>
+    <string name="settings_perm_notifications">Benachrichtigungen</string>
+    <string name="settings_perm_on">Erlaubt</string>
+    <string name="settings_perm_off">Nicht erlaubt</string>
     <string name="settings_backup_title">Sicherung</string>
-    <string name="settings_export">Einstellungen exportieren</string>
-    <string name="settings_export_hint">Als JSON-Datei an einem Ort deiner Wahl</string>
-    <string name="settings_import">Einstellungen importieren</string>
-    <string name="settings_import_hint">Ersetzt alle aktuellen Einstellungen</string>
-    <string name="settings_export_done">Einstellungen exportiert.</string>
-    <string name="settings_import_done">Einstellungen importiert.</string>
+    <string name="settings_export">Einstellungen sichern</string>
+    <string name="settings_export_hint">Als Datei, z. B. für ein neues Handy</string>
+    <string name="settings_import">Sicherung wiederherstellen</string>
+    <string name="settings_import_hint">Ersetzt die aktuellen Einstellungen</string>
+    <string name="settings_export_done">Einstellungen gesichert.</string>
+    <string name="settings_import_done">Einstellungen wiederhergestellt.</string>
     <string name="settings_backup_failed">Das hat nicht geklappt. Ist das eine Calm-Sicherung?</string>
     <string name="settings_export_file_name">calm-einstellungen.json</string>
-    <string name="settings_all_apps">Alle Apps</string>
-    <string name="app_label_work">%1$s · Arbeit</string>
 
+    <string name="app_label_work">%1$s · Arbeit</string>
     <string name="action_move_up">Nach oben</string>
     <string name="action_move_down">Nach unten</string>
     <string name="action_remove">Entfernen</string>
+    <string name="action_add">Hinzufügen</string>
 
-    <string name="accessibility_service_description">Erlaubt Calm, per Doppeltippen den Bildschirm zu sperren (der Fingerabdruck bleibt aktiv), die Benachrichtigungsleiste herunterzuziehen und die Atempause zu zeigen, wenn eine ablenkende App auf anderem Weg geöffnet wird – etwa über eine Benachrichtigung oder einen Link. Calm erfährt dafür nur, welche App gerade im Vordergrund ist: keine Bildschirminhalte, keine Eingaben. Nichts verlässt das Gerät.</string>
+    <string name="accessibility_service_description">Damit kann Calm per Doppeltippen den Bildschirm sperren (der Fingerabdruck bleibt aktiv), die Benachrichtigungsleiste öffnen und die Atempause auch zeigen, wenn du eine ablenkende App über einen Link oder eine Benachrichtigung öffnest. Calm sieht dabei nur, welche App gerade offen ist – keine Inhalte, keine Eingaben. Nichts verlässt das Handy.</string>
 </resources>

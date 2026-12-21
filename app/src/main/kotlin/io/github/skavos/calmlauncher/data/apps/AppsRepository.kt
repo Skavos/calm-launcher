@@ -9,4 +9,7 @@ interface AppsRepository {
 
     /** Starts the app's main activity. Returns false if it could not be started. */
     fun launch(key: AppKey): Boolean
+
+    /** Opens the system "App-Info" page (uninstall, notifications, storage). */
+    fun showDetails(key: AppKey): Boolean
 }

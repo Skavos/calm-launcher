@@ -46,6 +46,7 @@ import io.github.skavos.calmlauncher.feature.search.SearchScreen
 import io.github.skavos.calmlauncher.feature.search.SearchViewModel
 import io.github.skavos.calmlauncher.feature.settings.SettingsScreen
 import io.github.skavos.calmlauncher.feature.settings.SettingsViewModel
+import io.github.skavos.calmlauncher.feature.settings.SetupStatus
 import io.github.skavos.calmlauncher.feature.settings.ToolEditorScreen
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -259,6 +260,7 @@ private fun CalmApp(
                     toolsFor = key.value
                     screen = Screen.Tools
                 },
+                onShowDetails = homeViewModel::onShowDetails,
                 onSearch = { screen = Screen.Search },
                 onSwipe = { direction ->
                     when (homeViewModel.onSwipe(direction)) {
@@ -294,6 +296,9 @@ private fun CalmApp(
                         screen = Screen.Hub
                     }
                 },
+                onToggleFavorite = searchViewModel::toggleFavorite,
+                onMarkDistracting = searchViewModel::markDistracting,
+                onShowDetails = searchViewModel::showDetails,
                 onClose = ::goHome,
             )
         }
@@ -319,10 +324,12 @@ private fun CalmApp(
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             SettingsScreen(
                 state = state,
-                isDefaultHome = systemStatus.isDefaultHome,
-                isAccessibilityServiceEnabled = systemStatus.isAccessibilityServiceEnabled,
-                hasUsageAccess = systemStatus.hasUsageAccess,
-                hasNotificationAccess = systemStatus.hasNotificationAccess,
+                setup = SetupStatus(
+                    isDefaultHome = systemStatus.isDefaultHome,
+                    isAccessibilityServiceEnabled = systemStatus.isAccessibilityServiceEnabled,
+                    hasUsageAccess = systemStatus.hasUsageAccess,
+                    hasNotificationAccess = systemStatus.hasNotificationAccess,
+                ),
                 onToggleFavorite = viewModel::toggleFavorite,
                 onMoveFavorite = viewModel::moveFavorite,
                 onSetSwipeTarget = viewModel::setSwipeTarget,

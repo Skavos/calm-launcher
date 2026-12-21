@@ -2,15 +2,17 @@ package io.github.skavos.calmlauncher.feature.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -19,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
@@ -29,6 +32,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,97 +53,275 @@ import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
 
+/** What the system currently allows; only missing items are shown under "Noch einrichten". */
+@Immutable
+data class SetupStatus(
+    val isDefaultHome: Boolean = true,
+    val isAccessibilityServiceEnabled: Boolean = true,
+    val hasUsageAccess: Boolean = true,
+    val hasNotificationAccess: Boolean = true,
+)
+
+private enum class SettingsPage { Main, Favorites, Gestures, Distracting, Collect, More }
+
+/**
+ * Settings, kept small on purpose: five entries on the main page, details one level deeper.
+ * Missing permissions appear on top as plain-language tasks and disappear once done.
+ */
 @Composable
 fun SettingsScreen(
     state: SettingsUiState,
-    isDefaultHome: Boolean,
-    isAccessibilityServiceEnabled: Boolean,
-    hasUsageAccess: Boolean,
-    hasNotificationAccess: Boolean,
+    setup: SetupStatus,
     onToggleFavorite: (AppKey) -> Unit,
     onMoveFavorite: (AppKey, Int) -> Unit,
     onSetSwipeTarget: (SwipeDirection, AppKey?) -> Unit,
+    onToggleDistracting: (String) -> Unit,
+    onToggleCollected: (String) -> Unit,
+    onSetShowScreenTime: (Boolean) -> Unit,
     onSetDefaultHome: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
-    onToggleDistracting: (String) -> Unit,
-    onSetShowScreenTime: (Boolean) -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
-    onToggleCollected: (String) -> Unit,
     onOpenNotificationAccessSettings: () -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var page by rememberSaveable { mutableStateOf(SettingsPage.Main) }
     var picking by rememberSaveable { mutableStateOf<SwipeDirection?>(null) }
-    var pickingDistracting by rememberSaveable { mutableStateOf(false) }
-    var pickingCollected by rememberSaveable { mutableStateOf(false) }
+    val toMain = { page = SettingsPage.Main }
 
     BackHandler {
         when {
             picking != null -> picking = null
-            pickingDistracting -> pickingDistracting = false
-            pickingCollected -> pickingCollected = false
+            page != SettingsPage.Main -> page = SettingsPage.Main
             else -> onClose()
         }
     }
 
-    if (pickingDistracting) {
-        PackagePicker(
-            title = stringResource(R.string.settings_distracting_apps),
+    val direction = picking
+    if (direction != null) {
+        SwipeTargetPicker(
+            direction = direction,
+            apps = state.allApps,
+            onPick = { key ->
+                onSetSwipeTarget(direction, key)
+                picking = null
+            },
+            onBack = { picking = null },
+            modifier = modifier,
+        )
+        return
+    }
+
+    when (page) {
+        SettingsPage.Main -> MainPage(
+            state = state,
+            setup = setup,
+            onOpen = { page = it },
+            onSetDefaultHome = onSetDefaultHome,
+            onOpenAccessibilitySettings = onOpenAccessibilitySettings,
+            onOpenUsageAccessSettings = onOpenUsageAccessSettings,
+            onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
+            onClose = onClose,
+            modifier = modifier,
+        )
+
+        SettingsPage.Favorites -> FavoritesPage(
+            state = state,
+            onToggleFavorite = onToggleFavorite,
+            onMoveFavorite = onMoveFavorite,
+            onBack = toMain,
+            modifier = modifier,
+        )
+
+        SettingsPage.Gestures -> SettingsList(modifier) {
+            item { Header(stringResource(R.string.settings_gestures), onBack = toMain) }
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_swipe_right),
+                    value = swipeLabel(state.swipeRightIsHub, state.swipeRightLabel),
+                    onClick = { picking = SwipeDirection.Right },
+                    showChevron = true,
+                )
+            }
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_swipe_left),
+                    value = swipeLabel(state.swipeLeftIsHub, state.swipeLeftLabel),
+                    onClick = { picking = SwipeDirection.Left },
+                    showChevron = true,
+                )
+            }
+            item { MutedText(stringResource(R.string.settings_gestures_fixed)) }
+        }
+
+        SettingsPage.Distracting -> PackagePicker(
+            title = stringResource(R.string.settings_distracting),
             hint = stringResource(R.string.settings_distracting_hint),
             packages = state.packages,
             isChecked = { it.isChecked },
             isEnabled = { true },
             onToggle = onToggleDistracting,
-            onDone = { pickingDistracting = false },
+            onBack = toMain,
             modifier = modifier,
         )
-        return
-    }
-    if (pickingCollected) {
-        PackagePicker(
-            title = stringResource(R.string.settings_collected_apps),
-            hint = stringResource(R.string.settings_collected_hint),
+
+        SettingsPage.Collect -> PackagePicker(
+            title = stringResource(R.string.settings_collect),
+            hint = stringResource(R.string.settings_collect_hint),
             packages = state.packages,
             isChecked = { it.isCollected },
             // Distracting apps are always collected.
             isEnabled = { !it.isChecked },
             onToggle = onToggleCollected,
-            onDone = { pickingCollected = false },
+            onBack = toMain,
             modifier = modifier,
         )
-        return
-    }
 
-    val target = picking
-    if (target != null) {
-        SwipeTargetPicker(
-            direction = target,
-            apps = state.allApps,
-            onPick = { key ->
-                onSetSwipeTarget(target, key)
-                picking = null
-            },
-            modifier = modifier,
-        )
-        return
-    }
-
-    SettingsList(modifier) {
-        item {
-            Header(title = stringResource(R.string.settings_title), onDone = onClose)
-        }
-        if (!isDefaultHome) {
+        SettingsPage.More -> SettingsList(modifier) {
+            item { Header(stringResource(R.string.settings_more), onBack = toMain) }
             item {
-                ValueRow(title = stringResource(R.string.settings_default_home), value = null, onClick = onSetDefaultHome)
+                SwitchRow(
+                    title = stringResource(R.string.settings_screen_time),
+                    checked = state.showScreenTime,
+                    onCheckedChange = onSetShowScreenTime,
+                )
+            }
+            sectionTitle { stringResource(R.string.settings_permissions) }
+            item { PermissionRow(R.string.settings_perm_home, setup.isDefaultHome, onSetDefaultHome) }
+            item {
+                PermissionRow(R.string.settings_perm_accessibility, setup.isAccessibilityServiceEnabled, onOpenAccessibilitySettings)
+            }
+            item { PermissionRow(R.string.settings_perm_usage, setup.hasUsageAccess, onOpenUsageAccessSettings) }
+            item {
+                PermissionRow(R.string.settings_perm_notifications, setup.hasNotificationAccess, onOpenNotificationAccessSettings)
+            }
+            sectionTitle { stringResource(R.string.settings_backup_title) }
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_export),
+                    value = stringResource(R.string.settings_export_hint),
+                    onClick = onExport,
+                )
+            }
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_import),
+                    value = stringResource(R.string.settings_import_hint),
+                    onClick = onImport,
+                )
             }
         }
+    }
+}
 
-        sectionTitle { stringResource(R.string.settings_favorites_title, state.favorites.size, state.maxFavorites) }
-        if (state.isLoaded && state.favorites.isEmpty()) {
-            item { MutedText(stringResource(R.string.settings_favorites_empty, state.maxFavorites)) }
+@Composable
+private fun MainPage(
+    state: SettingsUiState,
+    setup: SetupStatus,
+    onOpen: (SettingsPage) -> Unit,
+    onSetDefaultHome: () -> Unit,
+    onOpenAccessibilitySettings: () -> Unit,
+    onOpenUsageAccessSettings: () -> Unit,
+    onOpenNotificationAccessSettings: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val none = stringResource(R.string.settings_none)
+    val needsHome = !setup.isDefaultHome
+    val needsLock = !setup.isAccessibilityServiceEnabled
+    val needsUsage = !setup.hasUsageAccess && state.showScreenTime
+    val needsNotifications = !setup.hasNotificationAccess
+    SettingsList(modifier) {
+        item { Header(stringResource(R.string.settings_title), onDone = onClose) }
+
+        if (needsHome || needsLock || needsUsage || needsNotifications) {
+            sectionTitle { stringResource(R.string.settings_setup_title) }
+            if (needsHome) {
+                item { SetupRow(R.string.settings_setup_home, R.string.settings_setup_home_hint, onSetDefaultHome) }
+            }
+            if (needsLock) {
+                item { SetupRow(R.string.settings_setup_lock, R.string.settings_setup_lock_hint, onOpenAccessibilitySettings) }
+            }
+            if (needsUsage) {
+                item { SetupRow(R.string.settings_setup_usage, R.string.settings_setup_usage_hint, onOpenUsageAccessSettings) }
+            }
+            if (needsNotifications) {
+                item {
+                    SetupRow(
+                        R.string.settings_setup_notifications,
+                        R.string.settings_setup_notifications_hint,
+                        onOpenNotificationAccessSettings,
+                    )
+                }
+            }
+            item { Spacer(Modifier.height(20.dp)) }
         }
+
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_favorites),
+                value = state.favorites.joinToString(", ") { it.label }.ifEmpty { none },
+                onClick = { onOpen(SettingsPage.Favorites) },
+                showChevron = true,
+            )
+        }
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_gestures),
+                value = stringResource(
+                    R.string.settings_gestures_summary,
+                    swipeLabel(state.swipeRightIsHub, state.swipeRightLabel),
+                    swipeLabel(state.swipeLeftIsHub, state.swipeLeftLabel),
+                ),
+                onClick = { onOpen(SettingsPage.Gestures) },
+                showChevron = true,
+            )
+        }
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_distracting),
+                value = state.packages.filter { it.isChecked }.joinToString(", ") { it.label }.ifEmpty { none },
+                onClick = { onOpen(SettingsPage.Distracting) },
+                showChevron = true,
+            )
+        }
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_collect),
+                value = if (state.collectedCount == 0) {
+                    stringResource(R.string.settings_collect_summary_none)
+                } else {
+                    pluralStringResource(R.plurals.settings_collect_summary, state.collectedCount, state.collectedCount)
+                },
+                onClick = { onOpen(SettingsPage.Collect) },
+                showChevron = true,
+            )
+        }
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_more),
+                value = stringResource(R.string.settings_more_summary),
+                onClick = { onOpen(SettingsPage.More) },
+                showChevron = true,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FavoritesPage(
+    state: SettingsUiState,
+    onToggleFavorite: (AppKey) -> Unit,
+    onMoveFavorite: (AppKey, Int) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SettingsList(modifier) {
+        item { Header(stringResource(R.string.settings_favorites), onBack = onBack) }
+        item { MutedText(stringResource(R.string.settings_favorites_hint)) }
+        sectionTitle { stringResource(R.string.settings_favorites_count, state.favorites.size, state.maxFavorites) }
         itemsIndexed(state.favorites, key = { _, app -> "favorite-${app.key.value}" }) { index, app ->
             FavoriteEditRow(
                 app = app,
@@ -149,112 +331,13 @@ fun SettingsScreen(
                 onRemove = { onToggleFavorite(app.key) },
             )
         }
-
-        sectionTitle { stringResource(R.string.settings_gestures_title) }
-        item {
-            ValueRow(
-                title = stringResource(R.string.settings_swipe_right),
-                value = when {
-                    state.swipeRightIsHub -> stringResource(R.string.hub_title)
-                    else -> state.swipeRightLabel ?: stringResource(R.string.settings_swipe_none)
-                },
-                onClick = { picking = SwipeDirection.Right },
-            )
-        }
-        item {
-            ValueRow(
-                title = stringResource(R.string.settings_swipe_left),
-                value = when {
-                    state.swipeLeftIsHub -> stringResource(R.string.hub_title)
-                    else -> state.swipeLeftLabel ?: stringResource(R.string.settings_swipe_none)
-                },
-                onClick = { picking = SwipeDirection.Left },
-            )
-        }
-
-        sectionTitle { stringResource(R.string.settings_distraction_title) }
-        item {
-            ValueRow(
-                title = stringResource(R.string.settings_distracting_apps),
-                value = if (state.distractingCount == 0) {
-                    stringResource(R.string.settings_distracting_none)
-                } else {
-                    pluralStringResource(R.plurals.settings_distracting_count, state.distractingCount, state.distractingCount)
-                },
-                onClick = { pickingDistracting = true },
-            )
-        }
-        item {
-            ValueRow(
-                title = stringResource(R.string.settings_usage_access),
-                value = stringResource(if (hasUsageAccess) R.string.settings_usage_access_on else R.string.settings_usage_access_off),
-                onClick = onOpenUsageAccessSettings,
-            )
-        }
-        item {
-            SwitchRow(
-                title = stringResource(R.string.settings_show_screen_time),
-                checked = state.showScreenTime,
-                onCheckedChange = onSetShowScreenTime,
-            )
-        }
-
-        sectionTitle { stringResource(R.string.settings_notifications_title) }
-        item {
-            ValueRow(
-                title = stringResource(R.string.settings_notification_access),
-                value = stringResource(
-                    if (hasNotificationAccess) R.string.settings_notification_access_on else R.string.settings_notification_access_off,
-                ),
-                onClick = onOpenNotificationAccessSettings,
-            )
-        }
-        item {
-            ValueRow(
-                title = stringResource(R.string.settings_collected_apps),
-                value = if (state.collectedCount == 0) {
-                    stringResource(R.string.settings_collected_none)
-                } else {
-                    pluralStringResource(R.plurals.settings_collected_count, state.collectedCount, state.collectedCount)
-                },
-                onClick = { pickingCollected = true },
-            )
-        }
-
-        sectionTitle { stringResource(R.string.settings_accessibility_title) }
-        item {
-            ValueRow(
-                title = stringResource(R.string.settings_accessibility_service),
-                value = stringResource(
-                    if (isAccessibilityServiceEnabled) R.string.settings_accessibility_on else R.string.settings_accessibility_off,
-                ),
-                onClick = onOpenAccessibilitySettings,
-            )
-        }
-
-        sectionTitle { stringResource(R.string.settings_backup_title) }
-        item {
-            ValueRow(
-                title = stringResource(R.string.settings_export),
-                value = stringResource(R.string.settings_export_hint),
-                onClick = onExport,
-            )
-        }
-        item {
-            ValueRow(
-                title = stringResource(R.string.settings_import),
-                value = stringResource(R.string.settings_import_hint),
-                onClick = onImport,
-            )
-        }
-
-        sectionTitle { stringResource(R.string.settings_all_apps) }
-        items(state.allApps, key = { "app-${it.key.value}" }) { app ->
-            AppCheckRow(
-                app = app,
-                enabled = app.isFavorite || state.canAddFavorite,
-                onToggle = { onToggleFavorite(app.key) },
-            )
+        sectionTitle { stringResource(R.string.settings_add) }
+        if (!state.canAddFavorite) {
+            item { MutedText(stringResource(R.string.settings_favorites_full)) }
+        } else {
+            items(state.allApps.filter { !it.isFavorite }, key = { "add-${it.key.value}" }) { app ->
+                AddRow(label = app.displayLabel(), onAdd = { onToggleFavorite(app.key) })
+            }
         }
     }
 }
@@ -269,21 +352,17 @@ fun ToolEditorScreen(
     modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onClose)
-    val favoriteRow = state.allApps.firstOrNull { it.key == favorite }
+    val favoriteLabel = state.allApps.firstOrNull { it.key == favorite }?.displayLabel().orEmpty()
     val selected = state.tools[favorite].orEmpty()
     val canAdd = selected.size < state.maxTools
     SettingsList(modifier) {
-        item {
-            Header(
-                title = stringResource(R.string.tools_title, favoriteRow?.displayLabel().orEmpty()),
-                onDone = onClose,
-            )
-        }
-        item { MutedText(stringResource(R.string.tools_hint, state.maxTools)) }
+        item { Header(title = stringResource(R.string.related_title, favoriteLabel), onDone = onClose) }
+        item { MutedText(stringResource(R.string.related_hint, favoriteLabel, state.maxTools)) }
         items(state.allApps.filter { it.key != favorite }, key = { "tool-${it.key.value}" }) { app ->
             val checked = app.key in selected
-            AppCheckRow(
-                app = app.copy(isFavorite = checked),
+            CheckRow(
+                label = app.displayLabel(),
+                checked = checked,
                 enabled = checked || canAdd,
                 onToggle = { onToggleTool(favorite, app.key) },
             )
@@ -291,7 +370,28 @@ fun ToolEditorScreen(
     }
 }
 
-/** Multi-select over whole packages (distracting apps, apps collected in the hub). */
+@Composable
+private fun SwipeTargetPicker(
+    direction: SwipeDirection,
+    apps: List<AppRowUi>,
+    onPick: (AppKey?) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val title = stringResource(
+        if (direction == SwipeDirection.Left) R.string.settings_swipe_left else R.string.settings_swipe_right,
+    )
+    SettingsList(modifier) {
+        item { Header(title = title, onBack = onBack) }
+        item { ValueRow(title = stringResource(R.string.settings_swipe_none), value = null, onClick = { onPick(null) }) }
+        item { ValueRow(title = stringResource(R.string.hub_title), value = null, onClick = { onPick(HubTarget.KEY) }) }
+        items(apps, key = { "pick-${it.key.value}" }) { app ->
+            ValueRow(title = app.displayLabel(), value = null, onClick = { onPick(app.key) })
+        }
+    }
+}
+
+/** Multi-select over whole packages (distracting apps, apps whose notifications are collected). */
 @Composable
 private fun PackagePicker(
     title: String,
@@ -300,11 +400,11 @@ private fun PackagePicker(
     isChecked: (PackageRowUi) -> Boolean,
     isEnabled: (PackageRowUi) -> Boolean,
     onToggle: (String) -> Unit,
-    onDone: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SettingsList(modifier) {
-        item { Header(title = title, onDone = onDone) }
+        item { Header(title = title, onBack = onBack) }
         item { MutedText(hint) }
         items(packages, key = { "package-${it.packageName}" }) { row ->
             CheckRow(
@@ -318,23 +418,10 @@ private fun PackagePicker(
 }
 
 @Composable
-private fun SwipeTargetPicker(
-    direction: SwipeDirection,
-    apps: List<AppRowUi>,
-    onPick: (AppKey?) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val title = stringResource(
-        if (direction == SwipeDirection.Left) R.string.settings_swipe_left else R.string.settings_swipe_right,
-    )
-    SettingsList(modifier) {
-        item { Header(title = title, onDone = null) }
-        item { ValueRow(title = stringResource(R.string.settings_swipe_none), value = null, onClick = { onPick(null) }) }
-        item { ValueRow(title = stringResource(R.string.hub_title), value = null, onClick = { onPick(HubTarget.KEY) }) }
-        items(apps, key = { "pick-${it.key.value}" }) { app ->
-            ValueRow(title = app.displayLabel(), value = null, onClick = { onPick(app.key) })
-        }
-    }
+private fun swipeLabel(isHub: Boolean, label: String?): String = when {
+    isHub -> stringResource(R.string.hub_title)
+    label != null -> label
+    else -> stringResource(R.string.settings_swipe_none)
 }
 
 @Composable
@@ -354,23 +441,31 @@ private fun LazyListScope.sectionTitle(text: @Composable () -> String) {
             text = text(),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = Dimens.EdgeMargin, end = Dimens.EdgeMargin, top = 28.dp, bottom = 4.dp),
+            modifier = Modifier.padding(start = Dimens.EdgeMargin, end = Dimens.EdgeMargin, top = 24.dp, bottom = 4.dp),
         )
     }
 }
 
+/** Main page: title + "Fertig". Subpages: back arrow + title (the platform's usual pattern). */
 @Composable
-private fun Header(title: String, onDone: (() -> Unit)?) {
+private fun Header(title: String, onDone: (() -> Unit)? = null, onBack: (() -> Unit)? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = Dimens.EdgeMargin, end = 12.dp, top = 16.dp, bottom = 8.dp),
+            .padding(start = if (onBack != null) 8.dp else Dimens.EdgeMargin, end = 12.dp, top = 16.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (onBack != null) {
+            IconButton(onClick = onBack) {
+                Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.settings_back))
+            }
+        }
         Text(
             text = title,
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         if (onDone != null) {
@@ -390,31 +485,56 @@ private fun MutedText(text: String) {
 }
 
 @Composable
-private fun ValueRow(title: String, value: String?, onClick: () -> Unit) {
-    Column(
+private fun ValueRow(title: String, value: String?, onClick: () -> Unit, showChevron: Boolean = false) {
+    Row(
         modifier = Modifier
-            .padding(horizontal = Dimens.EdgeMargin)
             .fillMaxWidth()
             .heightIn(min = Dimens.RowHeight)
             .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.Center,
+            .padding(start = Dimens.EdgeMargin, end = 16.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (value != null) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(
-                text = value,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (value != null) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (showChevron) {
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
+}
+
+@Composable
+private fun SetupRow(@StringRes title: Int, @StringRes hint: Int, onClick: () -> Unit) {
+    ValueRow(title = stringResource(title), value = stringResource(hint), onClick = onClick, showChevron = true)
+}
+
+@Composable
+private fun PermissionRow(@StringRes title: Int, granted: Boolean, onClick: () -> Unit) {
+    ValueRow(
+        title = stringResource(title),
+        value = stringResource(if (granted) R.string.settings_perm_on else R.string.settings_perm_off),
+        onClick = onClick,
+        showChevron = true,
+    )
 }
 
 @Composable
@@ -447,6 +567,32 @@ private fun FavoriteEditRow(
 }
 
 @Composable
+private fun AddRow(label: String, onAdd: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimens.RowHeight)
+            .clickable(onClick = onAdd)
+            .padding(start = Dimens.EdgeMargin, end = 24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            painter = painterResource(R.drawable.ic_add),
+            contentDescription = stringResource(R.string.action_add),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
 private fun RowIcon(@DrawableRes icon: Int, description: String, enabled: Boolean, onClick: () -> Unit) {
     IconButton(onClick = onClick, enabled = enabled) {
         Icon(painter = painterResource(icon), contentDescription = description)
@@ -454,18 +600,13 @@ private fun RowIcon(@DrawableRes icon: Int, description: String, enabled: Boolea
 }
 
 @Composable
-private fun AppCheckRow(app: AppRowUi, enabled: Boolean, onToggle: () -> Unit) {
-    CheckRow(label = app.displayLabel(), checked = app.isFavorite, enabled = enabled, onToggle = onToggle)
-}
-
-@Composable
 private fun CheckRow(label: String, checked: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     Row(
         modifier = Modifier
-            .padding(start = Dimens.EdgeMargin, end = 12.dp)
             .fillMaxWidth()
             .heightIn(min = Dimens.RowHeight)
-            .clickable(enabled = enabled, onClick = onToggle),
+            .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
+            .padding(start = Dimens.EdgeMargin, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -493,10 +634,10 @@ private fun CheckRow(label: String, checked: Boolean, enabled: Boolean, onToggle
 private fun SwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
-            .padding(start = Dimens.EdgeMargin, end = Dimens.EdgeMargin)
             .fillMaxWidth()
             .heightIn(min = Dimens.RowHeight)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(horizontal = Dimens.EdgeMargin),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -523,7 +664,7 @@ private fun SwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean
 private fun AppRowUi.displayLabel(): String =
     if (isWorkProfile) stringResource(R.string.app_label_work, label) else label
 
-@Preview(widthDp = 360, heightDp = 780)
+@Preview(widthDp = 384, heightDp = 832)
 @Composable
 private fun SettingsScreenPreview() {
     val apps = listOf("Kalender", "Kamera", "Karten", "Notizen", "Tasks", "Telefon").map {
@@ -534,24 +675,21 @@ private fun SettingsScreenPreview() {
             state = SettingsUiState(
                 favorites = apps.filter { it.isFavorite },
                 allApps = apps,
-                swipeLeftLabel = "Kalender",
-                swipeRightLabel = "Tasks",
-                maxFavorites = 7,
+                swipeLeftLabel = "Tasks",
+                swipeRightLabel = "Kalender",
+                maxFavorites = 6,
                 isLoaded = true,
             ),
-            isDefaultHome = false,
-            isAccessibilityServiceEnabled = false,
-            hasUsageAccess = false,
-            hasNotificationAccess = false,
+            setup = SetupStatus(isAccessibilityServiceEnabled = false),
             onToggleFavorite = {},
             onMoveFavorite = { _, _ -> },
             onSetSwipeTarget = { _, _ -> },
+            onToggleDistracting = {},
+            onToggleCollected = {},
+            onSetShowScreenTime = {},
             onSetDefaultHome = {},
             onOpenAccessibilitySettings = {},
-            onToggleDistracting = {},
-            onSetShowScreenTime = {},
             onOpenUsageAccessSettings = {},
-            onToggleCollected = {},
             onOpenNotificationAccessSettings = {},
             onExport = {},
             onImport = {},

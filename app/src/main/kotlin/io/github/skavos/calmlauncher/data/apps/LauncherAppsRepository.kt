@@ -50,6 +50,18 @@ class LauncherAppsRepository(
         }
     }
 
+    override fun showDetails(key: AppKey): Boolean {
+        val user = key.userSerial?.let(userManager::getUserForSerialNumber) ?: return false
+        return try {
+            launcherApps.startAppDetailsActivity(ComponentName(key.packageName, key.activityName), user, null, null)
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        } catch (e: SecurityException) {
+            false
+        }
+    }
+
     private fun packageChanges(): Flow<Unit> = callbackFlow {
         val callback = object : LauncherApps.Callback() {
             override fun onPackageRemoved(packageName: String, user: UserHandle) {

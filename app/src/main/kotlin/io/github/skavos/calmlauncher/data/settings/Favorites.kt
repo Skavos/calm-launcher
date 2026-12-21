@@ -6,7 +6,7 @@ import io.github.skavos.calmlauncher.data.apps.AppKey
 /** Pure list operations on the user's favourites. The order only changes on explicit edits. */
 object Favorites {
 
-    const val MAX = 7
+    const val MAX = 6
 
     /** Maximum number of tools in one favourite's pop-up. */
     const val MAX_TOOLS = 6
