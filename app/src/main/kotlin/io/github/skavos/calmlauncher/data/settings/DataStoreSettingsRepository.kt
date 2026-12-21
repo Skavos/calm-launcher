@@ -2,9 +2,11 @@ package io.github.skavos.calmlauncher.data.settings
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import java.io.IOException
@@ -25,6 +27,8 @@ class DataStoreSettingsRepository(
                 swipeLeft = prefs[SWIPE_LEFT]?.let(::AppKey),
                 swipeRight = prefs[SWIPE_RIGHT]?.let(::AppKey),
                 tools = SettingsCodec.decodeTools(prefs[TOOLS]),
+                distractingPackages = prefs[DISTRACTING].orEmpty(),
+                showScreenTime = prefs[SHOW_SCREEN_TIME] ?: true,
             )
         }
         .distinctUntilChanged()
@@ -56,10 +60,23 @@ class DataStoreSettingsRepository(
         }
     }
 
+    override suspend fun setDistracting(packageName: String, distracting: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[DISTRACTING].orEmpty()
+            prefs[DISTRACTING] = if (distracting) current + packageName else current - packageName
+        }
+    }
+
+    override suspend fun setShowScreenTime(show: Boolean) {
+        dataStore.edit { it[SHOW_SCREEN_TIME] = show }
+    }
+
     private companion object {
         val FAVORITES = stringPreferencesKey("favorites")
         val SWIPE_LEFT = stringPreferencesKey("swipe_left")
         val SWIPE_RIGHT = stringPreferencesKey("swipe_right")
         val TOOLS = stringPreferencesKey("tools")
+        val DISTRACTING = stringSetPreferencesKey("distracting_packages")
+        val SHOW_SCREEN_TIME = booleanPreferencesKey("show_screen_time")
     }
 }
