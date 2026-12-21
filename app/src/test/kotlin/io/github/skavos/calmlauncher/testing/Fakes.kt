@@ -55,6 +55,14 @@ class FakeSettingsRepository(initial: LauncherSettings = LauncherSettings()) : S
     override suspend fun setShowScreenTime(show: Boolean) {
         settings.update { it.copy(showScreenTime = show) }
     }
+
+    override suspend fun setCollected(packageName: String, collected: Boolean) {
+        settings.update {
+            it.copy(
+                collectedPackages = if (collected) it.collectedPackages + packageName else it.collectedPackages - packageName,
+            )
+        }
+    }
 }
 
 class FakeUsageRepository(

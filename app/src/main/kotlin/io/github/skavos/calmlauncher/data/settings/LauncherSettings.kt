@@ -14,9 +14,14 @@ data class LauncherSettings(
     val tools: Map<AppKey, List<AppKey>> = emptyMap(),
     /** Track 2: hidden everywhere, reachable only by typing, always behind the gate. */
     val distractingPackages: Set<String> = emptySet(),
+    /** Extra apps whose notifications go silently to the hub (distracting apps always do). */
+    val collectedPackages: Set<String> = emptySet(),
     /** Passive daily screen time under the date (needs usage access). */
     val showScreenTime: Boolean = true,
 ) {
+    /** Apps whose notifications leave the shade for the silent hub. */
+    val hubPackages: Set<String> get() = distractingPackages + collectedPackages
+
     fun swipeTarget(direction: SwipeDirection): AppKey? = when (direction) {
         SwipeDirection.Left -> swipeLeft
         SwipeDirection.Right -> swipeRight

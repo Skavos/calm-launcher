@@ -19,4 +19,6 @@ interface SettingsRepository {
     suspend fun setDistracting(packageName: String, distracting: Boolean)
 
     suspend fun setShowScreenTime(show: Boolean)
+
+    suspend fun setCollected(packageName: String, collected: Boolean)
 }
