@@ -80,9 +80,9 @@ install either. Verification happens in GitHub Actions:
   Needs secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
 After pushing, check the result with
-`gh api "repos/Skavos/calm-launcher/commits/<sha>/check-runs"`; for failures read the
-check run's `output` and annotations
-(`gh api repos/Skavos/calm-launcher/check-runs/<id>/annotations`).
+`gh api "repos/Skavos/calm-launcher/commits/<sha>/check-runs"`. For a failure, read the
+full job log (the check-run id is the job id) and grep for `What went wrong`:
+`gh api repos/Skavos/calm-launcher/actions/jobs/<id>/logs > <scratchpad>/ci.log`.
 Only report a step as done once CI is green.
 
 Signing: debug builds use the committed, non-secret `app/debug.keystore` (stable updates
