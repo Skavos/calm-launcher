@@ -1,9 +1,10 @@
 name: UI check
 
-# Installs the debug build on an emulator shaped like the Galaxy S24 FE (1080 x 2340) and
-# drives it like a person: home, settings, favourites, gestures, search, breathing pause,
-# accessibility catch-all, collected notifications. Screenshots, on-screen texts, start-up
-# times, frame statistics and crashes end up in the job log.
+# Installs the R8 release build (signed with the public debug key) on an emulator shaped
+# like the Galaxy S24 FE (1080 x 2340) and drives it like a person: home, settings,
+# favourites, gestures, search, breathing pause, accessibility catch-all, collected
+# notifications. Screenshots, on-screen texts, start-up times, frame statistics and crashes
+# end up in the job log.
 on:
   pull_request:
   workflow_dispatch:
@@ -34,8 +35,15 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+      # The release build is what lands on the phone: R8, no debug overhead. It is signed with
+      # the committed, public debug key only for this check.
+      - name: Build release APK
+        run: |
+          ./gradlew assembleRelease --stacktrace
+          build_tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          "$build_tools/apksigner" sign --ks app/debug.keystore --ks-pass pass:android \
+            --ks-key-alias androiddebugkey --key-pass pass:android \
+            --out calm-check.apk app/build/outputs/apk/release/app-release-unsigned.apk
 
       - name: Enable KVM
         run: |
@@ -55,4 +63,4 @@ jobs:
           profile: pixel_7
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash .github/ui-check/run.sh
+          script: APK=calm-check.apk PKG=io.github.skavos.calmlauncher bash .github/ui-check/run.sh

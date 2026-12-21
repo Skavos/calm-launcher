@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Drives Calm on an emulator the way a person would and writes everything worth reviewing
 # into the job log: screenshots (base64 between ===SHOT/===END markers), on-screen texts,
-# start-up times, frame statistics and crashes. Run by .github/workflows/ui-check.yml.
+# start-up times, frame statistics and crashes. Run by .github/workflows/ui-check.yml with
+# APK (path) and PKG (application id) set.
 set -u
 
-PKG=io.github.skavos.calmlauncher.dev
+APK=${APK:?path to the APK}
+PKG=${PKG:?application id}
 MAIN=io.github.skavos.calmlauncher.MainActivity
 DIR=$(cd "$(dirname "$0")" && pwd)
 OUT=ui-check-out
@@ -22,7 +24,7 @@ dump() {
 # Screenshot + visible texts. Downscaled to half size to keep the log small.
 shot() {
   local name=$1
-  sleep "${2:-1.2}"
+  sleep "${2:-1}"
   adb exec-out screencap -p > "$OUT/$name.png"
   if command -v convert >/dev/null; then
     convert "$OUT/$name.png" -resize 50% "$OUT/$name.small.png" && mv "$OUT/$name.small.png" "$OUT/$name.png"
@@ -36,50 +38,73 @@ shot() {
   echo "::endgroup::"
 }
 
+has_text() { dump; python3 "$DIR/find.py" "$OUT/ui.xml" "$1" "${2:-exact}" >/dev/null; }
+
+# Waits until the text is on screen (the emulator renders in software and is slow).
+wait_text() {
+  local text=$1 timeout=${2:-12} start=$SECONDS
+  while [ $((SECONDS - start)) -lt "$timeout" ]; do
+    has_text "$text" "${3:-exact}" && return 0
+    sleep 0.5
+  done
+  problem "\"$text\" did not appear within ${timeout}s"
+  return 1
+}
+
 # Taps the first element showing exactly this text (or starting with it, with "prefix").
 tap_text() {
-  dump
   local pos
-  if pos=$(python3 "$DIR/find.py" "$OUT/ui.xml" "$1" "${2:-exact}"); then
+  if wait_text "$1" "${3:-12}" "${2:-exact}" && pos=$(python3 "$DIR/find.py" "$OUT/ui.xml" "$1" "${2:-exact}"); then
     adb shell input tap $pos
     sleep 0.8
     return 0
   fi
-  problem "Element \"$1\" not found"
   return 1
 }
 
-has_text() { dump; python3 "$DIR/find.py" "$OUT/ui.xml" "$1" "${2:-exact}" >/dev/null; }
-
+foreground() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"; }
 long_press() { adb shell input swipe "$1" "$2" "$1" "$2" 900; sleep 0.8; }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 0.8; }
-home() { adb shell input keyevent KEYCODE_HOME; sleep 1.2; }
+home() { adb shell input keyevent KEYCODE_HOME; sleep 0.8; wait_text "Suchen" 10 prefix >/dev/null || true; }
+open_search() { adb shell input swipe 540 1300 540 400 150; wait_text "App suchen oder rechnen" 10 || true; }
+
+cold_starts() {
+  for i in 1 2 3; do
+    adb shell am force-stop "$PKG"
+    sleep 1
+    adb shell am start -W -n "$PKG/$MAIN" | grep -E "TotalTime"
+  done
+}
+
+frame_stats() {
+  adb shell dumpsys gfxinfo "$PKG" | grep -E "Total frames|Janky frames|50th|90th|99th" | head -6
+}
 
 # --- Device like the S24 FE: 1080 x 2340, One UI default density -----------------------
 adb shell wm size 1080x2340
 adb shell wm density 450
 adb shell settings put system screen_off_timeout 1800000
-adb shell svc power stayon true
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 
-log "Installing"
-adb install -r -g app/build/outputs/apk/debug/app-debug.apk || { echo "::error::install failed"; exit 1; }
+log "Installing $APK"
+adb install -r -g "$APK" || { echo "::error::install failed"; exit 1; }
 adb logcat -c
 adb shell cmd role add-role-holder android.app.role.HOME "$PKG" 0
 sleep 2
 
-log "Start-up time (cold start, 3 runs)"
-for i in 1 2 3; do
-  adb shell am force-stop "$PKG"
-  sleep 1
-  adb shell am start -W -n "$PKG/$MAIN" | grep -E "TotalTime|WaitTime"
-done
+log "Cold start right after installing (ms)"
+cold_starts
+sleep 6
+log "Cold start once Android has optimised the app in the background (ms)"
+adb shell cmd package compile -m speed-profile -f "$PKG" >/dev/null
+cold_starts
 home
 shot 01-home-empty
 
 log "Settings before any permission"
-long_press 540 450
+long_press 540 1000
+wait_text "Einstellungen"
 shot 02-settings-setup
 
 log "Granting permissions like a user would after reading the setup list"
@@ -90,7 +115,8 @@ adb shell settings put secure accessibility_enabled 1
 sleep 2
 back
 home
-long_press 540 450
+long_press 540 1000
+wait_text "Favoriten"
 shot 03-settings-main
 
 # Apps that exist on the google_apis image, with English labels.
@@ -139,7 +165,7 @@ root = ET.parse(sys.argv[1]).getroot()
 best = None
 for n in root.iter("node"):
     t = n.get("text", "")
-    if t and t not in ("Suchen",) and ":" not in t and "Bildschirmzeit" not in t:
+    if t and not t.startswith("Suchen") and ":" not in t and "Bildschirmzeit" not in t:
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
         if y1 > 1000 and (best is None or y1 < best[1]):
             best = ((x1 + x2) // 2, (y1 + y2) // 2)
@@ -148,33 +174,45 @@ PY
 ) && { long_press $first_fav; shot 12-favorite-menu; back; } || problem "no favourite row found"
 
 log "Search and A-Z list (swipe up)"
-adb shell input swipe 540 1700 540 500 150
+open_search
 shot 13-az-list
-log "Frame statistics while flinging the A-Z list"
+log "Frame statistics while flinging the A-Z list (keyboard folds away on the first drag)"
 adb shell dumpsys gfxinfo "$PKG" reset >/dev/null
 for i in 1 2 3; do
-  adb shell input swipe 500 1500 500 500 120; sleep 0.6
-  adb shell input swipe 500 600 500 1600 120; sleep 0.6
+  adb shell input swipe 500 1100 500 300 100; sleep 0.8
 done
-adb shell dumpsys gfxinfo "$PKG" | grep -E "Total frames|Janky frames|percentile|Number (Missed|High|Slow)" | head -12
+for i in 1 2 3; do
+  adb shell input swipe 500 500 500 1300 100; sleep 0.8
+done
+frame_stats
+shot 14-az-list-scrolled
+foreground | grep -q "$PKG" || problem "Flinging the list left Calm"
 
 log "Long-press in the list"
-dump
-pos=$(python3 "$DIR/find.py" "$OUT/ui.xml" "Camera") && { long_press $pos; shot 14-list-menu; back; }
+if has_text "Camera"; then
+  long_press $(python3 "$DIR/find.py" "$OUT/ui.xml" "Camera")
+  shot 15-list-menu
+  has_text "App-Info" || problem "No menu after a long press in the list"
+  back
+fi
 
-log "Typing a distracting app (needs >= 3 letters)"
-adb shell input text "ch"
-shot 15-search-ch
-adb shell input text "r"
+log "Typing a distracting app quickly (needs >= 3 letters)"
+tap_text "App suchen oder rechnen"
+adb shell input text "chr"
 shot 16-search-chr
+has_text "chr" || problem "Fast typing lost letters (field does not show 'chr')"
+has_text "Chrome" || problem "Chrome not offered for 'chr'"
+adb shell dumpsys gfxinfo "$PKG" reset >/dev/null
 adb shell input keyevent KEYCODE_ENTER
-shot 17-gate-start 1.5
-has_text "Trotzdem öffnen" && echo "(link exists in tree before the pause ends: expected disabled)"
-sleep 5
-shot 18-gate-ready 0.5
+wait_text "Zurück zum Alltag" 10
+shot 17-gate-start 0.5
+sleep 6
+log "Frame statistics of the breathing pause"
+frame_stats
+shot 18-gate-ready 0
 tap_text "Trotzdem öffnen"
 sleep 3
-current=$(adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity")
+current=$(foreground)
 echo "Foreground after 'Trotzdem öffnen': $current"
 echo "$current" | grep -q "com.android.chrome" || problem "Chrome did not open after the pause"
 home
@@ -182,18 +220,18 @@ home
 if [ -n "$SECOND" ]; then
   log "Opening $SECOND_LABEL from outside Calm (accessibility catch-all)"
   adb shell monkey -p "$SECOND" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  shot 19-gate-from-outside 2
-  has_text "Zurück zum Alltag" || problem "No breathing pause when $SECOND_LABEL was opened from outside"
+  wait_text "Zurück zum Alltag" 10
+  shot 19-gate-from-outside 0.5
   tap_text "Zurück zum Alltag"
   sleep 1.5
-  current=$(adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity")
+  current=$(foreground)
   echo "Foreground after 'Zurück zum Alltag': $current"
   echo "$current" | grep -q "$PKG" || problem "'Zurück zum Alltag' did not return to Calm"
 fi
 
 log "Collected notifications via search"
 home
-adb shell input swipe 540 1700 540 500 150
+open_search
 adb shell input text "ben"
 shot 20-search-ben
 tap_text "Gesammelte Benachrichtigungen"
@@ -204,14 +242,17 @@ log "Side swipe (right) opens the configured app"
 home
 adb shell input swipe 150 1200 950 1200 150
 sleep 2
-adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"
+foreground
 home
 
-log "Double tap locks the screen"
-adb shell "input tap 540 450 & sleep 0.08; input tap 540 450"
-sleep 2
-adb shell dumpsys window | grep -m1 -E "mDreamingLockscreen|isKeyguardShowing|mShowingLockscreen" || true
-adb shell dumpsys power | grep -m1 -E "mWakefulness=" || true
+log "Double tap on free space locks the screen"
+locked=false
+for gap in 0.08 0.15 0.22; do
+  adb shell "input tap 540 1000 & sleep $gap; input tap 540 1000"
+  sleep 2
+  if adb shell dumpsys power | grep -qE "mWakefulness=(Asleep|Dozing)"; then locked=true; echo "Locked (tap gap ${gap}s)"; break; fi
+done
+$locked || problem "Double tap did not lock the screen"
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 sleep 1
