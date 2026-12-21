@@ -24,6 +24,15 @@ interface SettingsRepository {
 
     suspend fun setHidden(app: AppKey, hidden: Boolean)
 
+    suspend fun setNightRestEnabled(enabled: Boolean)
+
+    /** Minutes of the day (0..1439). */
+    suspend fun setBedtime(minute: Int)
+
+    suspend fun setWakeTime(minute: Int)
+
+    suspend fun setAlwaysAllowed(packageName: String, allowed: Boolean)
+
     /** Replaces everything at once (backup import). */
     suspend fun replaceAll(settings: LauncherSettings)
 }

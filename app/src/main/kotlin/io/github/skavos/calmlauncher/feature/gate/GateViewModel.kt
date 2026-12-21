@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.skavos.calmlauncher.core.format.DurationFormat
 import io.github.skavos.calmlauncher.data.gate.GateGrace
+import io.github.skavos.calmlauncher.data.gate.GateReason
 import io.github.skavos.calmlauncher.data.usage.UsageRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,10 +22,14 @@ class GateViewModel(
     appLabel: String,
     usage: UsageRepository,
     private val grace: GateGrace,
+    reason: GateReason = GateReason.Distracting,
+    until: String? = null,
     pauseMillis: Long = PAUSE_MILLIS,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(GateUiState(appLabel, usageToday = null, canProceed = false))
+    private val _state = MutableStateFlow(
+        GateUiState(appLabel, usageToday = null, canProceed = false, reason = reason, until = until),
+    )
     val state: StateFlow<GateUiState> = _state.asStateFlow()
 
     init {

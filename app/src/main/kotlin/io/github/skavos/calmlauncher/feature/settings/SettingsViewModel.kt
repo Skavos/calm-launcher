@@ -7,6 +7,7 @@ import io.github.skavos.calmlauncher.data.apps.AppEntry
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
+import io.github.skavos.calmlauncher.data.rest.NightRest
 import io.github.skavos.calmlauncher.data.settings.Favorites
 import io.github.skavos.calmlauncher.data.settings.SettingsBackup
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
@@ -55,6 +56,7 @@ class SettingsViewModel(
                         isChecked = packageName in distracting,
                         isCollected = packageName in launcherSettings.hubPackages,
                         isSuggested = it.isOftenDistracting,
+                        isAlwaysAllowed = packageName in launcherSettings.alwaysAllowedPackages,
                     )
                 },
                 collectedCount = appList.mapTo(HashSet()) { it.key.packageName }
@@ -74,6 +76,11 @@ class SettingsViewModel(
                         isDistracting = isDistracting,
                     )
                 },
+                nightRestEnabled = launcherSettings.nightRestEnabled,
+                bedtimeMinute = launcherSettings.bedtimeMinute,
+                wakeMinute = launcherSettings.wakeMinute,
+                bedtimeLabel = NightRest.format(launcherSettings.bedtimeMinute),
+                wakeLabel = NightRest.format(launcherSettings.wakeMinute),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SettingsUiState.Initial)
 
@@ -140,6 +147,28 @@ class SettingsViewModel(
 
     fun setShowScreenTime(show: Boolean) {
         viewModelScope.launch { settings.setShowScreenTime(show) }
+    }
+
+    fun setNightRestEnabled(enabled: Boolean) {
+        viewModelScope.launch { settings.setNightRestEnabled(enabled) }
+    }
+
+    fun setBedtime(minuteOfDay: Int) {
+        viewModelScope.launch { settings.setBedtime(minuteOfDay) }
+    }
+
+    fun setWakeTime(minuteOfDay: Int) {
+        viewModelScope.launch { settings.setWakeTime(minuteOfDay) }
+    }
+
+    /** Apps that open without the pause during Nachtruhe (alarm, music, audiobooks). */
+    fun toggleAlwaysAllowed(packageName: String) {
+        viewModelScope.launch {
+            editLock.withLock {
+                val current = packageName in settings.settings.first().alwaysAllowedPackages
+                settings.setAlwaysAllowed(packageName, !current)
+            }
+        }
     }
 
     fun setSwipeTarget(direction: SwipeDirection, key: AppKey?) {

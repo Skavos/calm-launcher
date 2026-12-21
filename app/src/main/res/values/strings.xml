@@ -13,6 +13,9 @@
     <string name="home_related_choose">Passende Apps wählen</string>
     <string name="home_related_edit">Passende Apps ändern</string>
     <string name="home_screen_time">Heute %1$s Bildschirmzeit</string>
+    <string name="home_rest_wind_down">In %1$d Min. Schlafenszeit</string>
+    <string name="home_rest_night">Nachtruhe bis %1$s</string>
+    <string name="home_rest_morning">Guten Morgen. Ab %1$s ist alles offen.</string>
     <string name="home_lock_needs_service">Zum Sperren per Doppeltippen: lange drücken → Einstellungen → Doppeltippen zum Sperren.</string>
     <string name="app_info">App-Info</string>
 
@@ -23,6 +26,11 @@
     <string name="gate_usage_today">%1$s heute: %2$s</string>
     <string name="gate_back">Zurück zum Alltag</string>
     <string name="gate_open_anyway">Trotzdem öffnen</string>
+    <string name="gate_night_title">Schlafenszeit.</string>
+    <string name="gate_night_body">Nachtruhe bis %1$s.</string>
+    <string name="gate_night_back">Handy weglegen</string>
+    <string name="gate_morning_title">Erst aufstehen.</string>
+    <string name="gate_morning_body">Ab %1$s ist alles wieder offen.</string>
 
     <!-- Search -->
     <string name="search_hint">App suchen oder rechnen</string>
@@ -87,6 +95,17 @@
         <item quantity="one">Von ablenkenden Apps und %1$d weiteren</item>
         <item quantity="other">Von ablenkenden Apps und %1$d weiteren</item>
     </plurals>
+    <string name="settings_night">Nachtruhe</string>
+    <string name="settings_night_summary">%1$s – %2$s</string>
+    <string name="settings_night_summary_off">Aus</string>
+    <string name="settings_night_switch">Nachtruhe nutzen</string>
+    <string name="settings_bedtime">Schlafenszeit</string>
+    <string name="settings_wake">Aufstehen</string>
+    <string name="settings_night_allowed">Nachts erlaubt</string>
+    <string name="settings_night_allowed_none">Nur Telefon und Einstellungen</string>
+    <string name="settings_night_allowed_hint">Diese Apps öffnen sich auch nachts ohne Pause, zum Beispiel Wecker, Musik oder Hörbücher. Telefon und Einstellungen gehen immer.</string>
+    <string name="settings_night_hint">Ab Schlafenszeit öffnet Calm jede App erst nach der Atempause, bis eine halbe Stunde nach dem Aufstehen. Eine halbe Stunde vorher steht ein ruhiger Hinweis auf dem Startbildschirm.</string>
+    <string name="settings_cancel">Abbrechen</string>
     <string name="settings_more">Mehr</string>
     <string name="settings_more_summary">Bildschirmzeit, Sicherung, Berechtigungen</string>
 

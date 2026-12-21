@@ -70,6 +70,24 @@ class FakeSettingsRepository(initial: LauncherSettings = LauncherSettings()) : S
         this.settings.value = settings
     }
 
+    override suspend fun setNightRestEnabled(enabled: Boolean) {
+        settings.update { it.copy(nightRestEnabled = enabled) }
+    }
+
+    override suspend fun setBedtime(minute: Int) {
+        settings.update { it.copy(bedtimeMinute = minute) }
+    }
+
+    override suspend fun setWakeTime(minute: Int) {
+        settings.update { it.copy(wakeMinute = minute) }
+    }
+
+    override suspend fun setAlwaysAllowed(packageName: String, allowed: Boolean) {
+        settings.update {
+            it.copy(alwaysAllowedPackages = if (allowed) it.alwaysAllowedPackages + packageName else it.alwaysAllowedPackages - packageName)
+        }
+    }
+
     override suspend fun setHidden(app: AppKey, hidden: Boolean) {
         settings.update { it.copy(hiddenApps = if (hidden) it.hiddenApps + app else it.hiddenApps - app) }
     }

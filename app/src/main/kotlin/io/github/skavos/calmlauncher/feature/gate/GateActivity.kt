@@ -17,6 +17,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.skavos.calmlauncher.CalmApplication
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.gate.GateReason
 
 /**
  * Full-screen breathing pause before a distracting app. Started by Calm itself (with the
@@ -44,8 +45,11 @@ class GateActivity : ComponentActivity() {
 
         val container = (application as CalmApplication).container
         val label = labelOf(target)
+        val (reason, until) = container.gateCopy(target)
         val factory = viewModelFactory {
-            initializer { GateViewModel(target, label, container.usageRepository, container.gateGrace) }
+            initializer {
+                GateViewModel(target, label, container.usageRepository, container.gateGrace, reason, until)
+            }
         }
 
         setContent {
@@ -56,7 +60,7 @@ class GateActivity : ComponentActivity() {
                 BackHandler(onBack = ::backToLife)
                 GateScreen(
                     state = state,
-                    onBack = ::backToLife,
+                    onBack = if (reason == GateReason.Night) ::putPhoneAway else ::backToLife,
                     onOpenAnyway = {
                         if (viewModel.proceed()) {
                             if (key != null) container.appsRepository.launch(key)
@@ -90,6 +94,12 @@ class GateActivity : ComponentActivity() {
             )
         }
         finish()
+    }
+
+    /** "Handy weglegen" at night: leave for home and lock, if the accessibility service is on. */
+    private fun putPhoneAway() {
+        backToLife()
+        (application as CalmApplication).container.systemActions.lockScreen()
     }
 
     private fun labelOf(packageName: String): String = try {

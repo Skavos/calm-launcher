@@ -16,13 +16,13 @@ Aufwand: S = ein paar Stunden, M = ein Pull-Request, L = mehrere Pull-Requests.
 
 | # | Schritt | Aufwand | Status |
 |---|---------|---------|--------|
-| 1 | Web-Apps (PWAs) wie Klarheit & Kilo, Apps ausblenden, Vorschläge für ablenkende Apps | M | in Arbeit |
-| 2 | Nachtruhe & Aufstehen | M | geplant |
+| 1 | Web-Apps (PWAs) wie Klarheit & Kilo, Apps ausblenden, Vorschläge für ablenkende Apps | M | erledigt (v0.3.0, v0.3.1) |
+| 2 | Nachtruhe & Aufstehen | M | erledigt (v0.4.0) |
 | 3 | Fokuszeit (nur ausgewählte Apps für X Minuten) | S–M | geplant, nach Test von Curbox |
 | 4 | Frage beim Entsperren („Wofür?“) | M | optional |
 | 5 | Nächster Termin auf dem Startbildschirm | S | geparkt |
 
-## 1 · Web-Apps, Ausblenden, Vorschläge (in Arbeit)
+## 1 · Web-Apps, Ausblenden, Vorschläge (erledigt)
 
 **Web-Apps (PWAs).** Klarheit und Kilo sind Web-Apps, die Firefox als Verknüpfung auf den
 Startbildschirm legt. Ein Launcher muss solche „angehefteten Verknüpfungen“ selbst annehmen;
@@ -53,21 +53,27 @@ Video, Nachrichten. Auf der Seite „Ablenkende Apps“ stehen diese oben unter 
 Du entscheidest; nichts wird automatisch markiert. Grenze: Shopping-Apps haben keine eigene
 Kategorie und erscheinen nicht als Vorschlag.
 
-## 2 · Nachtruhe & Aufstehen (geplant)
+## 2 · Nachtruhe & Aufstehen (erledigt, v0.4.0)
 
 Ziel: abends ohne Handy einschlafen, morgens erst aufstehen, dann aufs Handy.
 
-- Einstellung: Schlafenszeit und Aufstehzeit (zwei Uhrzeiten), dazu „Immer erlaubt“:
-  Telefon, Uhr/Wecker, Kalender, Musik.
-- **30 Minuten vorher:** eine ruhige Zeile auf dem Startbildschirm („In 30 Min.
+- **Einstellungen → Nachtruhe:** Schalter, Schlafenszeit, Aufstehen (Standard 23:00 – 7:00)
+  und „Nachts erlaubt“ (z. B. Wecker, Musik, Hörbücher). Telefon, Einstellungen und Calm
+  selbst gehen immer.
+- **30 Minuten vorher:** eine ruhige Zeile auf dem Startbildschirm („In 25 Min.
   Schlafenszeit“), keine Benachrichtigung.
-- **Ab Schlafenszeit:** Alle Apps außer „Immer erlaubt“ öffnen nur über die Atempause, mit
-  eigenem Text: „Schlafenszeit. Morgen um 7:00 aufstehen.“ und dem Hauptknopf
-  „Handy weglegen“ (sperrt den Bildschirm).
-- **Morgens bis 30 Min. nach dem Aufstehen:** gleiche Pause mit „Erst aufstehen. Dann
-  Handy.“
+- **Ab Schlafenszeit:** Jede App, die du über Calm öffnest (außer „Nachts erlaubt“), kommt
+  erst nach der Atempause: „Schlafenszeit. Nachtruhe bis 7:00.“ Der Hauptknopf heißt
+  „Handy weglegen“ und sperrt den Bildschirm (mit „Doppeltippen zum Sperren“), sonst geht
+  es zurück zum Startbildschirm. Zuhause steht „Nachtruhe bis 7:00“.
+- **Bis 30 Min. nach dem Aufstehen:** gleiche Pause mit „Erst aufstehen. Ab 7:30 ist alles
+  wieder offen.“
 - Kein Verbot, keine Strafe: „Trotzdem öffnen“ bleibt nach der Pause möglich. Das verhindert
   Trotzreaktionen und dass du Calm aus Frust abschaltest.
+- **Bewusste Grenze:** Der Fang über die Bedienungshilfe (Benachrichtigungen, Verläufe,
+  Links) bleibt nachts bei den ablenkenden Apps. Er sieht jedes Fenster, auch Wecker,
+  eingehende Anrufe und Installationsdialoge, und darf sich nie davorschieben. Web-Apps
+  (Klarheit, Kilo) öffnen nachts ohne Pause.
 - Psychologie: feste Abendroutine und Umsetzungsabsicht („wenn 23:00, dann Handy weg“);
   die Pause unterbricht den Autopiloten genau in der kritischsten Zeit.
 - Zusammenspiel mit One UI: Schlafmodus (Nicht stören, AOD aus) unter Modi und Routinen mit

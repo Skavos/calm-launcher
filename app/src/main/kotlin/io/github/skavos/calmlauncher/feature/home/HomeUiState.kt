@@ -3,6 +3,7 @@ package io.github.skavos.calmlauncher.feature.home
 import androidx.compose.runtime.Immutable
 import io.github.skavos.calmlauncher.core.designsystem.Palette
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.rest.RestLine
 
 @Immutable
 data class ToolUi(
@@ -28,6 +29,8 @@ data class HomeUiState(
     val favorites: List<FavoriteUi>,
     /** Today's total screen time, formatted; null when hidden or without usage access. */
     val screenTime: String? = null,
+    /** Nachtruhe: "In 25 Min. Schlafenszeit", "Nachtruhe bis 7:00"; null on a normal day. */
+    val restLine: RestLine? = null,
     /** False until apps and settings have been read once (avoids flashing the empty hint). */
     val isLoaded: Boolean,
 ) {

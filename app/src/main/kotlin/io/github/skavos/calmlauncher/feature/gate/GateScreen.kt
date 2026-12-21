@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import io.github.skavos.calmlauncher.R
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
+import io.github.skavos.calmlauncher.data.gate.GateReason
 
 @Composable
 fun GateScreen(
@@ -60,15 +61,28 @@ fun GateScreen(
             BreathingCircle()
         }
         Text(
-            text = stringResource(R.string.gate_question),
+            text = stringResource(
+                when (state.reason) {
+                    GateReason.Distracting -> R.string.gate_question
+                    GateReason.Night -> R.string.gate_night_title
+                    GateReason.Morning -> R.string.gate_morning_title
+                },
+            ),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
         )
-        if (state.usageToday != null) {
+        val detail = when (state.reason) {
+            GateReason.Distracting -> state.usageToday?.let {
+                stringResource(R.string.gate_usage_today, state.appLabel, it)
+            }
+            GateReason.Night -> state.until?.let { stringResource(R.string.gate_night_body, it) }
+            GateReason.Morning -> state.until?.let { stringResource(R.string.gate_morning_body, it) }
+        }
+        if (detail != null) {
             Spacer(Modifier.height(8.dp))
             Text(
-                text = stringResource(R.string.gate_usage_today, state.appLabel, state.usageToday),
+                text = detail,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -84,7 +98,12 @@ fun GateScreen(
                 contentColor = MaterialTheme.colorScheme.background,
             ),
         ) {
-            Text(stringResource(R.string.gate_back), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(
+                    if (state.reason == GateReason.Night) R.string.gate_night_back else R.string.gate_back,
+                ),
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
         Spacer(Modifier.height(8.dp))
         // Space is reserved from the start so nothing jumps when the link appears.
@@ -146,6 +165,24 @@ private fun GateScreenPreview() {
     CalmTheme {
         GateScreen(
             state = GateUiState(appLabel = "YouTube", usageToday = "24 Min.", canProceed = false),
+            onBack = {},
+            onOpenAnyway = {},
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+private fun GateScreenNightPreview() {
+    CalmTheme {
+        GateScreen(
+            state = GateUiState(
+                appLabel = "Firefox",
+                usageToday = null,
+                canProceed = true,
+                reason = GateReason.Night,
+                until = "7:00",
+            ),
             onBack = {},
             onOpenAnyway = {},
         )

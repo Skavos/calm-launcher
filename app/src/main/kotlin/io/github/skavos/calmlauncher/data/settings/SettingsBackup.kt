@@ -14,6 +14,7 @@ object SettingsBackup {
 
     private const val FORMAT = "calm-settings"
     const val VERSION = 1
+    private const val DAY = 24 * 60
 
     fun encode(settings: LauncherSettings): String {
         val json = JSONObject()
@@ -33,6 +34,10 @@ object SettingsBackup {
             .put("distractingPackages", JSONArray(settings.distractingPackages.sorted()))
             .put("collectedPackages", JSONArray(settings.collectedPackages.sorted()))
             .put("hiddenApps", JSONArray(settings.hiddenApps.map { it.value }.sorted()))
+            .put("nightRestEnabled", settings.nightRestEnabled)
+            .put("bedtimeMinute", settings.bedtimeMinute)
+            .put("wakeMinute", settings.wakeMinute)
+            .put("alwaysAllowedPackages", JSONArray(settings.alwaysAllowedPackages.sorted()))
             .put("showScreenTime", settings.showScreenTime)
         return json.toString(2)
     }
@@ -60,6 +65,11 @@ object SettingsBackup {
             distractingPackages = json.optJSONArray("distractingPackages").strings().toSet(),
             collectedPackages = json.optJSONArray("collectedPackages").strings().toSet(),
             hiddenApps = json.optJSONArray("hiddenApps").appKeys().toSet(),
+            nightRestEnabled = json.optBoolean("nightRestEnabled", defaults.nightRestEnabled),
+            bedtimeMinute = json.optInt("bedtimeMinute", defaults.bedtimeMinute).takeIf { it in 0 until DAY }
+                ?: defaults.bedtimeMinute,
+            wakeMinute = json.optInt("wakeMinute", defaults.wakeMinute).takeIf { it in 0 until DAY } ?: defaults.wakeMinute,
+            alwaysAllowedPackages = json.optJSONArray("alwaysAllowedPackages").strings().toSet(),
             showScreenTime = json.optBoolean("showScreenTime", defaults.showScreenTime),
         )
     }

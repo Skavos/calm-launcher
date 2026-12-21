@@ -20,7 +20,19 @@ data class LauncherSettings(
     val hiddenApps: Set<AppKey> = emptySet(),
     /** Passive daily screen time under the date (needs usage access). */
     val showScreenTime: Boolean = true,
+    /** Nachtruhe: from bedtime until wake-up only "always allowed" apps open without the pause. */
+    val nightRestEnabled: Boolean = false,
+    /** Minutes of the day (0..1439). */
+    val bedtimeMinute: Int = DEFAULT_BEDTIME,
+    val wakeMinute: Int = DEFAULT_WAKE,
+    /** Apps that never get the night pause (alarm, phone, music). */
+    val alwaysAllowedPackages: Set<String> = emptySet(),
 ) {
+    companion object {
+        const val DEFAULT_BEDTIME = 23 * 60
+        const val DEFAULT_WAKE = 7 * 60
+    }
+
     /**
      * Track 2 applies to apps. A web app belongs to the browser's package but is judged on its
      * own: marking the browser distracting must not take Klarheit or Kilo with it.
