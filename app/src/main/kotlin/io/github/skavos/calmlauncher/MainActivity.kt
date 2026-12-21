@@ -101,9 +101,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openAccessibilitySettings() {
-        val details = Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
-            .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(this, CalmAccessibilityService::class.java).flattenToString())
-        if (!openSystemSettings(details)) openSystemSettings(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        openSystemSettings(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
     private fun openSystemSettings(intent: Intent): Boolean = try {
