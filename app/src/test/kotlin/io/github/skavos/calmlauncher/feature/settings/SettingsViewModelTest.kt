@@ -1,6 +1,7 @@
 package io.github.skavos.calmlauncher.feature.settings
 
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
+import io.github.skavos.calmlauncher.data.apps.AppEntry
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.settings.Favorites
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
@@ -170,5 +171,35 @@ class SettingsViewModelTest {
 
         assertFalse(vm.importJson("{}"))
         assertEquals(listOf(tasks.key), settings.settings.value.favorites)
+    }
+
+    @Test
+    fun `web apps are no package rows and categories become suggestions`() = runTest {
+        val firefox = app("Firefox")
+        val klarheit = AppEntry(AppKey.ofShortcut(firefox.key.packageName, "klarheit", 0), "Klarheit")
+        val game = app("Spiel").copy(isOftenDistracting = true)
+        val vm = SettingsViewModel(FakeAppsRepository(listOf(firefox, klarheit, game)), FakeSettingsRepository())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        val packages = vm.uiState.value.packages
+        assertEquals(listOf("Firefox", "Spiel"), packages.map { it.label })
+        assertEquals(listOf("Spiel"), packages.filter { it.isSuggested }.map { it.label })
+        // The web app itself is still a normal entry for favourites and swipes.
+        assertTrue(vm.uiState.value.allApps.any { it.key == klarheit.key })
+    }
+
+    @Test
+    fun `hiding toggles per app and is counted`() = runTest {
+        val settings = FakeSettingsRepository()
+        val vm = SettingsViewModel(apps, settings)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        vm.toggleHidden(camera.key)
+        assertEquals(setOf(camera.key), settings.settings.value.hiddenApps)
+        assertEquals(1, vm.uiState.value.hiddenCount)
+        assertTrue(vm.uiState.value.allApps.single { it.key == camera.key }.isHidden)
+
+        vm.toggleHidden(camera.key)
+        assertTrue(settings.settings.value.hiddenApps.isEmpty())
     }
 }

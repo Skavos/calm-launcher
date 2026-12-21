@@ -101,6 +101,7 @@ class MainActivity : ComponentActivity() {
                     onOpenAccessibilitySettings = ::openAccessibilitySettings,
                     onOpenUsageAccessSettings = ::openUsageAccessSettings,
                     onOpenNotificationAccessSettings = ::openNotificationAccessSettings,
+                    onOpenAppInfo = ::openAppInfo,
                     onExport = { exportRequest.launch(getString(R.string.settings_export_file_name)) },
                     onImport = { importRequest.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
                     onLockUnavailable = { toast(R.string.home_lock_needs_service) },
@@ -142,6 +143,11 @@ class MainActivity : ComponentActivity() {
         } else {
             openSystemSettings(Intent(Settings.ACTION_HOME_SETTINGS))
         }
+    }
+
+    /** Calm's own App-Info: where Android hides "Eingeschränkte Einstellungen zulassen". */
+    private fun openAppInfo() {
+        openSystemSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
     }
 
     private fun openAccessibilitySettings() {
@@ -229,6 +235,7 @@ private fun CalmApp(
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
     onOpenNotificationAccessSettings: () -> Unit,
+    onOpenAppInfo: () -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
     onLockUnavailable: () -> Unit,
@@ -301,6 +308,8 @@ private fun CalmApp(
                 onToggleFavorite = searchViewModel::toggleFavorite,
                 onMarkDistracting = searchViewModel::markDistracting,
                 onShowDetails = searchViewModel::showDetails,
+                onToggleHidden = searchViewModel::toggleHidden,
+                onRemoveShortcut = searchViewModel::removeShortcut,
                 onClose = ::goHome,
             )
         }
@@ -341,7 +350,9 @@ private fun CalmApp(
                 onSetShowScreenTime = viewModel::setShowScreenTime,
                 onOpenUsageAccessSettings = onOpenUsageAccessSettings,
                 onToggleCollected = viewModel::toggleCollected,
+                onToggleHidden = viewModel::toggleHidden,
                 onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
+                onOpenAppInfo = onOpenAppInfo,
                 onExport = onExport,
                 onImport = onImport,
                 onClose = ::goHome,

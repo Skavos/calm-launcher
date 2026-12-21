@@ -9,6 +9,8 @@ data class AppRowUi(
     val label: String,
     val isWorkProfile: Boolean = false,
     val isFavorite: Boolean = false,
+    /** Not in the A–Z list (still found by search). */
+    val isHidden: Boolean = false,
 )
 
 /** One row per package: work-profile copies of an app share the distraction flag. */
@@ -19,6 +21,8 @@ data class PackageRowUi(
     val isChecked: Boolean,
     /** Notifications go silently to the hub (always true for distracting apps). */
     val isCollected: Boolean = isChecked,
+    /** The app's own category is game, social, video or news: listed first as a suggestion. */
+    val isSuggested: Boolean = false,
 )
 
 @Immutable
@@ -40,6 +44,7 @@ data class SettingsUiState(
     val swipeRightIsHub: Boolean = false,
     /** Extra apps collected in the hub (distracting apps not counted). */
     val collectedCount: Int = 0,
+    val hiddenCount: Int = 0,
 ) {
     val canAddFavorite: Boolean get() = favorites.size < maxFavorites
 

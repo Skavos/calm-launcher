@@ -45,7 +45,7 @@ class SearchViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SearchUiState.Initial)
 
     private fun stateFor(q: String, appList: List<AppEntry>, s: LauncherSettings) =
-        SearchUiState.from(q, appList, s.distractingPackages, s.favorites)
+        SearchUiState.from(q, appList, s.distractingPackages, s.favorites, s.hiddenApps)
 
     /** The state for exactly the text that is in the field right now, even if [uiState] lags. */
     fun currentState(): SearchUiState {
@@ -81,6 +81,18 @@ class SearchViewModel(
     }
 
     fun showDetails(key: AppKey): Boolean = apps.showDetails(key)
+
+    /** Long-press menu: out of the A–Z list (still found by search), or back in. */
+    fun toggleHidden(key: AppKey) {
+        viewModelScope.launch {
+            editLock.withLock {
+                settings.setHidden(key, key !in settings.settings.first().hiddenApps)
+            }
+        }
+    }
+
+    /** Long-press menu of a web app: unpin it from Calm. */
+    fun removeShortcut(key: AppKey): Boolean = apps.removeShortcut(key)
 
     fun clear() {
         _query.value = ""

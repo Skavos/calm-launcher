@@ -12,6 +12,17 @@ class SearchUiStateTest {
     private val apps = listOf(app("Aegis"), app("Bitwarden"), app("Kalender"), app("Kilo"))
 
     @Test
+    fun `hidden apps leave the list but are found from the first letter`() {
+        val hidden = apps.first { it.label == "Kilo" }.key
+        val state = SearchUiState.from("", apps, hiddenApps = setOf(hidden))
+        assertTrue(state.allApps.none { it.key == hidden })
+
+        val typed = SearchUiState.from("k", apps, hiddenApps = setOf(hidden))
+        val kilo = typed.results.single { it.key == hidden }
+        assertTrue(kilo.isHidden)
+    }
+
+    @Test
     fun `empty query lists all apps alphabetically with letter positions`() {
         val state = SearchUiState.from("", apps)
         assertTrue(state.isQueryEmpty)

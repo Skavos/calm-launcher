@@ -60,11 +60,14 @@ Handy.
 | **Bildschirmzeit anzeigen** | Bildschirmzeit unter dem Datum und in der Atempause | Calm in der Liste erlauben |
 | **Benachrichtigungen sammeln** | Die stille Sammlung | Calm den Zugriff erlauben |
 
-**Ist Calm in den Bedienungshilfen ausgegraut** („Eingeschränkte Einstellung“)?
+**Lässt sich der Schalter nicht einschalten** („Eingeschränkte Einstellung“ / geschützt)?
+Android sperrt Bedienungshilfe und Benachrichtigungszugriff für Apps, die nicht aus dem Play
+Store kommen. Calm zeigt dafür unter „Noch einrichten“ die Zeile **„Schalter gesperrt?“**.
 
-1. **Einstellungen → Apps → Calm** öffnen.
-2. Oben rechts auf **⋮** tippen und **„Eingeschränkte Einstellungen zulassen“** wählen.
-3. Danach Calm in den Bedienungshilfen erneut einschalten.
+1. Einmal versuchen, den Schalter einzuschalten (erst dann gibt Android die Option frei).
+2. **Einstellungen → Apps → Calm** öffnen (oder in Calm auf „Schalter gesperrt?“ tippen).
+3. Oben rechts auf **⋮** tippen und **„Eingeschränkte Einstellungen zulassen“** wählen.
+4. Danach den Schalter erneut einschalten.
 
 **Wichtig bei Samsung: Akku-Ausnahme.** One UI beendet Hintergrunddienste sonst gern.
 
@@ -135,9 +138,30 @@ Navigation und laufende Medien bleiben **immer** sichtbar.
 
 **Nie sammeln:** Bitwarden, Aegis, ING, Telefon, WhatsApp-Einzelchats (2FA und Menschen).
 
+### Web-Apps (Klarheit, Kilo)
+
+Web-Apps sind Verknüpfungen, die der Browser beim Startbildschirm anmeldet. Verknüpfungen aus
+Olauncher wandern **nicht** mit, weil Android sie dem Launcher zuordnet, der sie angenommen hat.
+Einmalig neu hinzufügen, während Calm der Startbildschirm ist:
+
+1. In Firefox die Seite öffnen (z. B. `skavos.github.io/klarheit`).
+2. **⋮ → „Zum Startbildschirm hinzufügen“** (oder „Installieren“) → **Hinzufügen**.
+3. Calm bestätigt kurz: „Klarheit“ ist jetzt in der App-Liste. Ab dann ist sie als Favorit
+   und als Wischziel wählbar.
+
+Entfernen: in der App-Liste lange drücken → „Entfernen“. Deine Daten in der Web-App bleiben
+erhalten; sie liegen im Browser, nicht in der Verknüpfung.
+
+### Apps ausblenden
+
+In der App-Liste lange drücken → **„Ausblenden“**. Die App steht dann nicht mehr in der Liste,
+die Suche findet sie aber schon ab dem ersten Buchstaben und ohne Pause. Ideal für alles, was
+du selten brauchst (Einstellungen, Behörden-Apps) und für Apps, die du nur bewusst öffnen
+willst, etwa WhatsApp. Übersicht und Zurückholen: **Mehr → Ausgeblendete Apps**.
+
 ### Mehr
 
-Bildschirmzeit ein/aus, Übersicht der Berechtigungen und **Sicherung**. Eine Sicherung
+Ausgeblendete Apps, Bildschirmzeit ein/aus, Übersicht der Berechtigungen und **Sicherung**. Eine Sicherung
 brauchst du nur bei einem Handywechsel; neu einrichten dauert sonst etwa 3 Minuten.
 
 ## 6. Samsung Modi und Routinen
@@ -149,7 +173,8 @@ brauchst du nur bei einem Handywechsel; neu einrichten dauert sonst etwa 3 Minut
 - **Zeitplan:** z. B. 22:00–6:30, also etwa 60 Minuten vor dem Zubettgehen beginnen.
 - **Nicht stören: an.** Ausnahmen: *Favoriten-Kontakte* und *wiederholte Anrufer*, damit
   Notfälle durchkommen.
-- **Graustufen: an.** Ohne Farbe verlieren Feeds und Thumbnails sofort an Reiz.
+- **Graustufen: optional.** Wirkt gegen Feeds, macht aber auch Fotos von Menschen grau.
+  Wenn dich das stört: aus lassen.
 - **Augenkomfortschutz: an**, **Always On Display: aus**.
 
 ### Modus „Arbeit“ oder „Fokus“ (falls du feste Fokuszeiten hast)
@@ -158,7 +183,7 @@ brauchst du nur bei einem Handywechsel; neu einrichten dauert sonst etwa 3 Minut
 - Optional Graustufen.
 - Auslöser: Uhrzeit oder Ort, z. B. Büro, Bibliothek.
 
-### Routine „Ablenkung in Grau“ (der stärkste Zusatz zu Calm)
+### Routine „Ablenkung in Grau“ (optional, nur wenn dich Graustufen nicht stören)
 
 - **Wenn:** *App geöffnet* → dieselben Apps, die du in Calm als ablenkend markiert hast.
 - **Dann:** *Graustufen ein*. Findest du die Aktion nicht, tippe im Aktionsmenü

@@ -25,6 +25,12 @@ class FakeAppsRepository(initial: List<AppEntry> = emptyList()) : AppsRepository
     val detailsShown = mutableListOf<AppKey>()
 
     override fun showDetails(key: AppKey): Boolean = detailsShown.add(key)
+
+    override fun removeShortcut(key: AppKey): Boolean {
+        if (!key.isShortcut) return false
+        apps.value = apps.value.filterNot { it.key == key }
+        return true
+    }
 }
 
 class FakeSettingsRepository(initial: LauncherSettings = LauncherSettings()) : SettingsRepository {
@@ -62,6 +68,10 @@ class FakeSettingsRepository(initial: LauncherSettings = LauncherSettings()) : S
 
     override suspend fun replaceAll(settings: LauncherSettings) {
         this.settings.value = settings
+    }
+
+    override suspend fun setHidden(app: AppKey, hidden: Boolean) {
+        settings.update { it.copy(hiddenApps = if (hidden) it.hiddenApps + app else it.hiddenApps - app) }
     }
 
     override suspend fun setCollected(packageName: String, collected: Boolean) {

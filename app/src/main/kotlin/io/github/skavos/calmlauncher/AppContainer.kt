@@ -45,9 +45,13 @@ class AppContainer(context: Context) {
     private val appContext = context.applicationContext
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    val appsRepository: AppsRepository = LauncherAppsRepository(appContext, appScope)
+    private val launcherAppsRepository = LauncherAppsRepository(appContext, appScope)
+    val appsRepository: AppsRepository = launcherAppsRepository
     val settingsRepository: SettingsRepository = DataStoreSettingsRepository(appContext.settingsDataStore)
     val systemActions: SystemActions = AndroidSystemActions(appContext)
+
+    /** A web app was just pinned to Calm: show it without waiting for the system callback. */
+    fun onShortcutPinned() = launcherAppsRepository.reload()
     val usageRepository: UsageRepository = AndroidUsageRepository(appContext)
 
     /** In memory only: after a reboot or process death every distracting app is gated again. */

@@ -22,6 +22,8 @@ interface SettingsRepository {
 
     suspend fun setCollected(packageName: String, collected: Boolean)
 
+    suspend fun setHidden(app: AppKey, hidden: Boolean)
+
     /** Replaces everything at once (backup import). */
     suspend fun replaceAll(settings: LauncherSettings)
 }

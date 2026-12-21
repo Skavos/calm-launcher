@@ -32,6 +32,7 @@ object SettingsBackup {
             )
             .put("distractingPackages", JSONArray(settings.distractingPackages.sorted()))
             .put("collectedPackages", JSONArray(settings.collectedPackages.sorted()))
+            .put("hiddenApps", JSONArray(settings.hiddenApps.map { it.value }.sorted()))
             .put("showScreenTime", settings.showScreenTime)
         return json.toString(2)
     }
@@ -58,6 +59,7 @@ object SettingsBackup {
             tools = tools.mapValues { (_, list) -> list.take(Favorites.MAX_TOOLS) },
             distractingPackages = json.optJSONArray("distractingPackages").strings().toSet(),
             collectedPackages = json.optJSONArray("collectedPackages").strings().toSet(),
+            hiddenApps = json.optJSONArray("hiddenApps").appKeys().toSet(),
             showScreenTime = json.optBoolean("showScreenTime", defaults.showScreenTime),
         )
     }

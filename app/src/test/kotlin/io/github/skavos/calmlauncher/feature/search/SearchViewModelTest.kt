@@ -1,5 +1,7 @@
 package io.github.skavos.calmlauncher.feature.search
 
+import io.github.skavos.calmlauncher.data.apps.AppEntry
+import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.settings.Favorites
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.testing.FakeAppOpener
@@ -85,5 +87,22 @@ class SearchViewModelTest {
 
         assertTrue(vm.showDetails(maps.key))
         assertEquals(listOf(maps.key), apps.detailsShown)
+    }
+
+    @Test
+    fun `hiding from the list menu and removing a web app`() = runTest {
+        val web = AppEntry(AppKey.ofShortcut("org.mozilla.firefox", "kilo", 0), "Kilo")
+        val repo = FakeAppsRepository(listOf(web, maps, video)) // already sorted, like the real list
+        val settings = FakeSettingsRepository()
+        val vm = SearchViewModel(repo, settings, FakeAppOpener())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        vm.toggleHidden(maps.key)
+        assertEquals(listOf("Kilo", "Video"), vm.uiState.value.allApps.map { it.label })
+        assertTrue(vm.uiState.value.allApps.single { it.label == "Kilo" }.isShortcut)
+
+        assertTrue(vm.removeShortcut(web.key))
+        assertFalse(vm.removeShortcut(video.key))
+        assertEquals(listOf("Video"), vm.uiState.value.allApps.map { it.label })
     }
 }

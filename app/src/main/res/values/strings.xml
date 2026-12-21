@@ -33,6 +33,11 @@
     <string name="search_remove_favorite">Aus Favoriten entfernen</string>
     <string name="search_favorites_full">Favoriten sind voll</string>
     <string name="search_mark_distracting">Als ablenkend markieren</string>
+    <string name="search_hide">Ausblenden</string>
+    <string name="search_unhide">Wieder einblenden</string>
+    <string name="search_remove_shortcut">Entfernen</string>
+    <string name="pin_added">„%1$s“ ist jetzt in der App-Liste.</string>
+    <string name="pin_added_unnamed">Zur App-Liste hinzugefügt.</string>
 
     <!-- Collected notifications -->
     <string name="hub_title">Gesammelte Benachrichtigungen</string>
@@ -59,9 +64,19 @@
     <string name="settings_setup_usage_hint">Calm in der Liste erlauben</string>
     <string name="settings_setup_notifications">Benachrichtigungen sammeln</string>
     <string name="settings_setup_notifications_hint">Calm den Zugriff erlauben</string>
+    <string name="settings_setup_restricted">Schalter gesperrt?</string>
+    <string name="settings_setup_restricted_hint">Bei „Eingeschränkte Einstellung“: in der App-Info oben rechts ⋮ → „Eingeschränkte Einstellungen zulassen“, dann hier noch einmal.</string>
 
     <string name="settings_favorites">Favoriten</string>
     <string name="settings_none">Noch keine</string>
+    <string name="settings_hidden">Ausgeblendete Apps</string>
+    <string name="settings_hidden_hint">Stehen nicht in der App-Liste. Über die Suche findest du sie weiterhin, ganz ohne Pause.</string>
+    <plurals name="settings_hidden_summary">
+        <item quantity="one">%d App</item>
+        <item quantity="other">%d Apps</item>
+    </plurals>
+    <string name="settings_distracting_suggested">Oft ablenkend</string>
+    <string name="settings_all_apps">Alle Apps</string>
     <string name="settings_gestures">Wischgesten</string>
     <string name="settings_gestures_summary">Rechts: %1$s · Links: %2$s</string>
     <string name="settings_distracting">Ablenkende Apps</string>
@@ -72,7 +87,7 @@
         <item quantity="other">Von ablenkenden Apps und %1$d weiteren</item>
     </plurals>
     <string name="settings_more">Mehr</string>
-    <string name="settings_more_summary">Bildschirmzeit, Sicherung, Berechtigungen</string>
+    <string name="settings_more_summary">Ausgeblendete Apps, Bildschirmzeit, Sicherung</string>
 
     <!-- Settings: favourites -->
     <string name="settings_favorites_hint">Am besten 4–5 Apps, die du bewusst nutzt. Die Reihenfolge bleibt so, wie du sie festlegst.</string>

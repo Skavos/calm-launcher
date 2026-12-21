@@ -30,6 +30,7 @@ class DataStoreSettingsRepository(
                 distractingPackages = prefs[DISTRACTING].orEmpty(),
                 showScreenTime = prefs[SHOW_SCREEN_TIME] ?: true,
                 collectedPackages = prefs[COLLECTED].orEmpty(),
+                hiddenApps = prefs[HIDDEN].orEmpty().mapTo(HashSet(), ::AppKey),
             )
         }
         .distinctUntilChanged()
@@ -79,6 +80,13 @@ class DataStoreSettingsRepository(
         }
     }
 
+    override suspend fun setHidden(app: AppKey, hidden: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[HIDDEN].orEmpty()
+            prefs[HIDDEN] = if (hidden) current + app.value else current - app.value
+        }
+    }
+
     override suspend fun replaceAll(settings: LauncherSettings) {
         dataStore.edit { prefs ->
             prefs.clear()
@@ -89,6 +97,7 @@ class DataStoreSettingsRepository(
             prefs[DISTRACTING] = settings.distractingPackages
             prefs[COLLECTED] = settings.collectedPackages
             prefs[SHOW_SCREEN_TIME] = settings.showScreenTime
+            prefs[HIDDEN] = settings.hiddenApps.mapTo(HashSet()) { it.value }
         }
     }
 
@@ -100,5 +109,6 @@ class DataStoreSettingsRepository(
         val DISTRACTING = stringSetPreferencesKey("distracting_packages")
         val SHOW_SCREEN_TIME = booleanPreferencesKey("show_screen_time")
         val COLLECTED = stringSetPreferencesKey("collected_packages")
+        val HIDDEN = stringSetPreferencesKey("hidden_apps")
     }
 }

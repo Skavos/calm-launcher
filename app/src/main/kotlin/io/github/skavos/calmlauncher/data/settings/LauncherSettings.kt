@@ -16,6 +16,8 @@ data class LauncherSettings(
     val distractingPackages: Set<String> = emptySet(),
     /** Extra apps whose notifications go silently to the hub (distracting apps always do). */
     val collectedPackages: Set<String> = emptySet(),
+    /** Not in the A–Z list, still found by search (no pause). Per app, not per package. */
+    val hiddenApps: Set<AppKey> = emptySet(),
     /** Passive daily screen time under the date (needs usage access). */
     val showScreenTime: Boolean = true,
 ) {

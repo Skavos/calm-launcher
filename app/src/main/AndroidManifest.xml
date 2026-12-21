@@ -70,6 +70,22 @@
             android:taskAffinity="io.github.skavos.calmlauncher.gate" />
 
         <!--
+            "Add to home screen" from a browser (web apps such as Klarheit): accepted without a
+            dialog, since the person just asked for it; a short toast confirms it.
+        -->
+        <activity
+            android:name=".feature.shortcuts.PinShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+            </intent-filter>
+        </activity>
+
+        <!--
             Optional silent notification hub. Notifications are kept in RAM only and only for
             apps the user picked (distracting apps plus "Still sammeln").
         -->
