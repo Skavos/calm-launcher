@@ -106,10 +106,10 @@
     </plurals>
     <string name="settings_focus">Fokus</string>
     <string name="settings_focus_intro">Ablenkende Apps bleiben zu, bis die Zeit um ist.</string>
-    <string name="settings_focus_tile_value">Fokus direkt aus der Leiste starten</string>
-    <string name="settings_tile_add">Kachel hinzufügen</string>
-    <string name="settings_collect_tile_value">Gesammeltes direkt aus der Leiste öffnen</string>
-    <string name="tile_add_by_hand">Leiste ganz herunterziehen, Stift antippen und die Kachel nach oben ziehen.</string>
+    <string name="settings_focus_tile_value">Fokus mit einem Tipp von oben starten</string>
+    <string name="settings_tile_add">Als Taste oben in die Leiste</string>
+    <string name="settings_collect_tile_value">Gesammeltes mit einem Tipp von oben öffnen</string>
+    <string name="tile_add_by_hand">Leiste ganz herunterziehen, Stift antippen und die Taste nach oben ziehen.</string>
     <string name="settings_focus_summary">%1$d Min.</string>
     <string name="settings_focus_summary_curbox">%1$d Min. · mit Curbox</string>
     <string name="settings_focus_running">Läuft bis %1$s</string>

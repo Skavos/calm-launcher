@@ -131,7 +131,7 @@ Hier nimmst du weitere Apps auf, deren Benachrichtigungen nicht stören sollen, 
 verloren gehen dürfen, z. B. PayPal-Werbung, Spotify oder Shopping-Apps. Anrufe, Wecker,
 Navigation und laufende Medien bleiben **immer** sichtbar.
 
-- Am besten über die Kachel **„Gesammelt“** in den Schnelleinstellungen (siehe unten):
+- Am besten über die Taste **„Gesammelt“** oben in der Leiste (siehe unten):
   Dort suchst du Benachrichtigungen sowieso, und der Startbildschirm bleibt frei von Reizen.
 - Oder in der Suche **„Ben“** tippen, oder auf eine Wischgeste legen.
 - Es gibt keinen Zähler und kein Badge.
@@ -172,17 +172,18 @@ zusätzlich die Apps, Websites und Shorts dieser Gruppe.
   Gruppe auswählen (in Curbox unter Fokus angelegt, siehe Abschnitt 10).
 - **Über Nacht:** Mit Nachtruhe läuft ein Fokus, den du abends oder nachts startest, bis eine
   halbe Stunde nach dem Aufstehen. Ein Tipp vor dem Schlafen hält bis zum Morgen.
-- **Früher beenden** geht nur hier; ein Tipp auf die laufende Kachel führt hierher. Mit
+- **Früher beenden** geht nur hier; ein Tipp auf die laufende Taste führt hierher. Mit
   Curbox geht es nur, wenn die Gruppe das erlaubt.
 
-### Kacheln in den Schnelleinstellungen
+### Tasten oben in der Leiste
 
-Am einfachsten: **Einstellungen → Fokus → „Kachel hinzufügen“** (und genauso unter
-**Benachrichtigungen sammeln**). Android fragt dann selbst, ob die Kachel dazu soll. Ist sie
-drin, verschwindet die Zeile. Von Hand: Leiste ganz herunterziehen → **Stift** → Kachel nach
-oben ziehen.
+Calm bringt zwei eigene Tasten für die Leiste mit, die du von oben herunterziehst (dort, wo
+auch WLAN und Taschenlampe sind). Am einfachsten: **Einstellungen → Fokus → „Als Taste oben
+in die Leiste“** (und genauso unter **Benachrichtigungen sammeln**). Android fragt dann
+selbst, ob die Taste dazu soll. Ist sie drin, verschwindet die Zeile. Samsung legt sie oft
+ans Ende; mit dem **Stift** ziehst du sie nach vorn.
 
-- **Fokus:** ein Tipp startet den Fokus. Läuft er schon, zeigt die Kachel „bis 14:30“.
+- **Fokus:** ein Tipp startet den Fokus. Läuft er schon, zeigt die Taste „bis 14:30“.
 - **Gesammelt:** öffnet die gesammelten Benachrichtigungen. Ohne Zähler, mit Absicht.
 
 ### Nachtruhe

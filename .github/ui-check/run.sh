@@ -281,14 +281,14 @@ long_press 540 1000
 tap_text "Fokus"
 shot 22-focus-page
 # The system's own "add tile" dialog; the row disappears once the tile is in.
-if tap_text "Kachel hinzufügen"; then
+if tap_text "Als Taste oben in die Leiste"; then
   sleep 2
   shot 22b-add-tile-dialog 0
-  tap_text "Add tile" exact 5 || tap_text "Kachel hinzufügen" exact 5 || problem "system 'add tile' dialog did not appear"
+  tap_text "Add tile" exact 5 || problem "system 'add tile' dialog did not appear"
   sleep 1
-  has_text "Kachel hinzufügen" && problem "'Kachel hinzufügen' still offered after adding the tile"
+  has_text "Als Taste oben in die Leiste" && problem "tile still offered after adding it"
 else
-  problem "'Kachel hinzufügen' not offered on the focus page"
+  problem "tile not offered on the focus page"
 fi
 tap_text "Jetzt starten"
 wait_text "Läuft bis" 10 prefix
@@ -309,24 +309,28 @@ tap_text "Zurück zum Alltag"
 home
 
 log "Quick Settings tiles"
+# Re-adding puts both tiles on the first panel page, where a person sees them.
+adb shell cmd statusbar remove-tile "$FOCUS_TILE"
+adb shell cmd statusbar add-tile "$FOCUS_TILE"
 adb shell cmd statusbar add-tile "$HUB_TILE"
 adb shell cmd statusbar expand-settings
 sleep 2
 shot 26-quick-settings
-adb shell cmd statusbar collapse
-sleep 1
 # During focus the tile leads to the focus settings, where it can be ended deliberately.
+# Tapped in the open panel, as a person would.
 adb logcat -c || true
-adb shell cmd statusbar click-tile "$FOCUS_TILE"
+tap_text "Fokus" exact 5 || problem "focus tile not on the first panel page"
 if ! wait_text "Früher beenden" 10; then
   problem "focus tile did not open the focus page during a session"
-  adb logcat -d | grep -iE "CalmTile|calmlauncher|TileService|BAL|background activity|ActivityTaskManager" | tail -60 || true
+  adb logcat -d | grep -iE "CalmTile|TileService|BackgroundActivity|START u0" | tail -40 || true
 fi
 tap_text "Früher beenden"
 wait_text "Jetzt starten" 10
 shot 28-focus-ended
 home
-adb shell cmd statusbar click-tile "$HUB_TILE"
+adb shell cmd statusbar expand-settings
+sleep 2
+tap_text "Gesammelt" exact 5 || problem "hub tile not on the first panel page"
 wait_text "Gesammelte Benachrichtigungen" 10 && shot 27-hub-from-tile
 home
 
