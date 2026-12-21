@@ -10,6 +10,7 @@ import io.github.skavos.calmlauncher.data.apps.AppEntry
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.gate.AppOpener
+import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import io.github.skavos.calmlauncher.data.settings.Favorites
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
@@ -23,6 +24,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+
+enum class HomeNavigation { Search, Hub }
 
 class HomeViewModel(
     apps: AppsRepository,
@@ -68,13 +71,18 @@ class HomeViewModel(
         opener.open(key)
     }
 
-    fun onSwipe(direction: SwipeDirection) {
+    /** Performs the swipe; returns where the UI should navigate, if anywhere. */
+    fun onSwipe(direction: SwipeDirection): HomeNavigation? {
         when (direction) {
             SwipeDirection.Down -> systemActions.expandNotifications()
-            SwipeDirection.Up -> Unit // Navigation to search is handled by the UI layer.
-            SwipeDirection.Left, SwipeDirection.Right ->
-                currentSettings.value.swipeTarget(direction)?.let(opener::open)
+            SwipeDirection.Up -> return HomeNavigation.Search
+            SwipeDirection.Left, SwipeDirection.Right -> {
+                val target = currentSettings.value.swipeTarget(direction) ?: return null
+                if (target == HubTarget.KEY) return HomeNavigation.Hub
+                opener.open(target)
+            }
         }
+        return null
     }
 
     private fun AppEntry.toUi(tools: List<AppEntry>) = FavoriteUi(

@@ -40,7 +40,9 @@ UI copy is **German**. Code, comments, commits and this file are English.
 - Tool pop-ups for a favourite open on **long-press on that favourite** (a horizontal swipe
   would collide with the side-swipe apps).
 - The silent notification hub is reached deliberately (via search or a configurable gesture),
-  never via a counter or badge.
+  never via a counter or badge. It collects only distracting apps plus apps the user adds
+  ("Still sammeln"); calls, alarms, navigation, media and other ongoing notifications are never
+  touched. Opening a distracting app from the hub always goes through the gate.
 - Friction gate (PR 3): 6 s breathing pause with "Was steht danach an?". **"Zurück zum Alltag"
   is available immediately**; only "Trotzdem öffnen" waits. After "Trotzdem öffnen" the same
   app is not gated again for a few minutes. With the optional accessibility service enabled,

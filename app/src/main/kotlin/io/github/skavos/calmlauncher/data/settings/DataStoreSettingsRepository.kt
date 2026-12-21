@@ -29,6 +29,7 @@ class DataStoreSettingsRepository(
                 tools = SettingsCodec.decodeTools(prefs[TOOLS]),
                 distractingPackages = prefs[DISTRACTING].orEmpty(),
                 showScreenTime = prefs[SHOW_SCREEN_TIME] ?: true,
+                collectedPackages = prefs[COLLECTED].orEmpty(),
             )
         }
         .distinctUntilChanged()
@@ -71,6 +72,13 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[SHOW_SCREEN_TIME] = show }
     }
 
+    override suspend fun setCollected(packageName: String, collected: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[COLLECTED].orEmpty()
+            prefs[COLLECTED] = if (collected) current + packageName else current - packageName
+        }
+    }
+
     private companion object {
         val FAVORITES = stringPreferencesKey("favorites")
         val SWIPE_LEFT = stringPreferencesKey("swipe_left")
@@ -78,5 +86,6 @@ class DataStoreSettingsRepository(
         val TOOLS = stringPreferencesKey("tools")
         val DISTRACTING = stringSetPreferencesKey("distracting_packages")
         val SHOW_SCREEN_TIME = booleanPreferencesKey("show_screen_time")
+        val COLLECTED = stringSetPreferencesKey("collected_packages")
     }
 }

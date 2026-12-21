@@ -70,6 +70,20 @@
             android:taskAffinity="io.github.skavos.calmlauncher.gate" />
 
         <!--
+            Optional silent notification hub. Notifications are kept in RAM only and only for
+            apps the user picked (distracting apps plus "Still sammeln").
+        -->
+        <service
+            android:name=".data.notifications.CalmNotificationListener"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!--
             Optional, user-enabled service. Receives only window-state changes (which app is in
             front) and cannot read window content. Used for global actions and to show the
             breathing pause for distracting apps opened from notifications, recents or links.

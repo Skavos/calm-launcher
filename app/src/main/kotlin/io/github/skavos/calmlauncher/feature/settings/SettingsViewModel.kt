@@ -6,6 +6,7 @@ import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppEntry
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
+import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import io.github.skavos.calmlauncher.data.settings.Favorites
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -44,8 +45,18 @@ class SettingsViewModel(
                 },
                 maxTools = Favorites.MAX_TOOLS,
                 packages = appList.distinctBy { it.key.packageName }.map {
-                    PackageRowUi(it.key.packageName, it.label, isChecked = it.key.packageName in distracting)
+                    val packageName = it.key.packageName
+                    PackageRowUi(
+                        packageName = packageName,
+                        label = it.label,
+                        isChecked = packageName in distracting,
+                        isCollected = packageName in launcherSettings.hubPackages,
+                    )
                 },
+                collectedCount = appList.mapTo(HashSet()) { it.key.packageName }
+                    .count { it in launcherSettings.collectedPackages && it !in distracting },
+                swipeLeftIsHub = launcherSettings.swipeLeft == HubTarget.KEY,
+                swipeRightIsHub = launcherSettings.swipeRight == HubTarget.KEY,
                 distractingCount = appList.mapTo(HashSet()) { it.key.packageName }.count { it in distracting },
                 showScreenTime = launcherSettings.showScreenTime,
             )
@@ -75,6 +86,17 @@ class SettingsViewModel(
             editLock.withLock {
                 val current = packageName in settings.settings.first().distractingPackages
                 settings.setDistracting(packageName, !current)
+            }
+        }
+    }
+
+    /** Extra apps whose notifications go silently to the hub. */
+    fun toggleCollected(packageName: String) {
+        viewModelScope.launch {
+            editLock.withLock {
+                val current = settings.settings.first()
+                if (packageName in current.distractingPackages) return@withLock // always collected
+                settings.setCollected(packageName, packageName !in current.collectedPackages)
             }
         }
     }

@@ -2,6 +2,7 @@ package io.github.skavos.calmlauncher.feature.search
 
 import io.github.skavos.calmlauncher.testing.app
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,5 +37,14 @@ class SearchUiStateTest {
         assertTrue(SearchUiState.from("bi", apps, distracting).results.isEmpty())
         assertTrue(SearchUiState.from("twa", apps, distracting).results.isEmpty()) // substring only
         assertEquals(listOf("Bitwarden"), SearchUiState.from("bit", apps, distracting).results.map { it.label })
+    }
+
+    @Test
+    fun `the notification hub appears only when deliberately typed`() {
+        assertFalse(SearchUiState.from("mi", apps).showHubEntry)
+        assertTrue(SearchUiState.from("mit", apps).showHubEntry)
+        assertTrue(SearchUiState.from("Benach", apps).showHubEntry)
+        assertFalse(SearchUiState.from("", apps).showHubEntry)
+        assertFalse(SearchUiState.from("kilo", apps).showHubEntry)
     }
 }

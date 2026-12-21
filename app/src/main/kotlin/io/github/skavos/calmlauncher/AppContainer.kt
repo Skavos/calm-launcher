@@ -15,6 +15,7 @@ import io.github.skavos.calmlauncher.data.apps.LauncherAppsRepository
 import io.github.skavos.calmlauncher.data.gate.AppOpener
 import io.github.skavos.calmlauncher.data.gate.GateGrace
 import io.github.skavos.calmlauncher.data.gate.GatingAppOpener
+import io.github.skavos.calmlauncher.data.notifications.NotificationHub
 import io.github.skavos.calmlauncher.data.settings.DataStoreSettingsRepository
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
 import io.github.skavos.calmlauncher.data.system.AndroidSystemActions
@@ -23,6 +24,7 @@ import io.github.skavos.calmlauncher.data.usage.AndroidUsageRepository
 import io.github.skavos.calmlauncher.data.usage.UsageRepository
 import io.github.skavos.calmlauncher.feature.gate.GateActivity
 import io.github.skavos.calmlauncher.feature.home.HomeViewModel
+import io.github.skavos.calmlauncher.feature.hub.HubViewModel
 import io.github.skavos.calmlauncher.feature.search.SearchViewModel
 import io.github.skavos.calmlauncher.feature.settings.SettingsViewModel
 import java.time.LocalDateTime
@@ -60,6 +62,16 @@ class AppContainer(context: Context) {
 
     fun isDistracting(packageName: String): Boolean = packageName in distractingPackages.value
 
+    /** RAM only: the silent notification hub (CLAUDE.md). */
+    val notificationHub = NotificationHub()
+
+    /** Apps whose notifications leave the shade; read synchronously by the listener. */
+    val hubPackages: StateFlow<Set<String>> =
+        settingsRepository.settings
+            .map { it.hubPackages }
+            .distinctUntilChanged()
+            .stateIn(appScope, SharingStarted.Eagerly, emptySet())
+
     /** Every app launch from Calm goes through here, so distracting apps always get the pause. */
     val appOpener: AppOpener = GatingAppOpener(
         apps = appsRepository,
@@ -84,6 +96,15 @@ class AppContainer(context: Context) {
         }
         initializer {
             SettingsViewModel(apps = appsRepository, settings = settingsRepository)
+        }
+        initializer {
+            HubViewModel(
+                hub = notificationHub,
+                apps = appsRepository,
+                opener = appOpener,
+                isDistracting = ::isDistracting,
+                ticks = minuteTicks { LocalDateTime.now() },
+            )
         }
         initializer {
             SearchViewModel(apps = appsRepository, settings = settingsRepository, opener = appOpener)
