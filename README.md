@@ -1,0 +1,30 @@
+# Calm
+
+Ein ruhiger, schneller und vollständig offline arbeitender Android-Launcher – gebaut für
+das Samsung Galaxy S24 FE.
+
+- **Werkzeuge ohne Reibung:** 5–7 fest angeordnete Favoriten im Daumenbereich, Fuzzy-Suche,
+  stabile A–Z-Liste.
+- **Ablenkung mit Bedacht:** Als ablenkend markierte Apps sind unsichtbar und öffnen erst nach
+  einer ruhigen 6-Sekunden-Atempause.
+- **Privat:** keine Internet-Berechtigung, keine Analyse, Benachrichtigungen nur im
+  Arbeitsspeicher.
+
+> Status: frühe Entwicklung (Fundament). Funktionen folgen schrittweise.
+
+## Installation
+
+Releases erscheinen unter *Releases* als `calm-launcher-vX.Y.Z.apk` und lassen sich mit
+[Obtainium](https://github.com/ImranR98/Obtainium) direkt aus diesem Repository installieren
+und aktualisieren. Test-Builds (Debug, App-Name „Calm Dev“) liegen als Artefakt an jedem
+CI-Lauf.
+
+## Entwicklung
+
+Kotlin · Jetpack Compose · Material 3 · ein Gradle-Modul. Hinweise für die Arbeit am Code
+stehen in [`CLAUDE.md`](CLAUDE.md).
+
+## Lizenz
+
+[GPL-3.0](LICENSE). Inspiriert von [Escape Launcher](https://github.com/GeorgeClensy/Escape-Launcher)
+(AGPL-3.0); der Code wurde neu geschrieben.
