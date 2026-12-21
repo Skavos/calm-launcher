@@ -2,6 +2,7 @@ package io.github.skavos.calmlauncher.feature.settings
 
 import androidx.compose.runtime.Immutable
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.focus.CurboxGroup
 
 @Immutable
 data class AppRowUi(
@@ -58,6 +59,7 @@ data class SettingsUiState(
     /** "23:00", "7:00". */
     val bedtimeLabel: String = "",
     val wakeLabel: String = "",
+    val focus: FocusUi = FocusUi(),
 ) {
     val canAddFavorite: Boolean get() = favorites.size < maxFavorites
 
@@ -72,3 +74,22 @@ data class SettingsUiState(
         )
     }
 }
+
+/** What Calm knows about Curbox for the focus page. */
+enum class CurboxState { Unknown, NotInstalled, NotAllowed, Ready }
+
+@Immutable
+data class FocusUi(
+    val minutes: Int = 30,
+    val minuteChoices: List<Int> = emptyList(),
+    /** "14:30" while a session runs, else null. */
+    val runningUntil: String? = null,
+    /** "bis 7:30" if a session started now would last through the night, else null. */
+    val overnightUntil: String? = null,
+    val curbox: CurboxState = CurboxState.Unknown,
+    val curboxGroups: List<CurboxGroup> = emptyList(),
+    val curboxGroupId: String? = null,
+    val curboxGroupName: String? = null,
+    /** Curbox refused to end the session early (its group has "no early exit"). */
+    val stopRefused: Boolean = false,
+)

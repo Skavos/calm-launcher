@@ -131,8 +131,9 @@ Hier nimmst du weitere Apps auf, deren Benachrichtigungen nicht stören sollen, 
 verloren gehen dürfen, z. B. PayPal-Werbung, Spotify oder Shopping-Apps. Anrufe, Wecker,
 Navigation und laufende Medien bleiben **immer** sichtbar.
 
-- Die Sammlung öffnest du, indem du in der Suche **„Ben“** tippst.
-- Oder du legst sie auf eine Wischgeste.
+- Am besten über die Kachel **„Gesammelt“** in den Schnelleinstellungen (siehe unten):
+  Dort suchst du Benachrichtigungen sowieso, und der Startbildschirm bleibt frei von Reizen.
+- Oder in der Suche **„Ben“** tippen, oder auf eine Wischgeste legen.
 - Es gibt keinen Zähler und kein Badge.
 - Die Sammlung liegt nur im Arbeitsspeicher; nach einem Neustart ist sie leer.
 
@@ -159,6 +160,28 @@ die Suche findet sie aber schon ab dem ersten Buchstaben und ohne Pause. Ideal f
 du selten brauchst (Einstellungen, Behörden-Apps) und für Apps, die du nur bewusst öffnen
 willst, etwa WhatsApp. Übersicht, Auswahl und Zurückholen: **Einstellungen → Ausgeblendete Apps**.
 Ablenkende Apps stehen dort automatisch mit Haken (ausgegraut): Sie sind ohnehin ausgeblendet.
+
+### Fokus
+
+**Einstellungen → Fokus:** Dauer wählen (25, 30, 50 oder 90 Min.) und optional eine
+**Curbox-Gruppe**. Während des Fokus öffnen sich ablenkende Apps nicht, auch nicht nach der
+Atempause; auf dem Startbildschirm steht „Fokus bis 14:30“. Mit Curbox sperrt Curbox
+zusätzlich die Apps, Websites und Shorts dieser Gruppe.
+
+- **Mit Curbox verbinden:** Einmal tippen, Curbox fragt nach deiner Erlaubnis. Danach die
+  Gruppe auswählen (in Curbox unter Fokus angelegt, siehe Abschnitt 10).
+- **Über Nacht:** Mit Nachtruhe läuft ein Fokus, den du abends oder nachts startest, bis eine
+  halbe Stunde nach dem Aufstehen. Ein Tipp vor dem Schlafen hält bis zum Morgen.
+- **Früher beenden** geht nur hier in den Einstellungen, nicht per Kachel – und mit Curbox nur,
+  wenn die Gruppe das erlaubt.
+
+### Kacheln in den Schnelleinstellungen
+
+Zwei Finger von oben ziehen → **Stift** (Bearbeiten) → **„Fokus“** und **„Gesammelt“** nach
+oben in die ersten Kacheln ziehen.
+
+- **Fokus:** ein Tipp startet den Fokus. Läuft er schon, zeigt die Kachel „bis 14:30“.
+- **Gesammelt:** öffnet die gesammelten Benachrichtigungen. Ohne Zähler, mit Absicht.
 
 ### Nachtruhe
 
@@ -269,7 +292,51 @@ brauchst du nur bei einem Handywechsel; neu einrichten dauert sonst etwa 3 Minut
   **Fossify Calendar** (offline, Open Source, sehr schlicht).
 - **Aufgaben:** **Klarheit** passt perfekt als Linkswisch. Bitte als echte App installieren,
   siehe oben.
-- **Browser:** Firefox als ablenkend markieren. Für Recherche bewusst über die Suche öffnen.
+- **Browser:** Firefox **nicht** als ablenkend markieren, sonst bremst Calm jede Recherche.
+  YouTube und Shorts regeln LeechBlock NG (Verzögerung für youtube.com) und Curbox (Shorts).
+  Web-Apps wie Klarheit und Kilo sind davon ohnehin unabhängig.
 - **Dateien, Rechner, Galerie:** keine Favoriten nötig. Die Suche findet sie mit wenigen
   Buchstaben, z. B. „tas“ → Taschenrechner. Einfache Rechnungen gehen direkt in der Suche,
   z. B. „12,5*3“.
+
+---
+
+## 10. Curbox richtig einstellen
+
+**Arbeitsteilung:** Calm ist die sanfte Schicht für ganze Apps (unsichtbar, Atempause,
+Nachtruhe, Fokus). Curbox ist die harte Schicht *in* Apps und im Browser (Shorts, Websites,
+Limits, Sperrzeiten). Wichtig: Jede Bremse nur **einmal** – zwei Pausen hintereinander nerven
+und gewöhnen dich nur daran, wegzutippen.
+
+**Smarte Gruppen** (Curbox schaut sich deine Nutzung an und schlägt Regeln vor):
+
+| Vorschlag | Empfehlung | Warum |
+|---|---|---|
+| Videos / Soziale Medien (Tageslimit) | **Übernehmen** | Calm zählt keine Zeit. Das Limit startet knapp unter einem normalen Tag – kleine Schritte halten länger. |
+| Nächster Schritt (Limit senken) | **Übernehmen** | Wird nur angeboten, wenn du das Limit fast immer gehalten hast. |
+| Pause vor dem Öffnen | **Überspringen** | Macht Calm schon. Doppelt = Gewöhnung. |
+| Schlafenszeit / Ruhige Morgen | **Übernehmen**, Zeiten wie Calms Nachtruhe (z. B. 23:00 – 7:30) | Müde und frisch aufgewacht ist die Willenskraft am kleinsten. Curbox sperrt dann hart nur die schlimmsten Feeds; Calm bremst sanft alles andere. |
+| Graue Bildschirme | Überspringen | Du magst Graustufen nicht. |
+| Ruhige Nächte („Nicht stören“) | Überspringen | Macht der Samsung-Modus „Schlafen“ (Abschnitt 6). Ein System reicht. |
+| Benachrichtigungen gebündelt | Überspringen | Calm sammelt still; du schaust, wann *du* willst. Wenn doch: nie dieselbe App in beiden. |
+
+**Weitere Einstellungen in Curbox:**
+
+- **Kurzvideos → „Reels und Shorts ausblenden“: an.** Der größte einzelne Hebel: endlose
+  Feeds mit zufälliger Belohnung sind das Muster, das am stärksten festhält.
+- **Stichwörter und Webseiten:** `youtube.com/shorts` und `m.youtube.com/shorts` sperren; das
+  wirkt in jedem Browser. Die Verzögerung für ganz youtube.com bleibt bei LeechBlock NG in
+  Firefox. Eine Seite nur in einem Werkzeug regeln.
+- **Fokus-Gruppe für Calm anlegen** (Curbox → Fokus): z. B. „Fokus“ mit YouTube, WhatsApp und
+  den Websites, die dich ziehen. **„Früher aufhören erlauben“** in der ersten Woche an lassen,
+  danach aus: Eine Selbstverpflichtung wirkt am besten, wenn du sie freiwillig und mit etwas
+  Erfahrung gewählt hast. Dann in Calm unter Fokus verbinden und die Gruppe auswählen.
+- **Warnbildschirm → „Dein Grund“** für die Limit-Gruppen: Wenn das Limit erreicht ist, einen
+  Grund eintippen (ab etwa 10 Buchstaben). Das macht aus dem Reflex eine bewusste Absicht.
+- **Manipulationsschutz → Verzögerung: an (z. B. 10 Min.).** Lockerere Regeln gelten dann erst
+  später, strengere sofort. Abends entscheidet ein anderes „Ich“ als morgens; die Wartezeit
+  schützt die Regeln vor einem müden Moment. Den Deinstallationsschutz brauchst du nicht.
+- **Schutz (Dienstschutz): an**, und in den Android-Einstellungen für Curbox *und* Calm den
+  Akku auf **„Nicht eingeschränkt“** stellen. Samsung beendet sonst gern Hintergrunddienste.
+- Kurzvideozähler, Graustufen, Auto „Nicht stören“, Pomodoro: aus bzw. nach Geschmack.
+

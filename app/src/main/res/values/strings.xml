@@ -13,6 +13,12 @@
     <string name="home_related_choose">Passende Apps wählen</string>
     <string name="home_related_edit">Passende Apps ändern</string>
     <string name="home_screen_time">Heute %1$s Bildschirmzeit</string>
+    <string name="tile_focus">Fokus</string>
+    <string name="tile_focus_until">bis %1$s</string>
+    <string name="tile_focus_minutes">%1$d Min.</string>
+    <string name="tile_hub">Gesammelt</string>
+    <string name="tile_hub_subtitle">Benachrichtigungen</string>
+    <string name="home_focus">Fokus bis %1$s</string>
     <string name="home_rest_wind_down">In %1$d Min. Schlafenszeit</string>
     <string name="home_rest_night">Nachtruhe bis %1$s</string>
     <string name="home_rest_morning">Guten Morgen. Ab %1$s ist alles offen.</string>
@@ -30,6 +36,8 @@
     <string name="gate_night_body">Nachtruhe bis %1$s.</string>
     <string name="gate_night_back">Handy weglegen</string>
     <string name="gate_morning_title">Erst aufstehen.</string>
+    <string name="gate_focus_title">Fokuszeit.</string>
+    <string name="gate_focus_body">Bis %1$s bleibt das hier zu.</string>
     <string name="gate_morning_body">Ab %1$s ist alles wieder offen.</string>
 
     <!-- Search -->
@@ -49,6 +57,7 @@
 
     <!-- Collected notifications -->
     <string name="hub_title">Gesammelte Benachrichtigungen</string>
+    <string name="hub_search_entry">Benachrichtigungen</string>
     <string name="hub_clear_all">Alle löschen</string>
     <string name="hub_clear_app">Löschen</string>
     <string name="hub_empty">Nichts Neues.</string>
@@ -95,6 +104,22 @@
         <item quantity="one">Von ablenkenden Apps und %1$d weiteren</item>
         <item quantity="other">Von ablenkenden Apps und %1$d weiteren</item>
     </plurals>
+    <string name="settings_focus">Fokus</string>
+    <string name="settings_focus_summary">%1$d Min.</string>
+    <string name="settings_focus_summary_curbox">%1$d Min. · mit Curbox</string>
+    <string name="settings_focus_running">Läuft bis %1$s</string>
+    <string name="settings_focus_stop">Früher beenden</string>
+    <string name="settings_focus_stop_refused">Curbox beendet diesen Fokus nicht früher. So ist die Gruppe in Curbox eingestellt.</string>
+    <string name="settings_focus_start">Jetzt starten</string>
+    <string name="settings_focus_start_overnight">Bis %1$s, über die Nacht</string>
+    <string name="settings_focus_length">Dauer</string>
+    <string name="settings_focus_curbox">Curbox</string>
+    <string name="settings_focus_curbox_missing">Mit Curbox sperrt der Fokus auch Websites und Shorts. Dafür Curbox installieren (F-Droid).</string>
+    <string name="settings_focus_curbox_connect">Mit Curbox verbinden</string>
+    <string name="settings_focus_curbox_connect_hint">Curbox fragt einmal, ob Calm Fokus-Zeiten starten darf.</string>
+    <string name="settings_focus_curbox_none">Nur Calm</string>
+    <string name="settings_focus_curbox_no_groups">Leg in Curbox unter Fokus eine Gruppe an, dann erscheint sie hier.</string>
+    <string name="settings_focus_hint">Im Fokus öffnen sich ablenkende Apps nicht, auch nicht nach der Pause. Mit einer Curbox-Gruppe sperrt Curbox zusätzlich deren Apps, Websites und Shorts.\n\nAm schnellsten per Kachel: Schnelleinstellungen ganz herunterziehen, auf den Stift tippen und „Fokus“ nach oben ziehen.\n\nMit Nachtruhe läuft ein Fokus, den du abends startest, bis eine halbe Stunde nach dem Aufstehen.</string>
     <string name="settings_night">Nachtruhe</string>
     <string name="settings_night_summary">%1$s – %2$s</string>
     <string name="settings_night_summary_off">Aus</string>
@@ -125,7 +150,7 @@
     <string name="settings_distracting_hint">Markierte Apps verschwinden vom Startbildschirm und aus der App-Liste. Du findest sie nur, wenn du mindestens drei Buchstaben tippst – dann kommt erst eine kurze Atempause.</string>
 
     <!-- Settings: collected notifications -->
-    <string name="settings_collect_hint">Benachrichtigungen dieser Apps landen nicht in der Leiste, sondern still unter „Gesammelte Benachrichtigungen“. Du öffnest sie, indem du in der Suche „Ben“ tippst, oder per Wischgeste. Anrufe, Wecker und Navigation bleiben immer sichtbar. Ablenkende Apps werden immer gesammelt. Nach einem Neustart ist die Sammlung leer.</string>
+    <string name="settings_collect_hint">Benachrichtigungen dieser Apps landen nicht in der Leiste, sondern still unter „Gesammelte Benachrichtigungen“. Du öffnest sie über die Kachel „Gesammelt“ in den Schnelleinstellungen, in der Suche mit „Ben“ oder per Wischgeste. Anrufe, Wecker und Navigation bleiben immer sichtbar. Ablenkende Apps werden immer gesammelt. Nach einem Neustart ist die Sammlung leer.</string>
 
     <!-- Settings: more -->
     <string name="settings_screen_time">Bildschirmzeit anzeigen</string>

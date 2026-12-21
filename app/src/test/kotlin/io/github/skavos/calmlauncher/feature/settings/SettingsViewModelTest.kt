@@ -3,14 +3,21 @@ package io.github.skavos.calmlauncher.feature.settings
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppEntry
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.focus.CurboxFocus
+import io.github.skavos.calmlauncher.data.focus.CurboxGroup
+import io.github.skavos.calmlauncher.data.focus.CurboxStatus
+import io.github.skavos.calmlauncher.data.focus.FocusRepository
 import io.github.skavos.calmlauncher.data.settings.Favorites
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.testing.FakeAppsRepository
 import io.github.skavos.calmlauncher.testing.FakeSettingsRepository
 import io.github.skavos.calmlauncher.testing.MainDispatcherRule
 import io.github.skavos.calmlauncher.testing.app
+import java.time.LocalDateTime
+import java.time.ZoneOffset
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -240,5 +247,52 @@ class SettingsViewModelTest {
 
         vm.toggleAlwaysAllowed(calendar.key.packageName)
         assertTrue(settings.settings.value.alwaysAllowedPackages.isEmpty())
+    }
+
+    @Test
+    fun `focus page shows length, curbox groups and a running session`() = runTest {
+        val settings = FakeSettingsRepository(LauncherSettings(focusMinutes = 25))
+        var now = LocalDateTime.of(2026, 12, 21, 14, 0)
+        val curbox = object : CurboxFocus {
+            override suspend fun status() = CurboxStatus.Ready(listOf(CurboxGroup("g", "Lernen", canEndEarly = true)))
+            override suspend fun start(groupId: String, endsAtMillis: Long) = false
+            override suspend fun stop() = true
+            override suspend fun activeUntil(): Long? = null
+        }
+        val focus = FocusRepository(
+            settings = settings,
+            curbox = curbox,
+            scope = backgroundScope,
+            now = { now.toInstant(ZoneOffset.UTC).toEpochMilli() },
+        )
+        val vm = SettingsViewModel(
+            apps = apps,
+            settings = settings,
+            focus = focus,
+            launchFocus = { focus.start(now.hour * 60 + now.minute) },
+            endFocus = focus::stop,
+            clock = { now },
+            zone = ZoneOffset.UTC,
+        )
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        vm.refreshCurbox()
+        vm.selectCurboxGroup(CurboxGroup("g", "Lernen", canEndEarly = true))
+        runCurrent()
+        var ui = vm.uiState.value.focus
+        assertEquals(25, ui.minutes)
+        assertEquals(CurboxState.Ready, ui.curbox)
+        assertEquals(listOf("Lernen"), ui.curboxGroups.map { it.name })
+        assertEquals("Lernen", ui.curboxGroupName)
+        assertEquals(null, ui.runningUntil)
+
+        vm.startFocus()
+        runCurrent()
+        ui = vm.uiState.value.focus
+        assertEquals("14:25", ui.runningUntil)
+
+        vm.stopFocus()
+        runCurrent()
+        assertEquals(null, vm.uiState.value.focus.runningUntil)
     }
 }

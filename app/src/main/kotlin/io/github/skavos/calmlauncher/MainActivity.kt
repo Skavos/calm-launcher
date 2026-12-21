@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -61,6 +62,15 @@ class MainActivity : ComponentActivity() {
     /** Incremented on every HOME intent so the UI can return to the home screen. */
     private var homeIntents by mutableIntStateOf(0)
 
+    /** A Quick Settings tile asked for the hub or the focus settings. */
+    private var openRequest by mutableStateOf<OpenRequest?>(null)
+
+    /** Curbox's approval screen; afterwards the focus page reads the new status. */
+    private val curboxPermissionRequest =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            settingsViewModel.refreshCurbox()
+        }
+
     private val defaultHomeRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             refreshSystemStatus()
@@ -91,12 +101,15 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         val container = (application as CalmApplication).container
+        if (savedInstanceState == null) handleOpen(intent)
         setContent {
             CalmTheme {
                 CalmApp(
                     container = container,
                     systemStatus = systemStatus,
                     homeIntents = homeIntents,
+                    openRequest = openRequest,
+                    onConnectCurbox = ::connectCurbox,
                     onSetDefaultHome = ::requestDefaultHome,
                     onOpenAccessibilitySettings = ::openAccessibilitySettings,
                     onOpenUsageAccessSettings = ::openUsageAccessSettings,
@@ -113,11 +126,45 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refreshSystemStatus()
+        // A focus session may have been started or ended in Curbox meanwhile.
+        (application as CalmApplication).container.refreshFocus()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action == Intent.ACTION_MAIN) homeIntents++
+        handleOpen(intent)
+    }
+
+    private fun handleOpen(intent: Intent) {
+        if (intent.action != ACTION_OPEN) return
+        val destination = intent.getStringExtra(EXTRA_DESTINATION)?.let { name ->
+            Destination.entries.firstOrNull { it.name == name }
+        } ?: return
+        openRequest = OpenRequest(destination, (openRequest?.serial ?: 0) + 1)
+    }
+
+    private fun connectCurbox() {
+        val request = (application as CalmApplication).container.curbox.permissionIntent() ?: return
+        try {
+            curboxPermissionRequest.launch(request)
+        } catch (e: ActivityNotFoundException) {
+            settingsViewModel.refreshCurbox()
+        }
+    }
+
+    /** Where a Quick Settings tile leads. */
+    enum class Destination { Hub, Focus }
+
+    companion object {
+        private const val ACTION_OPEN = "io.github.skavos.calmlauncher.action.OPEN"
+        private const val EXTRA_DESTINATION = "destination"
+
+        fun intent(context: Context, destination: Destination): Intent =
+            Intent(context, MainActivity::class.java)
+                .setAction(ACTION_OPEN)
+                .putExtra(EXTRA_DESTINATION, destination.name)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
     private fun refreshSystemStatus() {
@@ -216,6 +263,10 @@ class MainActivity : ComponentActivity() {
 
 private const val MAX_BACKUP_BYTES = 1 shl 20
 
+/** [serial] makes a repeated tap on the same tile a new request. */
+@Immutable
+data class OpenRequest(val destination: MainActivity.Destination, val serial: Int)
+
 @Immutable
 data class SystemStatus(
     val isDefaultHome: Boolean = true,
@@ -231,6 +282,8 @@ private fun CalmApp(
     container: AppContainer,
     systemStatus: SystemStatus,
     homeIntents: Int,
+    openRequest: OpenRequest?,
+    onConnectCurbox: () -> Unit,
     onSetDefaultHome: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
@@ -242,17 +295,31 @@ private fun CalmApp(
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
     var toolsFor by rememberSaveable { mutableStateOf<String?>(null) }
+    var settingsOnFocus by rememberSaveable { mutableStateOf(false) }
 
     val homeViewModel: HomeViewModel = viewModel(factory = container.viewModelFactory)
     val searchViewModel: SearchViewModel = viewModel(factory = container.viewModelFactory)
 
     fun goHome() {
         searchViewModel.clear()
+        settingsOnFocus = false
         screen = Screen.Home
     }
 
     // Pressing Home always returns to the home screen.
     LaunchedEffect(homeIntents) { goHome() }
+
+    // After the Home effect, so a tile tap that also started Calm wins.
+    LaunchedEffect(openRequest) {
+        when (openRequest?.destination) {
+            MainActivity.Destination.Hub -> screen = Screen.Hub
+            MainActivity.Destination.Focus -> {
+                settingsOnFocus = true
+                screen = Screen.Settings
+            }
+            null -> Unit
+        }
+    }
 
     when (screen) {
         Screen.Home -> {
@@ -276,7 +343,10 @@ private fun CalmApp(
                         null -> Unit
                     }
                 },
-                onLongPress = { screen = Screen.Settings },
+                onLongPress = {
+                    settingsOnFocus = false
+                    screen = Screen.Settings
+                },
                 onDoubleTap = { if (!homeViewModel.onDoubleTap()) onLockUnavailable() },
                 onSetDefaultHome = onSetDefaultHome,
             )
@@ -355,6 +425,13 @@ private fun CalmApp(
                 onSetBedtime = viewModel::setBedtime,
                 onSetWakeTime = viewModel::setWakeTime,
                 onToggleAlwaysAllowed = viewModel::toggleAlwaysAllowed,
+                startOnFocus = settingsOnFocus,
+                onOpenFocus = viewModel::refreshCurbox,
+                onStartFocus = viewModel::startFocus,
+                onStopFocus = viewModel::stopFocus,
+                onSetFocusMinutes = viewModel::setFocusMinutes,
+                onSelectCurboxGroup = viewModel::selectCurboxGroup,
+                onConnectCurbox = onConnectCurbox,
                 onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
                 onOpenAppInfo = onOpenAppInfo,
                 onExport = onExport,

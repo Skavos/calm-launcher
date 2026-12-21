@@ -15,6 +15,7 @@ object SettingsBackup {
     private const val FORMAT = "calm-settings"
     const val VERSION = 1
     private const val DAY = 24 * 60
+    private const val MAX_FOCUS_MINUTES = 24 * 60
 
     fun encode(settings: LauncherSettings): String {
         val json = JSONObject()
@@ -38,6 +39,9 @@ object SettingsBackup {
             .put("bedtimeMinute", settings.bedtimeMinute)
             .put("wakeMinute", settings.wakeMinute)
             .put("alwaysAllowedPackages", JSONArray(settings.alwaysAllowedPackages.sorted()))
+            .put("focusMinutes", settings.focusMinutes)
+            .put("curboxGroupId", settings.curboxGroupId ?: JSONObject.NULL)
+            .put("curboxGroupName", settings.curboxGroupName ?: JSONObject.NULL)
             .put("showScreenTime", settings.showScreenTime)
         return json.toString(2)
     }
@@ -70,9 +74,16 @@ object SettingsBackup {
                 ?: defaults.bedtimeMinute,
             wakeMinute = json.optInt("wakeMinute", defaults.wakeMinute).takeIf { it in 0 until DAY } ?: defaults.wakeMinute,
             alwaysAllowedPackages = json.optJSONArray("alwaysAllowedPackages").strings().toSet(),
+            focusMinutes = json.optInt("focusMinutes", defaults.focusMinutes).takeIf { it in 1..MAX_FOCUS_MINUTES }
+                ?: defaults.focusMinutes,
+            curboxGroupId = json.optStringOrNull("curboxGroupId"),
+            curboxGroupName = json.optStringOrNull("curboxGroupName"),
             showScreenTime = json.optBoolean("showScreenTime", defaults.showScreenTime),
         )
     }
+
+    private fun JSONObject.optStringOrNull(name: String): String? =
+        if (isNull(name)) null else optString(name, "").takeIf(String::isNotBlank)
 
     private fun JSONArray?.strings(): List<String> {
         if (this == null) return emptyList()

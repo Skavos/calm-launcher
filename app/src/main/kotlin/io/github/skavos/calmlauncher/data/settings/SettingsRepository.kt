@@ -33,6 +33,14 @@ interface SettingsRepository {
 
     suspend fun setAlwaysAllowed(packageName: String, allowed: Boolean)
 
+    suspend fun setFocusMinutes(minutes: Int)
+
+    /** The Curbox focus group a session also starts; null for Calm alone. */
+    suspend fun setCurboxGroup(id: String?, name: String?)
+
+    /** End of the running focus session in epoch millis; 0 ends it. */
+    suspend fun setFocusUntil(epochMillis: Long)
+
     /** Replaces everything at once (backup import). */
     suspend fun replaceAll(settings: LauncherSettings)
 }

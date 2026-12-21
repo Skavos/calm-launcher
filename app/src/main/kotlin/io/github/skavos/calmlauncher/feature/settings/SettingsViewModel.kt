@@ -6,15 +6,25 @@ import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppEntry
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
+import io.github.skavos.calmlauncher.data.focus.CurboxGroup
+import io.github.skavos.calmlauncher.data.focus.CurboxStatus
+import io.github.skavos.calmlauncher.data.focus.FocusPlan
+import io.github.skavos.calmlauncher.data.focus.FocusRepository
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import io.github.skavos.calmlauncher.data.rest.NightRest
 import io.github.skavos.calmlauncher.data.settings.Favorites
+import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.settings.SettingsBackup
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -23,12 +33,24 @@ import kotlinx.coroutines.sync.withLock
 class SettingsViewModel(
     private val apps: AppsRepository,
     private val settings: SettingsRepository,
+    private val focus: FocusRepository? = null,
+    private val launchFocus: suspend () -> Long = { 0L },
+    private val endFocus: suspend () -> Boolean = { true },
+    private val clock: () -> LocalDateTime = LocalDateTime::now,
+    private val zone: ZoneId = ZoneId.systemDefault(),
 ) : ViewModel() {
 
     private val editLock = Mutex()
+    private val stopRefused = MutableStateFlow(false)
 
     val uiState: StateFlow<SettingsUiState> =
-        combine(apps.apps, settings.settings) { appList, launcherSettings ->
+        combine(
+            apps.apps,
+            settings.settings,
+            focus?.focusUntil ?: flowOf(0L),
+            focus?.curboxStatus ?: flowOf(null),
+            stopRefused,
+        ) { appList, launcherSettings, focusEnd, curbox, refused ->
             val distracting = launcherSettings.distractingPackages
             // Distracting apps are invisible everywhere except the picker and a typed search.
             val visible = appList.filterNot { launcherSettings.isDistracting(it.key) }
@@ -81,6 +103,7 @@ class SettingsViewModel(
                 wakeMinute = launcherSettings.wakeMinute,
                 bedtimeLabel = NightRest.format(launcherSettings.bedtimeMinute),
                 wakeLabel = NightRest.format(launcherSettings.wakeMinute),
+                focus = focusUi(launcherSettings, focusEnd, curbox, refused),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SettingsUiState.Initial)
 
@@ -169,6 +192,59 @@ class SettingsViewModel(
                 settings.setAlwaysAllowed(packageName, !current)
             }
         }
+    }
+
+    /** The focus page opened (or Curbox's approval screen closed): ask Curbox again. */
+    fun refreshCurbox() {
+        val repository = focus ?: return
+        viewModelScope.launch {
+            repository.refreshCurboxStatus()
+            repository.refresh()
+        }
+    }
+
+    fun startFocus() {
+        stopRefused.value = false
+        viewModelScope.launch { launchFocus() }
+    }
+
+    fun stopFocus() {
+        viewModelScope.launch { stopRefused.value = !endFocus() }
+    }
+
+    fun setFocusMinutes(minutes: Int) {
+        viewModelScope.launch { settings.setFocusMinutes(minutes) }
+    }
+
+    /** null: focus runs in Calm alone. */
+    fun selectCurboxGroup(group: CurboxGroup?) {
+        viewModelScope.launch { settings.setCurboxGroup(group?.id, group?.name) }
+    }
+
+    private fun focusUi(s: LauncherSettings, focusEnd: Long, curbox: CurboxStatus?, refused: Boolean): FocusUi {
+        val now = clock()
+        val end = LocalDateTime.ofInstant(Instant.ofEpochMilli(focusEnd), zone)
+        val minuteOfDay = now.hour * 60 + now.minute
+        return FocusUi(
+            minutes = s.focusMinutes,
+            minuteChoices = (LauncherSettings.FOCUS_MINUTE_CHOICES + s.focusMinutes).distinct().sorted(),
+            runningUntil = if (end.isAfter(now)) NightRest.format(end.hour * 60 + end.minute) else null,
+            overnightUntil = if (FocusPlan.isOvernight(minuteOfDay, s)) {
+                NightRest.format(s.wakeMinute + NightRest.MORNING_MINUTES)
+            } else {
+                null
+            },
+            curbox = when (curbox) {
+                null -> CurboxState.Unknown
+                CurboxStatus.NotInstalled -> CurboxState.NotInstalled
+                CurboxStatus.NotAllowed -> CurboxState.NotAllowed
+                is CurboxStatus.Ready -> CurboxState.Ready
+            },
+            curboxGroups = (curbox as? CurboxStatus.Ready)?.groups.orEmpty(),
+            curboxGroupId = s.curboxGroupId,
+            curboxGroupName = s.curboxGroupName,
+            stopRefused = refused,
+        )
     }
 
     fun setSwipeTarget(direction: SwipeDirection, key: AppKey?) {

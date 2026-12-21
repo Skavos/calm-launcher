@@ -23,6 +23,12 @@ class GateGrace(
         return false
     }
 
+    /** A focus session begins: earlier "Trotzdem öffnen" no longer counts. */
+    @Synchronized
+    fun clear() {
+        allowedUntil.clear()
+    }
+
     companion object {
         const val DEFAULT_GRACE_MILLIS = 5 * 60_000L
     }

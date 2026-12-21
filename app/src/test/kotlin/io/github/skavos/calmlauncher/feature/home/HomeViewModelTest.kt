@@ -17,6 +17,8 @@ import io.github.skavos.calmlauncher.testing.MainDispatcherRule
 import io.github.skavos.calmlauncher.testing.app
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneOffset
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -42,8 +44,12 @@ class HomeViewModelTest {
     private val opener = FakeAppOpener(distracting = setOf(tasks.key.packageName))
     private val usage = FakeUsageRepository()
 
+    private val focusUntil = MutableStateFlow(0L)
+
     private fun viewModel(settings: LauncherSettings, at: LocalDateTime = LocalDateTime.of(2026, 12, 21, 7, 42)) =
         HomeViewModel(
+            focusUntil = focusUntil,
+            zone = ZoneOffset.UTC,
             apps = apps,
             settings = FakeSettingsRepository(settings),
             opener = opener,
@@ -180,5 +186,19 @@ class HomeViewModelTest {
         val day = viewModel(night, at = LocalDateTime.of(2026, 12, 21, 12, 0))
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { day.uiState.collect {} }
         assertNull(day.uiState.value.restLine)
+    }
+
+    @Test
+    fun `a running focus session replaces the nachtruhe line`() = runTest {
+        val at = LocalDateTime.of(2026, 12, 21, 22, 35)
+        focusUntil.value = at.plusMinutes(25).toInstant(ZoneOffset.UTC).toEpochMilli()
+        val night = LauncherSettings(nightRestEnabled = true)
+        val vm = viewModel(night, at = at)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        assertEquals("23:00", vm.uiState.value.focusUntil)
+
+        focusUntil.value = at.minusMinutes(1).toInstant(ZoneOffset.UTC).toEpochMilli()
+        assertNull(vm.uiState.value.focusUntil)
+        assertEquals(RestPhase.WindDown, vm.uiState.value.restLine?.phase)
     }
 }

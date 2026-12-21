@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -29,6 +30,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -37,6 +40,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,6 +59,7 @@ import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.focus.CurboxGroup
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
 
 /** What the system currently allows; only missing items are shown under "Noch einrichten". */
@@ -66,12 +71,12 @@ data class SetupStatus(
     val hasNotificationAccess: Boolean = true,
 )
 
-private enum class SettingsPage { Main, Favorites, Gestures, Distracting, Collect, More, Hidden, Night, NightAllowed }
+private enum class SettingsPage { Main, Favorites, Gestures, Distracting, Collect, More, Hidden, Night, NightAllowed, Focus }
 
 private enum class TimeField { Bedtime, Wake }
 
 /**
- * Settings, kept small on purpose: seven entries on the main page, details one level deeper.
+ * Settings, kept small on purpose: eight entries on the main page, details one level deeper.
  * Missing permissions appear on top as plain-language tasks and disappear once done.
  */
 @Composable
@@ -89,6 +94,12 @@ fun SettingsScreen(
     onSetBedtime: (Int) -> Unit,
     onSetWakeTime: (Int) -> Unit,
     onToggleAlwaysAllowed: (String) -> Unit,
+    onOpenFocus: () -> Unit,
+    onStartFocus: () -> Unit,
+    onStopFocus: () -> Unit,
+    onSetFocusMinutes: (Int) -> Unit,
+    onSelectCurboxGroup: (CurboxGroup?) -> Unit,
+    onConnectCurbox: () -> Unit,
     onSetDefaultHome: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
@@ -98,8 +109,12 @@ fun SettingsScreen(
     onImport: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Opened from the "Fokus" tile while a session runs. */
+    startOnFocus: Boolean = false,
 ) {
-    var page by rememberSaveable { mutableStateOf(SettingsPage.Main) }
+    var page by rememberSaveable { mutableStateOf(if (startOnFocus) SettingsPage.Focus else SettingsPage.Main) }
+    // Curbox may have been installed, allowed or changed since the last visit.
+    LaunchedEffect(page == SettingsPage.Focus) { if (page == SettingsPage.Focus) onOpenFocus() }
     var picking by rememberSaveable { mutableStateOf<SwipeDirection?>(null) }
     var pickingTime by rememberSaveable { mutableStateOf<TimeField?>(null) }
     val toMain = { page = SettingsPage.Main }
@@ -276,6 +291,17 @@ fun SettingsScreen(
             modifier = modifier,
         )
 
+        SettingsPage.Focus -> FocusPage(
+            focus = state.focus,
+            onStart = onStartFocus,
+            onStop = onStopFocus,
+            onSetMinutes = onSetFocusMinutes,
+            onSelectGroup = onSelectCurboxGroup,
+            onConnectCurbox = onConnectCurbox,
+            onBack = toMain,
+            modifier = modifier,
+        )
+
         SettingsPage.Hidden -> SettingsList(modifier) {
             item { Header(stringResource(R.string.settings_hidden), onBack = toMain) }
             item { MutedText(stringResource(R.string.settings_hidden_hint)) }
@@ -432,6 +458,19 @@ private fun MainPage(
         }
         item {
             ValueRow(
+                title = stringResource(R.string.settings_focus),
+                value = when {
+                    state.focus.runningUntil != null -> stringResource(R.string.settings_focus_running, state.focus.runningUntil)
+                    state.focus.curboxGroupId != null ->
+                        stringResource(R.string.settings_focus_summary_curbox, state.focus.minutes)
+                    else -> stringResource(R.string.settings_focus_summary, state.focus.minutes)
+                },
+                onClick = { onOpen(SettingsPage.Focus) },
+                showChevron = true,
+            )
+        }
+        item {
+            ValueRow(
                 title = stringResource(R.string.settings_night),
                 value = if (state.nightRestEnabled) {
                     stringResource(R.string.settings_night_summary, state.bedtimeLabel, state.wakeLabel)
@@ -450,6 +489,108 @@ private fun MainPage(
                 showChevron = true,
             )
         }
+    }
+}
+
+@Composable
+private fun FocusPage(
+    focus: FocusUi,
+    onStart: () -> Unit,
+    onStop: () -> Unit,
+    onSetMinutes: (Int) -> Unit,
+    onSelectGroup: (CurboxGroup?) -> Unit,
+    onConnectCurbox: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SettingsList(modifier) {
+        item { Header(stringResource(R.string.settings_focus), onBack = onBack) }
+        if (focus.runningUntil != null) {
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_focus_running, focus.runningUntil),
+                    value = stringResource(R.string.settings_focus_stop),
+                    onClick = onStop,
+                )
+            }
+            if (focus.stopRefused) item { MutedText(stringResource(R.string.settings_focus_stop_refused)) }
+        } else {
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_focus_start),
+                    value = focus.overnightUntil?.let { stringResource(R.string.settings_focus_start_overnight, it) }
+                        ?: stringResource(R.string.settings_focus_summary, focus.minutes),
+                    onClick = onStart,
+                )
+            }
+        }
+        sectionTitle { stringResource(R.string.settings_focus_length) }
+        items(focus.minuteChoices, key = { "focus-$it" }) { minutes ->
+            RadioRow(
+                label = stringResource(R.string.settings_focus_summary, minutes),
+                selected = minutes == focus.minutes,
+                onSelect = { onSetMinutes(minutes) },
+            )
+        }
+        sectionTitle { stringResource(R.string.settings_focus_curbox) }
+        when (focus.curbox) {
+            CurboxState.Unknown -> Unit
+            CurboxState.NotInstalled -> item { MutedText(stringResource(R.string.settings_focus_curbox_missing)) }
+            CurboxState.NotAllowed -> item {
+                ValueRow(
+                    title = stringResource(R.string.settings_focus_curbox_connect),
+                    value = stringResource(R.string.settings_focus_curbox_connect_hint),
+                    onClick = onConnectCurbox,
+                )
+            }
+            CurboxState.Ready -> {
+                item {
+                    RadioRow(
+                        label = stringResource(R.string.settings_focus_curbox_none),
+                        selected = focus.curboxGroupId == null,
+                        onSelect = { onSelectGroup(null) },
+                    )
+                }
+                items(focus.curboxGroups, key = { "curbox-${it.id}" }) { group ->
+                    RadioRow(
+                        label = group.name,
+                        selected = group.id == focus.curboxGroupId,
+                        onSelect = { onSelectGroup(group) },
+                    )
+                }
+                if (focus.curboxGroups.isEmpty()) item { MutedText(stringResource(R.string.settings_focus_curbox_no_groups)) }
+            }
+        }
+        item { MutedText(stringResource(R.string.settings_focus_hint)) }
+    }
+}
+
+@Composable
+private fun RadioRow(label: String, selected: Boolean, onSelect: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimens.RowHeight)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .padding(start = Dimens.EdgeMargin, end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        RadioButton(
+            selected = selected,
+            onClick = null, // the whole row is the touch target
+            colors = RadioButtonDefaults.colors(
+                selectedColor = MaterialTheme.colorScheme.onBackground,
+                unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
+        )
     }
 }
 
@@ -852,6 +993,12 @@ private fun SettingsScreenPreview() {
             onSetBedtime = {},
             onSetWakeTime = {},
             onToggleAlwaysAllowed = {},
+            onOpenFocus = {},
+            onStartFocus = {},
+            onStopFocus = {},
+            onSetFocusMinutes = {},
+            onSelectCurboxGroup = {},
+            onConnectCurbox = {},
             onSetShowScreenTime = {},
             onSetDefaultHome = {},
             onOpenAccessibilitySettings = {},

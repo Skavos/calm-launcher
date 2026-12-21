@@ -39,9 +39,12 @@ class GateViewModel(
                 _state.update { it.copy(usageToday = DurationFormat.format(snapshot.millisFor(packageName))) }
             }
         }
-        viewModelScope.launch {
-            delay(pauseMillis)
-            _state.update { it.copy(canProceed = true) }
+        // During focus there is no way through: only "Zurück zum Alltag".
+        if (reason != GateReason.Focus) {
+            viewModelScope.launch {
+                delay(pauseMillis)
+                _state.update { it.copy(canProceed = true) }
+            }
         }
     }
 

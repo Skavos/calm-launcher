@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
@@ -36,6 +37,10 @@ class DataStoreSettingsRepository(
                 bedtimeMinute = prefs[BEDTIME]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_BEDTIME,
                 wakeMinute = prefs[WAKE]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_WAKE,
                 alwaysAllowedPackages = prefs[ALWAYS_ALLOWED].orEmpty(),
+                focusMinutes = prefs[FOCUS_MINUTES]?.takeIf { it > 0 } ?: LauncherSettings.DEFAULT_FOCUS_MINUTES,
+                curboxGroupId = prefs[CURBOX_GROUP_ID],
+                curboxGroupName = prefs[CURBOX_GROUP_NAME],
+                focusUntil = prefs[FOCUS_UNTIL] ?: 0L,
             )
         }
         .distinctUntilChanged()
@@ -113,9 +118,33 @@ class DataStoreSettingsRepository(
         }
     }
 
+    override suspend fun setFocusMinutes(minutes: Int) {
+        require(minutes > 0)
+        dataStore.edit { it[FOCUS_MINUTES] = minutes }
+    }
+
+    override suspend fun setCurboxGroup(id: String?, name: String?) {
+        dataStore.edit { prefs ->
+            if (id == null) {
+                prefs.remove(CURBOX_GROUP_ID)
+                prefs.remove(CURBOX_GROUP_NAME)
+            } else {
+                prefs[CURBOX_GROUP_ID] = id
+                if (name == null) prefs.remove(CURBOX_GROUP_NAME) else prefs[CURBOX_GROUP_NAME] = name
+            }
+        }
+    }
+
+    override suspend fun setFocusUntil(epochMillis: Long) {
+        dataStore.edit { it[FOCUS_UNTIL] = epochMillis }
+    }
+
     override suspend fun replaceAll(settings: LauncherSettings) {
         dataStore.edit { prefs ->
+            // A running focus session is no setting: an import must not end it.
+            val focusUntil = prefs[FOCUS_UNTIL]
             prefs.clear()
+            focusUntil?.let { prefs[FOCUS_UNTIL] = it }
             prefs[FAVORITES] = SettingsCodec.encodeKeys(settings.favorites)
             settings.swipeLeft?.let { prefs[SWIPE_LEFT] = it.value }
             settings.swipeRight?.let { prefs[SWIPE_RIGHT] = it.value }
@@ -128,6 +157,9 @@ class DataStoreSettingsRepository(
             prefs[BEDTIME] = settings.bedtimeMinute
             prefs[WAKE] = settings.wakeMinute
             prefs[ALWAYS_ALLOWED] = settings.alwaysAllowedPackages
+            prefs[FOCUS_MINUTES] = settings.focusMinutes
+            settings.curboxGroupId?.let { prefs[CURBOX_GROUP_ID] = it }
+            settings.curboxGroupName?.let { prefs[CURBOX_GROUP_NAME] = it }
         }
     }
 
@@ -144,6 +176,10 @@ class DataStoreSettingsRepository(
         val BEDTIME = intPreferencesKey("bedtime_minute")
         val WAKE = intPreferencesKey("wake_minute")
         val ALWAYS_ALLOWED = stringSetPreferencesKey("always_allowed_packages")
+        val FOCUS_MINUTES = intPreferencesKey("focus_minutes")
+        val CURBOX_GROUP_ID = stringPreferencesKey("curbox_group_id")
+        val CURBOX_GROUP_NAME = stringPreferencesKey("curbox_group_name")
+        val FOCUS_UNTIL = longPreferencesKey("focus_until")
         const val DAY = 24 * 60
     }
 }

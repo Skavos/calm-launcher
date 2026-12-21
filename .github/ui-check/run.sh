@@ -268,9 +268,53 @@ home
 open_search
 adb shell input text "ben"
 shot 20-search-ben
-tap_text "Gesammelte Benachrichtigungen"
+tap_text "Benachrichtigungen"
+wait_text "Gesammelte Benachrichtigungen" 10
 shot 21-hub
 back
+
+log "Focus: settings page, start, home line, pause without a way through"
+FOCUS_TILE="$PKG/io.github.skavos.calmlauncher.feature.focus.FocusTileService"
+HUB_TILE="$PKG/io.github.skavos.calmlauncher.feature.hub.HubTileService"
+home
+long_press 540 1000
+tap_text "Fokus"
+shot 22-focus-page
+tap_text "Jetzt starten"
+wait_text "Läuft bis" 10 prefix
+shot 23-focus-running
+back
+tap_text "Fertig"
+wait_text "Fokus bis" 10 prefix
+shot 24-home-focus
+open_search
+tap_field
+adb shell input text "chr"
+adb shell input keyevent KEYCODE_ENTER
+wait_text "Fokuszeit." 10
+sleep 7
+shot 25-gate-focus 0
+has_text "Trotzdem öffnen" && problem "'Trotzdem öffnen' offered during focus"
+tap_text "Zurück zum Alltag"
+home
+
+log "Quick Settings tiles"
+adb shell cmd statusbar add-tile "$FOCUS_TILE"
+adb shell cmd statusbar add-tile "$HUB_TILE"
+adb shell cmd statusbar expand-settings
+sleep 2
+shot 26-quick-settings
+adb shell cmd statusbar collapse
+sleep 1
+adb shell cmd statusbar click-tile "$HUB_TILE"
+wait_text "Gesammelte Benachrichtigungen" 10 && shot 27-hub-from-tile
+home
+# During focus the tile leads to the focus settings, where it can be ended deliberately.
+adb shell cmd statusbar click-tile "$FOCUS_TILE"
+tap_text "Früher beenden"
+wait_text "Jetzt starten" 10
+shot 28-focus-ended
+home
 
 log "Side swipe (right) opens the configured app"
 home

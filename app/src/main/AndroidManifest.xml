@@ -28,6 +28,13 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Curbox's on-device API (focus sessions); a local Binder service, no network. -->
+        <intent>
+            <action android:name="neth.iecal.curbox.api.BIND" />
+        </intent>
+        <intent>
+            <action android:name="neth.iecal.curbox.api.REQUEST_PERMISSION" />
+        </intent>
     </queries>
 
     <application
@@ -84,6 +91,31 @@
                 <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
             </intent-filter>
         </activity>
+
+        <!--
+            Quick Settings tiles: "Fokus" starts a focus session with one tap, "Gesammelt"
+            opens the silent notification hub. Both are added by the user in the shade's editor.
+        -->
+        <service
+            android:name=".feature.focus.FocusTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_focus"
+            android:label="@string/tile_focus"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".feature.hub.HubTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_hub"
+            android:label="@string/tile_hub"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <!--
             Optional silent notification hub. Notifications are kept in RAM only and only for

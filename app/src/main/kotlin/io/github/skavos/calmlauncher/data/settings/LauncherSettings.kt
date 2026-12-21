@@ -27,10 +27,20 @@ data class LauncherSettings(
     val wakeMinute: Int = DEFAULT_WAKE,
     /** Apps that never get the night pause (alarm, phone, music). */
     val alwaysAllowedPackages: Set<String> = emptySet(),
+    /** Length of a focus session started from the tile or the settings. */
+    val focusMinutes: Int = DEFAULT_FOCUS_MINUTES,
+    /** Curbox focus group that a session also starts; null = Calm alone. */
+    val curboxGroupId: String? = null,
+    /** Its name, kept for the settings summary without asking Curbox. */
+    val curboxGroupName: String? = null,
+    /** End of the running focus session (epoch millis); 0 = none. Not part of the backup. */
+    val focusUntil: Long = 0L,
 ) {
     companion object {
         const val DEFAULT_BEDTIME = 23 * 60
         const val DEFAULT_WAKE = 7 * 60
+        const val DEFAULT_FOCUS_MINUTES = 30
+        val FOCUS_MINUTE_CHOICES = listOf(25, 30, 50, 90)
     }
 
     /**
