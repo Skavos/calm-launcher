@@ -13,6 +13,7 @@ import io.github.skavos.calmlauncher.core.time.minuteTicks
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.apps.LauncherAppsRepository
 import io.github.skavos.calmlauncher.data.gate.AppOpener
+import io.github.skavos.calmlauncher.data.gate.EntryPass
 import io.github.skavos.calmlauncher.data.gate.GateGrace
 import io.github.skavos.calmlauncher.data.gate.GatingAppOpener
 import io.github.skavos.calmlauncher.data.notifications.NotificationHub
@@ -57,6 +58,9 @@ class AppContainer(context: Context) {
     /** In memory only: after a reboot or process death every distracting app is gated again. */
     val gateGrace = GateGrace(now = SystemClock::elapsedRealtime)
 
+    /** One-time pass for a web app opened from Calm (see [EntryPass]). */
+    val entryPass = EntryPass(now = SystemClock::elapsedRealtime)
+
     /** Read synchronously by the accessibility service on every window change. */
     private val distractingPackages: StateFlow<Set<String>> =
         settingsRepository.settings
@@ -84,6 +88,7 @@ class AppContainer(context: Context) {
         showGate = { key ->
             appContext.startActivity(GateActivity.intent(appContext, key.packageName, key, fromForeground = false))
         },
+        entryPass = entryPass,
     )
 
     val viewModelFactory: ViewModelProvider.Factory = viewModelFactory {

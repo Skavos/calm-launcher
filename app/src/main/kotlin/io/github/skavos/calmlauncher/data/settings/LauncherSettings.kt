@@ -21,6 +21,12 @@ data class LauncherSettings(
     /** Passive daily screen time under the date (needs usage access). */
     val showScreenTime: Boolean = true,
 ) {
+    /**
+     * Track 2 applies to apps. A web app belongs to the browser's package but is judged on its
+     * own: marking the browser distracting must not take Klarheit or Kilo with it.
+     */
+    fun isDistracting(app: AppKey): Boolean = !app.isShortcut && app.packageName in distractingPackages
+
     /** Apps whose notifications leave the shade for the silent hub. */
     val hubPackages: Set<String> get() = distractingPackages + collectedPackages
 

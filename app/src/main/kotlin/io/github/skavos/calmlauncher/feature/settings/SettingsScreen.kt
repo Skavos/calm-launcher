@@ -65,7 +65,7 @@ data class SetupStatus(
 private enum class SettingsPage { Main, Favorites, Gestures, Distracting, Collect, More, Hidden }
 
 /**
- * Settings, kept small on purpose: five entries on the main page, details one level deeper.
+ * Settings, kept small on purpose: six entries on the main page, details one level deeper.
  * Missing permissions appear on top as plain-language tasks and disappear once done.
  */
 @Composable
@@ -96,7 +96,6 @@ fun SettingsScreen(
     BackHandler {
         when {
             picking != null -> picking = null
-            page == SettingsPage.Hidden -> page = SettingsPage.More
             page != SettingsPage.Main -> page = SettingsPage.Main
             else -> onClose()
         }
@@ -193,18 +192,6 @@ fun SettingsScreen(
                     onCheckedChange = onSetShowScreenTime,
                 )
             }
-            item {
-                ValueRow(
-                    title = stringResource(R.string.settings_hidden),
-                    value = if (state.hiddenCount == 0) {
-                        stringResource(R.string.settings_none)
-                    } else {
-                        pluralStringResource(R.plurals.settings_hidden_summary, state.hiddenCount, state.hiddenCount)
-                    },
-                    onClick = { page = SettingsPage.Hidden },
-                    showChevron = true,
-                )
-            }
             sectionTitle { stringResource(R.string.settings_permissions) }
             item { PermissionRow(R.string.settings_perm_home, setup.isDefaultHome, onSetDefaultHome) }
             item {
@@ -232,13 +219,14 @@ fun SettingsScreen(
         }
 
         SettingsPage.Hidden -> SettingsList(modifier) {
-            item { Header(stringResource(R.string.settings_hidden), onBack = { page = SettingsPage.More }) }
+            item { Header(stringResource(R.string.settings_hidden), onBack = toMain) }
             item { MutedText(stringResource(R.string.settings_hidden_hint)) }
-            items(state.allApps, key = { "hidden-${it.key.value}" }) { row ->
+            items(state.hideableApps, key = { "hidden-${it.key.value}" }) { row ->
                 CheckRow(
                     label = row.displayLabel(),
                     checked = row.isHidden,
-                    enabled = true,
+                    // Distracting apps are hidden anyway; untick them under "Ablenkende Apps".
+                    enabled = !row.isDistracting,
                     onToggle = { onToggleHidden(row.key) },
                 )
             }
@@ -320,6 +308,18 @@ private fun MainPage(
                 title = stringResource(R.string.settings_distracting),
                 value = state.packages.filter { it.isChecked }.joinToString(", ") { it.label }.ifEmpty { none },
                 onClick = { onOpen(SettingsPage.Distracting) },
+                showChevron = true,
+            )
+        }
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_hidden),
+                value = if (state.hiddenCount == 0) {
+                    stringResource(R.string.settings_hidden_summary_none)
+                } else {
+                    pluralStringResource(R.plurals.settings_hidden_summary, state.hiddenCount, state.hiddenCount)
+                },
+                onClick = { onOpen(SettingsPage.Hidden) },
                 showChevron = true,
             )
         }

@@ -70,7 +70,8 @@
     <string name="settings_favorites">Favoriten</string>
     <string name="settings_none">Noch keine</string>
     <string name="settings_hidden">Ausgeblendete Apps</string>
-    <string name="settings_hidden_hint">Stehen nicht in der App-Liste. Über die Suche findest du sie weiterhin, ganz ohne Pause.</string>
+    <string name="settings_hidden_hint">Stehen nicht in der App-Liste; die Suche findet sie ab dem ersten Buchstaben, ohne Pause. Ablenkende Apps sind automatisch ausgeblendet (grau).</string>
+    <string name="settings_hidden_summary_none">Keine</string>
     <plurals name="settings_hidden_summary">
         <item quantity="one">%d App</item>
         <item quantity="other">%d Apps</item>
@@ -87,7 +88,7 @@
         <item quantity="other">Von ablenkenden Apps und %1$d weiteren</item>
     </plurals>
     <string name="settings_more">Mehr</string>
-    <string name="settings_more_summary">Ausgeblendete Apps, Bildschirmzeit, Sicherung</string>
+    <string name="settings_more_summary">Bildschirmzeit, Sicherung, Berechtigungen</string>
 
     <!-- Settings: favourites -->
     <string name="settings_favorites_hint">Am besten 4–5 Apps, die du bewusst nutzt. Die Reihenfolge bleibt so, wie du sie festlegst.</string>

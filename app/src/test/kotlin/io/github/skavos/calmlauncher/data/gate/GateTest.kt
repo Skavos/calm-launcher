@@ -1,5 +1,6 @@
 package io.github.skavos.calmlauncher.data.gate
 
+import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.testing.FakeAppsRepository
 import io.github.skavos.calmlauncher.testing.app
 import org.junit.Assert.assertEquals
@@ -57,5 +58,39 @@ class GateTest {
         grace.allow("social")
         opener.open(social.key)
         assertEquals(listOf(maps.key, social.key), apps.launched)
+    }
+
+    @Test
+    fun `a web app of a distracting browser opens directly, the browser itself still pauses`() {
+        val pass = EntryPass(now = { clock }, validMillis = 1_000)
+        val apps = FakeAppsRepository()
+        val gated = mutableListOf<AppKey>()
+        val opener = GatingAppOpener(apps, { it == "browser" }, grace, showGate = { gated += it }, entryPass = pass)
+        val gate = ForegroundGate({ it == "browser" }, grace, isTransient = { false }, entryPass = pass)
+        val webApp = AppKey.ofShortcut("browser", "klarheit", 0)
+        val browser = AppKey.of("browser", "Main", 0)
+
+        gate.onForeground("calm")
+        assertTrue(opener.open(webApp))
+        assertEquals(listOf(webApp), apps.launched)
+        assertFalse(gate.onForeground("browser")) // the web app window: let through once
+
+        gate.onForeground("calm")
+        assertTrue(gate.onForeground("browser")) // the pass is used up
+
+        opener.open(browser)
+        assertEquals(listOf(browser), gated)
+    }
+
+    @Test
+    fun `an unused entry pass expires`() {
+        val pass = EntryPass(now = { clock }, validMillis = 1_000)
+        pass.allow("browser")
+        clock = 1_000
+        assertFalse(pass.consume("browser"))
+        pass.allow("browser")
+        assertFalse(pass.consume("other"))
+        assertTrue(pass.consume("browser"))
+        assertFalse(pass.consume("browser"))
     }
 }

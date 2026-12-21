@@ -48,7 +48,8 @@ data class SearchUiState(
             favorites: List<AppKey> = emptyList(),
             hiddenApps: Set<AppKey> = emptySet(),
         ): SearchUiState {
-            val isDistracting = { app: AppEntry -> app.key.packageName in distractingPackages }
+            // Web apps never inherit their browser's flag (see LauncherSettings.isDistracting).
+            val isDistracting = { app: AppEntry -> !app.isShortcut && app.key.packageName in distractingPackages }
             val favoriteSet = favorites.toHashSet()
             fun AppEntry.toItem() = SearchItemUi(
                 key = key,

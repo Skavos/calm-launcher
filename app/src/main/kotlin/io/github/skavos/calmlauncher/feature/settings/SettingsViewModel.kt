@@ -30,7 +30,7 @@ class SettingsViewModel(
         combine(apps.apps, settings.settings) { appList, launcherSettings ->
             val distracting = launcherSettings.distractingPackages
             // Distracting apps are invisible everywhere except the picker and a typed search.
-            val visible = appList.filterNot { it.key.packageName in distracting }
+            val visible = appList.filterNot { launcherSettings.isDistracting(it.key) }
             val favorites = Favorites.resolve(launcherSettings.favorites, visible)
             val favoriteKeys = favorites.mapTo(HashSet()) { it.key }
             val hidden = launcherSettings.hiddenApps
@@ -64,6 +64,16 @@ class SettingsViewModel(
                 distractingCount = appList.mapTo(HashSet()) { it.key.packageName }.count { it in distracting },
                 showScreenTime = launcherSettings.showScreenTime,
                 hiddenCount = visible.count { it.key in hidden },
+                hideableApps = appList.map {
+                    val isDistracting = launcherSettings.isDistracting(it.key)
+                    AppRowUi(
+                        key = it.key,
+                        label = it.label,
+                        isWorkProfile = it.isWorkProfile,
+                        isHidden = isDistracting || it.key in hidden,
+                        isDistracting = isDistracting,
+                    )
+                },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SettingsUiState.Initial)
 
