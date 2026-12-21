@@ -42,6 +42,14 @@ android {
     }
 
     signingConfigs {
+        // Shared, non-secret debug key so CI-built debug APKs install over each other
+        // (a per-runner random debug key would force an uninstall on every update).
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (releaseKeystorePath != null) {
             create("release") {
                 storeFile = file(releaseKeystorePath)
