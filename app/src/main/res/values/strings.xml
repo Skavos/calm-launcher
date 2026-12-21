@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="de">
+    <string name="app_name">Calm</string>
+
+    <!-- Home -->
+    <string name="home_set_default">Als Startbildschirm festlegen</string>
+    <string name="home_no_favorites">Lange auf eine freie Stelle drücken, um Favoriten zu wählen.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_done">Fertig</string>
+    <string name="settings_default_home">Als Startbildschirm festlegen</string>
+    <string name="settings_favorites_title">Favoriten · %1$d/%2$d</string>
+    <string name="settings_favorites_empty">Noch keine Favoriten. Wähle unten bis zu %1$d Apps.</string>
+    <string name="settings_gestures_title">Gesten</string>
+    <string name="settings_swipe_right">Wisch nach rechts</string>
+    <string name="settings_swipe_left">Wisch nach links</string>
+    <string name="settings_swipe_none">Nichts</string>
+    <string name="settings_accessibility_title">Bedienungshilfe</string>
+    <string name="settings_accessibility_service">Calm-Dienst</string>
+    <string name="settings_accessibility_on">Aktiv</string>
+    <string name="settings_accessibility_off">Aus · zieht die Benachrichtigungen zuverlässig herunter</string>
+    <string name="settings_all_apps">Alle Apps</string>
+    <string name="app_label_work">%1$s · Arbeit</string>
+
+    <string name="action_move_up">Nach oben</string>
+    <string name="action_move_down">Nach unten</string>
+    <string name="action_remove">Entfernen</string>
+
+    <string name="accessibility_service_description">Erlaubt Calm, die Benachrichtigungsleiste herunterzuziehen. Calm liest dabei keine Bildschirminhalte.</string>
+</resources>

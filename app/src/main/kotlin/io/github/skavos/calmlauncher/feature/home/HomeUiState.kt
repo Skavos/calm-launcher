@@ -1,0 +1,33 @@
+package io.github.skavos.calmlauncher.feature.home
+
+import androidx.compose.runtime.Immutable
+import io.github.skavos.calmlauncher.core.designsystem.Palette
+import io.github.skavos.calmlauncher.data.apps.AppKey
+
+@Immutable
+data class FavoriteUi(
+    val key: AppKey,
+    val label: String,
+    val isWorkProfile: Boolean = false,
+)
+
+@Immutable
+data class HomeUiState(
+    val time: String,
+    val date: String,
+    /** Opaque ARGB of the circadian background. */
+    val backgroundArgb: Long,
+    val favorites: List<FavoriteUi>,
+    /** False until apps and settings have been read once (avoids flashing the empty hint). */
+    val isLoaded: Boolean,
+) {
+    companion object {
+        val Initial = HomeUiState(
+            time = "",
+            date = "",
+            backgroundArgb = Palette.BACKGROUND_NIGHT,
+            favorites = emptyList(),
+            isLoaded = false,
+        )
+    }
+}

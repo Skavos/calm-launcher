@@ -1,0 +1,93 @@
+package io.github.skavos.calmlauncher.feature.settings
+
+import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
+import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.settings.Favorites
+import io.github.skavos.calmlauncher.data.settings.LauncherSettings
+import io.github.skavos.calmlauncher.testing.FakeAppsRepository
+import io.github.skavos.calmlauncher.testing.FakeSettingsRepository
+import io.github.skavos.calmlauncher.testing.MainDispatcherRule
+import io.github.skavos.calmlauncher.testing.app
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class SettingsViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val calendar = app("Kalender")
+    private val camera = app("Kamera")
+    private val tasks = app("Tasks")
+    private val apps = FakeAppsRepository(listOf(calendar, camera, tasks))
+
+    @Test
+    fun `toggling adds in tap order and removes again`() = runTest {
+        val settings = FakeSettingsRepository()
+        val vm = SettingsViewModel(apps, settings)
+
+        vm.toggleFavorite(tasks.key)
+        vm.toggleFavorite(calendar.key)
+        assertEquals(listOf(tasks.key, calendar.key), settings.settings.value.favorites)
+
+        vm.toggleFavorite(tasks.key)
+        assertEquals(listOf(calendar.key), settings.settings.value.favorites)
+    }
+
+    @Test
+    fun `moving changes only the moved favourite's position`() = runTest {
+        val settings = FakeSettingsRepository(LauncherSettings(favorites = listOf(calendar.key, camera.key, tasks.key)))
+        val vm = SettingsViewModel(apps, settings)
+
+        vm.moveFavorite(tasks.key, -1)
+
+        assertEquals(listOf(calendar.key, tasks.key, camera.key), settings.settings.value.favorites)
+    }
+
+    @Test
+    fun `editing drops favourites of uninstalled apps`() = runTest {
+        val gone = AppKey("gone/X#0")
+        val settings = FakeSettingsRepository(LauncherSettings(favorites = listOf(gone, calendar.key)))
+        val vm = SettingsViewModel(apps, settings)
+
+        vm.toggleFavorite(camera.key)
+
+        assertEquals(listOf(calendar.key, camera.key), settings.settings.value.favorites)
+    }
+
+    @Test
+    fun `state marks favourites, labels swipe targets and caps additions`() = runTest {
+        val many = (1..Favorites.MAX).map { app("App $it") }
+        val allApps = FakeAppsRepository(many + tasks)
+        val settings = FakeSettingsRepository(
+            LauncherSettings(favorites = many.map { it.key }, swipeRight = tasks.key),
+        )
+        val vm = SettingsViewModel(allApps, settings)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        val state = vm.uiState.value
+        assertEquals(Favorites.MAX, state.favorites.size)
+        assertFalse(state.canAddFavorite)
+        assertTrue(state.allApps.first { it.key == many.first().key }.isFavorite)
+        assertEquals("Tasks", state.swipeRightLabel)
+        assertEquals(null, state.swipeLeftLabel)
+    }
+
+    @Test
+    fun `swipe targets can be set and cleared`() = runTest {
+        val settings = FakeSettingsRepository()
+        val vm = SettingsViewModel(apps, settings)
+
+        vm.setSwipeTarget(SwipeDirection.Left, calendar.key)
+        assertEquals(calendar.key, settings.settings.value.swipeLeft)
+
+        vm.setSwipeTarget(SwipeDirection.Left, null)
+        assertEquals(null, settings.settings.value.swipeLeft)
+    }
+}
