@@ -104,7 +104,7 @@ MVGO, PayByPhone, Tankerkönig² und My BMW.
 ### Ablenkende Apps (der Kern)
 
 Markierte Apps verschwinden vom Startbildschirm und aus der A–Z-Liste. Du erreichst sie nur,
-indem du mindestens drei Buchstaben tippst. Dann kommt die 6-Sekunden-Atempause:
+indem du mindestens drei Buchstaben tippst. Dann kommt die Atempause, genau ein Atemzug (etwa 10 Sekunden):
 „Zurück zum Alltag“ geht sofort, „Trotzdem öffnen“ erst nach dem Atemzug. Danach hast du
 5 Minuten Ruhe vor der nächsten Pause für dieselbe App.
 
@@ -131,8 +131,9 @@ Hier nimmst du weitere Apps auf, deren Benachrichtigungen nicht stören sollen, 
 verloren gehen dürfen, z. B. PayPal-Werbung, Spotify oder Shopping-Apps. Anrufe, Wecker,
 Navigation und laufende Medien bleiben **immer** sichtbar.
 
-- Die Sammlung öffnest du, indem du in der Suche **„Ben“** tippst.
-- Oder du legst sie auf eine Wischgeste.
+- Am besten über die Taste **„Gesammelt“** oben in der Leiste (siehe unten):
+  Dort suchst du Benachrichtigungen sowieso, und der Startbildschirm bleibt frei von Reizen.
+- Oder in der Suche **„Ben“** tippen, oder auf eine Wischgeste legen.
 - Es gibt keinen Zähler und kein Badge.
 - Die Sammlung liegt nur im Arbeitsspeicher; nach einem Neustart ist sie leer.
 
@@ -159,6 +160,31 @@ die Suche findet sie aber schon ab dem ersten Buchstaben und ohne Pause. Ideal f
 du selten brauchst (Einstellungen, Behörden-Apps) und für Apps, die du nur bewusst öffnen
 willst, etwa WhatsApp. Übersicht, Auswahl und Zurückholen: **Einstellungen → Ausgeblendete Apps**.
 Ablenkende Apps stehen dort automatisch mit Haken (ausgegraut): Sie sind ohnehin ausgeblendet.
+
+### Fokus
+
+**Einstellungen → Fokus:** Dauer wählen (25, 30, 50 oder 90 Min.) und optional eine
+**Curbox-Gruppe**. Während des Fokus öffnen sich ablenkende Apps nicht, auch nicht nach der
+Atempause; auf dem Startbildschirm steht „Fokus bis 14:30“. Mit Curbox sperrt Curbox
+zusätzlich die Apps, Websites und Shorts dieser Gruppe.
+
+- **Mit Curbox verbinden:** Einmal tippen, Curbox fragt nach deiner Erlaubnis. Danach die
+  Gruppe auswählen (in Curbox unter Fokus angelegt, siehe Abschnitt 10).
+- **Über Nacht:** Mit Nachtruhe läuft ein Fokus, den du abends oder nachts startest, bis eine
+  halbe Stunde nach dem Aufstehen. Ein Tipp vor dem Schlafen hält bis zum Morgen.
+- **Früher beenden** geht nur hier; ein Tipp auf die laufende Taste führt hierher. Mit
+  Curbox geht es nur, wenn die Gruppe das erlaubt.
+
+### Tasten oben in der Leiste
+
+Calm bringt zwei eigene Tasten für die Leiste mit, die du von oben herunterziehst (dort, wo
+auch WLAN und Taschenlampe sind). Am einfachsten: **Einstellungen → Fokus → „Als Taste oben
+in die Leiste“** (und genauso unter **Benachrichtigungen sammeln**). Android fragt dann
+selbst, ob die Taste dazu soll. Ist sie drin, verschwindet die Zeile. Samsung legt sie oft
+ans Ende; mit dem **Stift** ziehst du sie nach vorn.
+
+- **Fokus:** ein Tipp startet den Fokus. Läuft er schon, zeigt die Taste „bis 14:30“.
+- **Gesammelt:** öffnet die gesammelten Benachrichtigungen. Ohne Zähler, mit Absicht.
 
 ### Nachtruhe
 
@@ -190,25 +216,11 @@ brauchst du nur bei einem Handywechsel; neu einrichten dauert sonst etwa 3 Minut
   Wenn dich das stört: aus lassen.
 - **Augenkomfortschutz: an**, **Always On Display: aus**.
 
-### Modus „Arbeit“ oder „Fokus“ (falls du feste Fokuszeiten hast)
+### Weitere Modi und Routinen: nicht nötig
 
-- Nicht stören mit erlaubten Apps: Telefon, Kalender, Klarheit.
-- Optional Graustufen.
-- Auslöser: Uhrzeit oder Ort, z. B. Büro, Bibliothek.
-
-### Routine „Ablenkung in Grau“ (optional, nur wenn dich Graustufen nicht stören)
-
-- **Wenn:** *App geöffnet* → dieselben Apps, die du in Calm als ablenkend markiert hast.
-- **Dann:** *Graustufen ein*. Findest du die Aktion nicht, tippe im Aktionsmenü
-  „Graustufen“ in die Suche; sie steckt meist unter „Anzeige“ oder „Bedienungshilfen“.
-- Beim Verlassen der App stellt One UI die Farbe automatisch wieder her.
-- So wirken die Atempause und die farblose App zusammen.
-
-### Routine „Morgen ohne Feed“ (optional)
-
-- **Wenn:** Uhrzeit 6:30–8:00.
-- **Dann:** Graustufen bleiben an und Nicht stören bleibt an.
-- Die erste Stunde gehört dir, nicht den Apps.
+Fokuszeiten, ruhige Morgen und Bremsen vor Apps übernimmt Calm (Fokus, Nachtruhe, Atempause).
+Ein zusätzlicher Samsung-Modus dafür würde dieselbe Aufgabe doppelt erledigen. Ein System pro
+Aufgabe ist leichter zu durchschauen und hält länger.
 
 ---
 
@@ -269,7 +281,65 @@ brauchst du nur bei einem Handywechsel; neu einrichten dauert sonst etwa 3 Minut
   **Fossify Calendar** (offline, Open Source, sehr schlicht).
 - **Aufgaben:** **Klarheit** passt perfekt als Linkswisch. Bitte als echte App installieren,
   siehe oben.
-- **Browser:** Firefox als ablenkend markieren. Für Recherche bewusst über die Suche öffnen.
+- **Browser:** Firefox **nicht** als ablenkend markieren, sonst bremst Calm jede Recherche.
+  YouTube und Shorts regeln LeechBlock NG (Verzögerung für youtube.com) und Curbox (Shorts).
+  Web-Apps wie Klarheit und Kilo sind davon ohnehin unabhängig.
 - **Dateien, Rechner, Galerie:** keine Favoriten nötig. Die Suche findet sie mit wenigen
   Buchstaben, z. B. „tas“ → Taschenrechner. Einfache Rechnungen gehen direkt in der Suche,
   z. B. „12,5*3“.
+
+---
+
+## 10. Curbox richtig einstellen
+
+**Arbeitsteilung – jede Aufgabe genau ein Werkzeug:**
+
+| Aufgabe | Werkzeug |
+|---|---|
+| Startbildschirm, Favoriten, Gesten, Suche | Calm |
+| Pause vor ablenkenden Apps | Calm |
+| Benachrichtigungen still sammeln | Calm |
+| Nachtruhe und ruhiger Morgen | Calm |
+| Fokuszeit starten (Taste oben in der Leiste) | Calm – startet die Curbox-Gruppe mit |
+| Shorts und Reels *in* Apps | Curbox |
+| Einzelne Websites | Curbox (Stichwörter), YouTube-Countdown: LeechBlock NG |
+| Hart sperren während des Fokus | Curbox-Fokus-Gruppe |
+| Nicht stören nachts | Samsung-Modus „Schlafen“ |
+
+Zwei Pausen hintereinander nerven und gewöhnen dich nur daran, wegzutippen. Wird eine App
+trotz Calms Pause zum Problem, wandert sie eine Stufe nach oben: in Calm nicht mehr ablenkend,
+in Curbox ein Limit oder eine Sperre.
+
+**Smarte Gruppen** (Curbox schaut sich deine Nutzung an und schlägt Regeln vor):
+
+| Vorschlag | Empfehlung | Warum |
+|---|---|---|
+| Videos / Soziale Medien (Tageslimit) | **Erst mal überspringen** | Diese Apps bremst schon Calm. Erst wenn eine App trotz Pause zu viel Zeit frisst: in Calm „nicht ablenkend“ und hier ein Limit – die nächste Stufe, nie beides. |
+| Nächster Schritt (Limit senken) | Übernehmen, sobald du ein Limit nutzt | Wird nur angeboten, wenn du das Limit fast immer gehalten hast. |
+| Pause vor dem Öffnen | **Überspringen** | Macht Calm schon. Doppelt = Gewöhnung. |
+| Schlafenszeit / Ruhige Morgen | **Überspringen** | Macht Calms Nachtruhe. Willst du nachts hart sperren: vor dem Schlafen die Fokus-Taste tippen – der Fokus läuft bis eine halbe Stunde nach dem Aufstehen und startet deine Curbox-Gruppe mit. |
+| Graue Bildschirme | Überspringen | Du magst Graustufen nicht. |
+| Ruhige Nächte („Nicht stören“) | Überspringen | Macht der Samsung-Modus „Schlafen“ (Abschnitt 6). Ein System reicht. |
+| Benachrichtigungen gebündelt | Überspringen | Calm sammelt still; du schaust, wann *du* willst. Wenn doch: nie dieselbe App in beiden. |
+
+**Weitere Einstellungen in Curbox:**
+
+- **Kurzvideos → „Reels und Shorts ausblenden“: an.** Der größte einzelne Hebel: endlose
+  Feeds mit zufälliger Belohnung sind das Muster, das am stärksten festhält.
+- **Stichwörter und Webseiten:** `youtube.com/shorts` und `m.youtube.com/shorts` sperren; das
+  wirkt in jedem Browser. Die Verzögerung für ganz youtube.com bleibt bei LeechBlock NG in
+  Firefox. Eine Seite nur in einem Werkzeug regeln.
+- **Fokus-Gruppe für Calm anlegen** (Curbox → Fokus): z. B. „Fokus“ mit Firefox, WhatsApp,
+  Thunderbird und deinen ablenkenden Apps (Klarheit und Kilo laufen in Firefox – brauchst du
+  sie im Fokus, lass Firefox draußen und sperr stattdessen youtube.com in der Gruppe). **„Früher aufhören erlauben“** in der ersten Woche an lassen,
+  danach aus: Eine Selbstverpflichtung wirkt am besten, wenn du sie freiwillig und mit etwas
+  Erfahrung gewählt hast. Dann in Calm unter Fokus verbinden und die Gruppe auswählen.
+- **Warnbildschirm → „Dein Grund“** für die Limit-Gruppen: Wenn das Limit erreicht ist, einen
+  Grund eintippen (ab etwa 10 Buchstaben). Das macht aus dem Reflex eine bewusste Absicht.
+- **Manipulationsschutz → Verzögerung: an (z. B. 10 Min.).** Lockerere Regeln gelten dann erst
+  später, strengere sofort. Abends entscheidet ein anderes „Ich“ als morgens; die Wartezeit
+  schützt die Regeln vor einem müden Moment. Den Deinstallationsschutz brauchst du nicht.
+- **Schutz (Dienstschutz): an**, und in den Android-Einstellungen für Curbox *und* Calm den
+  Akku auf **„Nicht eingeschränkt“** stellen. Samsung beendet sonst gern Hintergrunddienste.
+- Kurzvideozähler, Graustufen, Auto „Nicht stören“, Pomodoro: aus bzw. nach Geschmack.
+

@@ -1,6 +1,7 @@
 package io.github.skavos.calmlauncher.feature.gate
 
 import io.github.skavos.calmlauncher.data.gate.GateGrace
+import io.github.skavos.calmlauncher.data.gate.GateReason
 import io.github.skavos.calmlauncher.data.usage.UsageSnapshot
 import io.github.skavos.calmlauncher.testing.FakeUsageRepository
 import io.github.skavos.calmlauncher.testing.MainDispatcherRule
@@ -56,5 +57,15 @@ class GateViewModelTest {
         runCurrent()
 
         assertNull(vm.state.value.usageToday)
+    }
+
+    @Test
+    fun `during focus there is no way through, not even after the pause`() = runTest {
+        val vm = GateViewModel("com.video", "Video", FakeUsageRepository(), grace, GateReason.Focus, "14:30")
+        advanceTimeBy(GateViewModel.PAUSE_MILLIS + 1_000)
+        runCurrent()
+        assertFalse(vm.state.value.canProceed)
+        assertFalse(vm.proceed())
+        assertEquals("14:30", vm.state.value.until)
     }
 }

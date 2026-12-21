@@ -52,4 +52,14 @@ class GatePolicyTest {
         assertEquals("7:30", GatePolicy.untilFor(GateReason.Morning, settings))
         assertNull(GatePolicy.untilFor(GateReason.Distracting, settings))
     }
+
+    @Test
+    fun `during focus distracting apps get the focus pause, others keep their rule`() {
+        val focus = { pkg: String, h: Int -> GatePolicy.reasonFor(pkg, settings, h * 60, essential, focusActive = true) }
+        assertEquals(GateReason.Focus, focus("video", 14))
+        assertEquals(GateReason.Focus, focus("video", 2))
+        assertNull(focus("mail", 14))
+        assertEquals(GateReason.Night, focus("mail", 2))
+        assertEquals("14:30", GatePolicy.untilFor(GateReason.Focus, settings, 14 * 60 + 30))
+    }
 }

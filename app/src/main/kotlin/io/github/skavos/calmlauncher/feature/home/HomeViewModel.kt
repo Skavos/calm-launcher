@@ -17,26 +17,33 @@ import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
 import io.github.skavos.calmlauncher.data.system.SystemActions
 import io.github.skavos.calmlauncher.data.usage.UsageRepository
+import java.time.Instant
 import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 enum class HomeNavigation { Search, Hub }
 
 class HomeViewModel(
+    /** End of the running focus session in epoch millis (see FocusRepository). */
+    focusUntil: StateFlow<Long>,
     private val apps: AppsRepository,
-    settings: SettingsRepository,
+    private val settings: SettingsRepository,
     private val opener: AppOpener,
     private val systemActions: SystemActions,
     usage: UsageRepository,
     ticks: Flow<LocalDateTime>,
     private val is24Hour: () -> Boolean,
     private val formatter: ClockFormatter = ClockFormatter(),
+    private val zone: ZoneId = ZoneId.systemDefault(),
 ) : ViewModel() {
 
     private val currentSettings: StateFlow<LauncherSettings> =
@@ -53,8 +60,9 @@ class HomeViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), null)
 
     val uiState: StateFlow<HomeUiState> =
-        combine(apps.apps, settings.settings, ticks, screenTime) { appList, launcherSettings, now, usageText ->
+        combine(apps.apps, settings.settings, ticks, screenTime, focusUntil) { appList, launcherSettings, now, usageText, focusEnd ->
             val visible = appList.filterNot { launcherSettings.isDistracting(it.key) }
+            val focusEndTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(focusEnd), zone)
             HomeUiState(
                 time = formatter.time(now.toLocalTime(), is24Hour()),
                 date = formatter.date(now.toLocalDate()),
@@ -63,6 +71,7 @@ class HomeViewModel(
                     favorite.toUi(tools = Favorites.resolve(launcherSettings.tools[favorite.key].orEmpty(), visible))
                 },
                 screenTime = usageText,
+                focusUntil = if (focusEndTime.isAfter(now)) NightRest.format(focusEndTime.hour * 60 + focusEndTime.minute) else null,
                 restLine = NightRest.lineAt(
                     minuteOfDay = now.hour * 60 + now.minute,
                     enabled = launcherSettings.nightRestEnabled,
@@ -79,6 +88,16 @@ class HomeViewModel(
     }
 
     fun onShowDetails(key: AppKey): Boolean = apps.showDetails(key)
+
+    /** Long-press menu on a favourite: remove it where you see it. */
+    fun onRemoveFavorite(key: AppKey) {
+        viewModelScope.launch {
+            val current = settings.settings.first()
+            val visible = apps.apps.first().filterNot { current.isDistracting(it.key) }
+            val keys = Favorites.resolve(current.favorites, visible).map { it.key }
+            if (key in keys) settings.setFavorites(keys - key)
+        }
+    }
 
     /** Double tap on free space. Returns false if locking needs the accessibility service. */
     fun onDoubleTap(): Boolean = systemActions.lockScreen()

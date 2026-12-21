@@ -13,6 +13,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.skavos.calmlauncher.core.time.minuteTicks
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.apps.LauncherAppsRepository
+import io.github.skavos.calmlauncher.data.focus.AndroidCurbox
+import io.github.skavos.calmlauncher.data.focus.FocusRepository
 import io.github.skavos.calmlauncher.data.gate.AppOpener
 import io.github.skavos.calmlauncher.data.gate.EntryPass
 import io.github.skavos.calmlauncher.data.gate.GateGrace
@@ -27,13 +29,16 @@ import io.github.skavos.calmlauncher.data.system.AndroidSystemActions
 import io.github.skavos.calmlauncher.data.system.SystemActions
 import io.github.skavos.calmlauncher.data.usage.AndroidUsageRepository
 import io.github.skavos.calmlauncher.data.usage.UsageRepository
+import io.github.skavos.calmlauncher.feature.focus.FocusTileService
 import io.github.skavos.calmlauncher.feature.gate.GateActivity
 import io.github.skavos.calmlauncher.feature.home.HomeViewModel
 import io.github.skavos.calmlauncher.feature.hub.HubViewModel
 import io.github.skavos.calmlauncher.feature.search.SearchViewModel
 import io.github.skavos.calmlauncher.feature.settings.SettingsViewModel
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -42,6 +47,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
@@ -67,22 +73,75 @@ class AppContainer(context: Context) {
     val entryPass = EntryPass(now = SystemClock::elapsedRealtime)
 
     /** Read synchronously by the accessibility service on every window change. */
-    private val currentSettings: StateFlow<LauncherSettings> =
+    val currentSettings: StateFlow<LauncherSettings> =
         settingsRepository.settings.stateIn(appScope, SharingStarted.Eagerly, LauncherSettings())
 
-    /** Why [packageName] needs the pause right now (distracting, Nachtruhe, morning), or null. */
-    fun gateReason(packageName: String): GateReason? {
-        val now = LocalTime.now()
-        return GatePolicy.reasonFor(packageName, currentSettings.value, now.hour * 60 + now.minute, ::isEssential)
+    /** Curbox's on-device API, if Curbox is installed (see [AndroidCurbox]). */
+    val curbox = AndroidCurbox(appContext)
+
+    /** Focus sessions: Calm's own, or run by Curbox when a Curbox group is chosen. */
+    val focus = FocusRepository(
+        settings = settingsRepository,
+        curbox = curbox,
+        scope = appScope,
+        now = System::currentTimeMillis,
+        onStarted = {
+            gateGrace.clear()
+            FocusTileService.requestUpdate(appContext)
+        },
+    )
+
+    /** Starts focus from the tile or the settings; returns the end in epoch millis. */
+    suspend fun startFocus(): Long {
+        val end = focus.start(minuteOfDayNow())
+        FocusTileService.requestUpdate(appContext)
+        return end
     }
 
-    /** Launches from Calm itself: distracting apps always, everything but allowed apps at night. */
+    /** From the tile: runs on even if the shade closes before Curbox has answered. */
+    fun startFocusInBackground() {
+        appScope.launch { startFocus() }
+    }
+
+    /** Tile services report being added or removed; settings then offer the tile or not. */
+    fun markTile(tile: String, added: Boolean) {
+        if ((tile in currentSettings.value.addedTiles) == added) return
+        appScope.launch { settingsRepository.setTileAdded(tile, added) }
+    }
+
+    /** Ends focus early; false if Curbox keeps the session. */
+    suspend fun stopFocus(): Boolean = focus.stop().also { FocusTileService.requestUpdate(appContext) }
+
+    private var lastFocusRefresh = 0L
+
+    /**
+     * Reads Curbox's session when Calm starts or comes to the front (at most every 30 s;
+     * the tile reads it itself whenever the shade opens). No background polling.
+     */
+    fun refreshFocus() {
+        val now = SystemClock.elapsedRealtime()
+        if (lastFocusRefresh != 0L && now - lastFocusRefresh < FOCUS_REFRESH_MILLIS) return
+        lastFocusRefresh = now
+        appScope.launch { focus.refresh() }
+    }
+
+    /** Why [packageName] needs the pause right now (distracting, Nachtruhe, morning, focus), or null. */
+    fun gateReason(packageName: String): GateReason? = GatePolicy.reasonFor(
+        packageName = packageName,
+        settings = currentSettings.value,
+        minuteOfDay = minuteOfDayNow(),
+        isEssential = ::isEssential,
+        focusActive = focus.isActive(),
+    )
+
     /** Reason and named time for the pause in front of [packageName]. */
     fun gateCopy(packageName: String): Pair<GateReason, String?> {
         val reason = gateReason(packageName) ?: GateReason.Distracting
-        return reason to GatePolicy.untilFor(reason, currentSettings.value)
+        val focusEnd = Instant.ofEpochMilli(focus.focusUntil.value).atZone(ZoneId.systemDefault()).toLocalTime()
+        return reason to GatePolicy.untilFor(reason, currentSettings.value, focusEnd.hour * 60 + focusEnd.minute)
     }
 
+    /** Launches from Calm itself: distracting apps always, everything but allowed apps at night. */
     fun needsPause(packageName: String): Boolean = gateReason(packageName) != null
 
     /**
@@ -121,6 +180,7 @@ class AppContainer(context: Context) {
     val viewModelFactory: ViewModelProvider.Factory = viewModelFactory {
         initializer {
             HomeViewModel(
+                focusUntil = focus.focusUntil,
                 apps = appsRepository,
                 settings = settingsRepository,
                 opener = appOpener,
@@ -131,7 +191,13 @@ class AppContainer(context: Context) {
             )
         }
         initializer {
-            SettingsViewModel(apps = appsRepository, settings = settingsRepository)
+            SettingsViewModel(
+                apps = appsRepository,
+                settings = settingsRepository,
+                focus = focus,
+                launchFocus = ::startFocus,
+                endFocus = ::stopFocus,
+            )
         }
         initializer {
             HubViewModel(
@@ -147,7 +213,14 @@ class AppContainer(context: Context) {
         }
     }
 
+    init {
+        refreshFocus()
+    }
+
+    private fun minuteOfDayNow(): Int = LocalTime.now().let { it.hour * 60 + it.minute }
+
     private companion object {
         const val SETTINGS_PACKAGE = "com.android.settings"
+        const val FOCUS_REFRESH_MILLIS = 30_000L
     }
 }

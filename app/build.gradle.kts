@@ -85,6 +85,8 @@ android {
 
     buildFeatures {
         compose = true
+        // Curbox's local API (src/main/aidl); on-device Binder only.
+        aidl = true
     }
 
     lint {

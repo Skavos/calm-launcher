@@ -240,7 +240,7 @@ adb shell dumpsys gfxinfo "$PKG" reset >/dev/null
 adb shell input keyevent KEYCODE_ENTER
 wait_text "Zurück zum Alltag" 10
 shot 17-gate-start 0.5
-sleep 6
+sleep 11
 log "Frame statistics of the breathing pause"
 frame_stats
 shot 18-gate-ready 0
@@ -268,9 +268,71 @@ home
 open_search
 adb shell input text "ben"
 shot 20-search-ben
-tap_text "Gesammelte Benachrichtigungen"
+tap_text "Benachrichtigungen"
+wait_text "Gesammelte Benachrichtigungen" 10
 shot 21-hub
 back
+
+log "Focus: settings page, start, home line, pause without a way through"
+FOCUS_TILE="$PKG/io.github.skavos.calmlauncher.feature.focus.FocusTileService"
+HUB_TILE="$PKG/io.github.skavos.calmlauncher.feature.hub.HubTileService"
+home
+long_press 540 1000
+tap_text "Fokus"
+shot 22-focus-page
+# The system's own "add tile" dialog; the row disappears once the tile is in.
+if tap_text "Als Taste oben in die Leiste"; then
+  sleep 2
+  shot 22b-add-tile-dialog 0
+  tap_text "Add tile" exact 5 || problem "system 'add tile' dialog did not appear"
+  sleep 1
+  has_text "Als Taste oben in die Leiste" && problem "tile still offered after adding it"
+else
+  problem "tile not offered on the focus page"
+fi
+tap_text "Jetzt starten"
+wait_text "Läuft bis" 10 prefix
+shot 23-focus-running
+back
+tap_text "Fertig"
+wait_text "Fokus bis" 10 prefix
+shot 24-home-focus
+open_search
+tap_field
+adb shell input text "chr"
+adb shell input keyevent KEYCODE_ENTER
+wait_text "Fokuszeit." 10
+sleep 11
+shot 25-gate-focus 0
+has_text "Trotzdem öffnen" && problem "'Trotzdem öffnen' offered during focus"
+tap_text "Zurück zum Alltag"
+home
+
+log "Quick Settings tiles"
+# Re-adding puts both tiles on the first panel page, where a person sees them.
+adb shell cmd statusbar remove-tile "$FOCUS_TILE"
+adb shell cmd statusbar add-tile "$FOCUS_TILE"
+adb shell cmd statusbar add-tile "$HUB_TILE"
+adb shell cmd statusbar expand-settings
+sleep 2
+shot 26-quick-settings
+# During focus the tile leads to the focus settings, where it can be ended deliberately.
+# Tapped in the open panel, as a person would.
+adb logcat -c || true
+tap_text "Fokus" exact 5 || problem "focus tile not on the first panel page"
+if ! wait_text "Früher beenden" 10; then
+  problem "focus tile did not open the focus page during a session"
+  adb logcat -d | grep -iE "CalmTile|TileService|BackgroundActivity|START u0" | tail -40 || true
+fi
+tap_text "Früher beenden"
+wait_text "Jetzt starten" 10
+shot 28-focus-ended
+home
+adb shell cmd statusbar expand-settings
+sleep 2
+tap_text "Gesammelt" exact 5 || problem "hub tile not on the first panel page"
+wait_text "Gesammelte Benachrichtigungen" 10 && shot 27-hub-from-tile
+home
 
 log "Side swipe (right) opens the configured app"
 home

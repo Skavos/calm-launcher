@@ -66,6 +66,7 @@ fun GateScreen(
                     GateReason.Distracting -> R.string.gate_question
                     GateReason.Night -> R.string.gate_night_title
                     GateReason.Morning -> R.string.gate_morning_title
+                    GateReason.Focus -> R.string.gate_focus_title
                 },
             ),
             style = MaterialTheme.typography.headlineSmall,
@@ -78,6 +79,7 @@ fun GateScreen(
             }
             GateReason.Night -> state.until?.let { stringResource(R.string.gate_night_body, it) }
             GateReason.Morning -> state.until?.let { stringResource(R.string.gate_morning_body, it) }
+            GateReason.Focus -> state.until?.let { stringResource(R.string.gate_focus_body, it) }
         }
         if (detail != null) {
             Spacer(Modifier.height(8.dp))
@@ -106,18 +108,23 @@ fun GateScreen(
             )
         }
         Spacer(Modifier.height(8.dp))
-        // Space is reserved from the start so nothing jumps when the link appears.
-        val linkAlpha by animateFloatAsState(if (state.canProceed) 1f else 0f, tween(600), label = "openAnyway")
-        TextButton(
-            onClick = onOpenAnyway,
-            enabled = state.canProceed,
-            modifier = Modifier.height(Dimens.RowHeight).alpha(linkAlpha),
-        ) {
-            Text(
-                text = stringResource(R.string.gate_open_anyway),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        if (state.reason == GateReason.Focus) {
+            // Focus: no way through, so no greyed-out link either. Same height, nothing jumps.
+            Spacer(Modifier.height(Dimens.RowHeight))
+        } else {
+            // Space is reserved from the start so nothing jumps when the link appears.
+            val linkAlpha by animateFloatAsState(if (state.canProceed) 1f else 0f, tween(600), label = "openAnyway")
+            TextButton(
+                onClick = onOpenAnyway,
+                enabled = state.canProceed,
+                modifier = Modifier.height(Dimens.RowHeight).alpha(linkAlpha),
+            ) {
+                Text(
+                    text = stringResource(R.string.gate_open_anyway),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         Spacer(Modifier.height(12.dp))
     }

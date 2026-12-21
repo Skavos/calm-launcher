@@ -82,6 +82,22 @@ class FakeSettingsRepository(initial: LauncherSettings = LauncherSettings()) : S
         settings.update { it.copy(wakeMinute = minute) }
     }
 
+    override suspend fun setFocusMinutes(minutes: Int) {
+        settings.update { it.copy(focusMinutes = minutes) }
+    }
+
+    override suspend fun setCurboxGroup(id: String?, name: String?) {
+        settings.update { it.copy(curboxGroupId = id, curboxGroupName = if (id == null) null else name) }
+    }
+
+    override suspend fun setFocusUntil(epochMillis: Long) {
+        settings.update { it.copy(focusUntil = epochMillis) }
+    }
+
+    override suspend fun setTileAdded(tile: String, added: Boolean) {
+        settings.update { it.copy(addedTiles = if (added) it.addedTiles + tile else it.addedTiles - tile) }
+    }
+
     override suspend fun setAlwaysAllowed(packageName: String, allowed: Boolean) {
         settings.update {
             it.copy(alwaysAllowedPackages = if (allowed) it.alwaysAllowedPackages + packageName else it.alwaysAllowedPackages - packageName)

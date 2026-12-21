@@ -2,11 +2,14 @@ package io.github.skavos.calmlauncher
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.NotificationManager
+import android.app.StatusBarManager
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -36,11 +39,14 @@ import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.notifications.CalmNotificationListener
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
+import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.system.CalmAccessibilityService
+import io.github.skavos.calmlauncher.feature.focus.FocusTileService
 import io.github.skavos.calmlauncher.feature.home.HomeNavigation
 import io.github.skavos.calmlauncher.feature.home.HomeScreen
 import io.github.skavos.calmlauncher.feature.home.HomeViewModel
 import io.github.skavos.calmlauncher.feature.hub.HubScreen
+import io.github.skavos.calmlauncher.feature.hub.HubTileService
 import io.github.skavos.calmlauncher.feature.hub.HubViewModel
 import io.github.skavos.calmlauncher.feature.search.SearchScreen
 import io.github.skavos.calmlauncher.feature.search.SearchViewModel
@@ -60,6 +66,15 @@ class MainActivity : ComponentActivity() {
 
     /** Incremented on every HOME intent so the UI can return to the home screen. */
     private var homeIntents by mutableIntStateOf(0)
+
+    /** A Quick Settings tile asked for the hub or the focus settings. */
+    private var openRequest by mutableStateOf<OpenRequest?>(null)
+
+    /** Curbox's approval screen; afterwards the focus page reads the new status. */
+    private val curboxPermissionRequest =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            settingsViewModel.refreshCurbox()
+        }
 
     private val defaultHomeRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -91,12 +106,16 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         val container = (application as CalmApplication).container
+        if (savedInstanceState == null) handleOpen(intent)
         setContent {
             CalmTheme {
                 CalmApp(
                     container = container,
                     systemStatus = systemStatus,
                     homeIntents = homeIntents,
+                    openRequest = openRequest,
+                    onConnectCurbox = ::connectCurbox,
+                    onAddTile = ::requestAddTile,
                     onSetDefaultHome = ::requestDefaultHome,
                     onOpenAccessibilitySettings = ::openAccessibilitySettings,
                     onOpenUsageAccessSettings = ::openUsageAccessSettings,
@@ -113,11 +132,72 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refreshSystemStatus()
+        // A focus session may have been started or ended in Curbox meanwhile.
+        (application as CalmApplication).container.refreshFocus()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action == Intent.ACTION_MAIN) homeIntents++
+        handleOpen(intent)
+    }
+
+    private fun handleOpen(intent: Intent) {
+        if (intent.action != ACTION_OPEN) return
+        val destination = intent.getStringExtra(EXTRA_DESTINATION)?.let { name ->
+            Destination.entries.firstOrNull { it.name == name }
+        } ?: return
+        openRequest = OpenRequest(destination, (openRequest?.serial ?: 0) + 1)
+    }
+
+    private fun connectCurbox() {
+        val request = (application as CalmApplication).container.curbox.permissionIntent() ?: return
+        try {
+            curboxPermissionRequest.launch(request)
+        } catch (e: ActivityNotFoundException) {
+            settingsViewModel.refreshCurbox()
+        }
+    }
+
+    /**
+     * Offers a tile through the system's own "add tile" dialog: one tap instead of a trip
+     * through the Quick Settings editor.
+     */
+    private fun requestAddTile(tile: String) {
+        val (service, label, icon) = when (tile) {
+            LauncherSettings.TILE_FOCUS -> Triple(FocusTileService::class.java, R.string.tile_focus, R.drawable.ic_tile_focus)
+            else -> Triple(HubTileService::class.java, R.string.tile_hub, R.drawable.ic_tile_hub)
+        }
+        val container = (application as CalmApplication).container
+        getSystemService(StatusBarManager::class.java).requestAddTileService(
+            ComponentName(this, service),
+            getString(label),
+            Icon.createWithResource(this, icon),
+            mainExecutor,
+        ) { result ->
+            when (result) {
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED,
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED,
+                -> container.markTile(tile, added = true)
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> Unit
+                // The system can't show its dialog here: say where the tile is added by hand.
+                else -> Toast.makeText(this, R.string.tile_add_by_hand, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    /** Where a Quick Settings tile leads. */
+    enum class Destination { Hub, Focus }
+
+    companion object {
+        private const val ACTION_OPEN = "io.github.skavos.calmlauncher.action.OPEN"
+        private const val EXTRA_DESTINATION = "destination"
+
+        fun intent(context: Context, destination: Destination): Intent =
+            Intent(context, MainActivity::class.java)
+                .setAction(ACTION_OPEN)
+                .putExtra(EXTRA_DESTINATION, destination.name)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
     private fun refreshSystemStatus() {
@@ -216,6 +296,10 @@ class MainActivity : ComponentActivity() {
 
 private const val MAX_BACKUP_BYTES = 1 shl 20
 
+/** [serial] makes a repeated tap on the same tile a new request. */
+@Immutable
+data class OpenRequest(val destination: MainActivity.Destination, val serial: Int)
+
 @Immutable
 data class SystemStatus(
     val isDefaultHome: Boolean = true,
@@ -231,6 +315,9 @@ private fun CalmApp(
     container: AppContainer,
     systemStatus: SystemStatus,
     homeIntents: Int,
+    openRequest: OpenRequest?,
+    onConnectCurbox: () -> Unit,
+    onAddTile: (String) -> Unit,
     onSetDefaultHome: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
@@ -242,17 +329,31 @@ private fun CalmApp(
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
     var toolsFor by rememberSaveable { mutableStateOf<String?>(null) }
+    var settingsOnFocus by rememberSaveable { mutableStateOf(false) }
 
     val homeViewModel: HomeViewModel = viewModel(factory = container.viewModelFactory)
     val searchViewModel: SearchViewModel = viewModel(factory = container.viewModelFactory)
 
     fun goHome() {
         searchViewModel.clear()
+        settingsOnFocus = false
         screen = Screen.Home
     }
 
     // Pressing Home always returns to the home screen.
     LaunchedEffect(homeIntents) { goHome() }
+
+    // After the Home effect, so a tile tap that also started Calm wins.
+    LaunchedEffect(openRequest) {
+        when (openRequest?.destination) {
+            MainActivity.Destination.Hub -> screen = Screen.Hub
+            MainActivity.Destination.Focus -> {
+                settingsOnFocus = true
+                screen = Screen.Settings
+            }
+            null -> Unit
+        }
+    }
 
     when (screen) {
         Screen.Home -> {
@@ -268,6 +369,7 @@ private fun CalmApp(
                     screen = Screen.Tools
                 },
                 onShowDetails = homeViewModel::onShowDetails,
+                onRemoveFavorite = homeViewModel::onRemoveFavorite,
                 onSearch = { screen = Screen.Search },
                 onSwipe = { direction ->
                     when (homeViewModel.onSwipe(direction)) {
@@ -276,7 +378,10 @@ private fun CalmApp(
                         null -> Unit
                     }
                 },
-                onLongPress = { screen = Screen.Settings },
+                onLongPress = {
+                    settingsOnFocus = false
+                    screen = Screen.Settings
+                },
                 onDoubleTap = { if (!homeViewModel.onDoubleTap()) onLockUnavailable() },
                 onSetDefaultHome = onSetDefaultHome,
             )
@@ -355,6 +460,14 @@ private fun CalmApp(
                 onSetBedtime = viewModel::setBedtime,
                 onSetWakeTime = viewModel::setWakeTime,
                 onToggleAlwaysAllowed = viewModel::toggleAlwaysAllowed,
+                startOnFocus = settingsOnFocus,
+                onOpenFocus = viewModel::refreshCurbox,
+                onStartFocus = viewModel::startFocus,
+                onStopFocus = viewModel::stopFocus,
+                onSetFocusMinutes = viewModel::setFocusMinutes,
+                onSelectCurboxGroup = viewModel::selectCurboxGroup,
+                onConnectCurbox = onConnectCurbox,
+                onAddTile = onAddTile,
                 onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
                 onOpenAppInfo = onOpenAppInfo,
                 onExport = onExport,

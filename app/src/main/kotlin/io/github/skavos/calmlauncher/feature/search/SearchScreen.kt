@@ -162,7 +162,7 @@ private fun ResultList(state: SearchUiState, actions: AppActions) {
         val calculation = state.calculation
         if (state.showHubEntry) {
             item(key = "hub") {
-                ResultRow(text = stringResource(R.string.hub_title), onClick = { actions.onLaunch(HubTarget.KEY) })
+                ResultRow(text = stringResource(R.string.hub_search_entry), onClick = { actions.onLaunch(HubTarget.KEY) })
             }
         }
         if (calculation != null) {

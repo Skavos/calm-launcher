@@ -18,7 +18,7 @@ Aufwand: S = ein paar Stunden, M = ein Pull-Request, L = mehrere Pull-Requests.
 |---|---------|---------|--------|
 | 1 | Web-Apps (PWAs) wie Klarheit & Kilo, Apps ausblenden, Vorschläge für ablenkende Apps | M | erledigt (v0.3.0, v0.3.1) |
 | 2 | Nachtruhe & Aufstehen | M | erledigt (v0.4.0) |
-| 3 | Fokuszeit (nur ausgewählte Apps für X Minuten) | S–M | geplant, nach Test von Curbox |
+| 3 | Fokus mit Kachel, über Curbox | S–M | erledigt (v0.5.0) |
 | 4 | Frage beim Entsperren („Wofür?“) | M | optional |
 | 5 | Nächster Termin auf dem Startbildschirm | S | geparkt |
 
@@ -79,16 +79,28 @@ Ziel: abends ohne Handy einschlafen, morgens erst aufstehen, dann aufs Handy.
 - Zusammenspiel mit One UI: Schlafmodus (Nicht stören, AOD aus) unter Modi und Routinen mit
   denselben Uhrzeiten. Graustufen dort ausschalten, wenn sie dich stören.
 
-## 3 · Fokuszeit (geplant, erst Curbox testen)
+## 3 · Fokus (erledigt, v0.5.0)
 
-„Nur diese Apps für 30 Minuten“, als Selbstverpflichtung (Commitment Device).
-- Technisch klein, weil die Atempause schon alle Wege abfängt; während der Fokuszeit gibt es
-  nur „Zurück“, kein „Trotzdem öffnen“, und einen sichtbaren Endzeitpunkt.
-- Curbox hat das schon. Wenn dir der Fokusmodus von Curbox reicht, sparen wir uns das; zwei
-  Apps, die dasselbe tun, stören sich eher.
-- Ehrlich: Komplett unumgehbar ist das auf Android ohne Geräteinhaber-Rechte nicht (die gibt
-  es nur auf frisch zurückgesetzten Geräten). Die Bedienungshilfe kann man in den Einstellungen
-  abschalten, und neue Fenster erscheinen immer einen Moment, bevor eine Sperre greift.
+- **Kachel „Fokus“** in den Schnelleinstellungen: ein Tipp startet den Fokus (25–90 Min.).
+  Während des Fokus öffnen sich ablenkende Apps nicht, auch nicht nach der Pause; Zuhause steht
+  „Fokus bis 14:30“. Früher beenden geht nur bewusst in den Einstellungen.
+- **Curbox als harte Schicht:** Calm nutzt die lokale Curbox-API (Binder auf dem Gerät, kein
+  Internet). Mit einer gewählten Curbox-Gruppe startet Calm deren Fokus; Curbox sperrt dann
+  auch Websites und Shorts. Ob man früher aufhören darf, entscheidet die Gruppe in Curbox.
+  Ein Fokus, der in Curbox selbst gestartet wurde, erscheint auch in Calm.
+- **Über Nacht:** Mit Nachtruhe dauert ein abends gestarteter Fokus bis 30 Min. nach dem
+  Aufstehen (Selbstverpflichtung vor dem Schlafen, wenn die Willenskraft noch reicht).
+- **Kachel „Gesammelt“** öffnet die gesammelten Benachrichtigungen – dort, wo man
+  Benachrichtigungen ohnehin sucht, ohne Zähler.
+
+## 3a · Später mit Curbox (Idee, bewertet)
+
+- **Eigene Entsperr-Bedingung**, z. B. „Erst 20 Anki-Karten“: Curbox lässt Apps eigene
+  Bedingungen anmelden. Verhaltenspsychologisch stark (Belohnung erst nach dem Gewünschten,
+  „Premack-Prinzip“), braucht aber Zugriff auf AnkiDroids Statistik. Aufwand M. Erst, wenn
+  der Fokus sich im Alltag bewährt hat.
+- **Wöchentlicher Rückblick ohne Wertung** (Curbox liefert die Nutzung der letzten 28 Tage):
+  bewusst *nicht* geplant. Zahlen ohne Handlung erzeugen eher Schuld als Veränderung.
 
 ## 4 · Frage beim Entsperren (optional)
 
@@ -100,6 +112,8 @@ nach 10 Minuten ein stilles „Noch dabei?“.
   Entsperren; Antwort mit einem Tipp; keine Statistik mit Bewertung.
 - Empfehlung: erst „Why?“ mit sparsamen Einstellungen wieder testen. Wenn es wirkt, bauen wir
   die ruhigere Variante ein.
+- Neu: Curbox kann beim Warnbildschirm „Dein Grund“ verlangen (Grund eintippen). Für die Apps
+  mit Limit deckt das die Idee schon ab, ohne bei jedem Entsperren zu fragen.
 
 ## 5 · Nächster Termin (geparkt)
 

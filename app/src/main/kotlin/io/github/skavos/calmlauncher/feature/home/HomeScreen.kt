@@ -75,6 +75,7 @@ fun HomeScreen(
     onAppClick: (AppKey) -> Unit,
     onEditTools: (AppKey) -> Unit,
     onShowDetails: (AppKey) -> Unit,
+    onRemoveFavorite: (AppKey) -> Unit,
     onSearch: () -> Unit,
     onSwipe: (SwipeDirection) -> Unit,
     onLongPress: () -> Unit,
@@ -131,6 +132,7 @@ fun HomeScreen(
                 date = state.date,
                 screenTime = state.screenTime,
                 restLine = state.restLine,
+                focusUntil = state.focusUntil,
                 modifier = Modifier
                     .weight(Dimens.VIEWING_AREA_WEIGHT)
                     .fillMaxWidth(),
@@ -141,6 +143,7 @@ fun HomeScreen(
                 onAppClick = onAppClick,
                 onEditTools = onEditTools,
                 onShowDetails = onShowDetails,
+                onRemoveFavorite = onRemoveFavorite,
                 onSearch = onSearch,
                 onSetDefaultHome = onSetDefaultHome,
                 modifier = Modifier
@@ -158,6 +161,7 @@ private fun ViewingArea(
     date: String,
     screenTime: String?,
     restLine: RestLine?,
+    focusUntil: String?,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -184,7 +188,14 @@ private fun ViewingArea(
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
-        if (restLine != null) {
+        if (focusUntil != null) {
+            Text(
+                text = stringResource(R.string.home_focus, focusUntil),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        } else if (restLine != null) {
             Text(
                 text = when (restLine.phase) {
                     RestPhase.WindDown -> stringResource(R.string.home_rest_wind_down, restLine.minutes)
@@ -207,6 +218,7 @@ private fun InteractionArea(
     onAppClick: (AppKey) -> Unit,
     onEditTools: (AppKey) -> Unit,
     onShowDetails: (AppKey) -> Unit,
+    onRemoveFavorite: (AppKey) -> Unit,
     onSearch: () -> Unit,
     onSetDefaultHome: () -> Unit,
     modifier: Modifier = Modifier,
@@ -228,7 +240,13 @@ private fun InteractionArea(
             )
         }
         state.favorites.forEach { favorite ->
-            FavoriteRow(favorite = favorite, onAppClick = onAppClick, onEditTools = onEditTools, onShowDetails = onShowDetails)
+            FavoriteRow(
+                favorite = favorite,
+                onAppClick = onAppClick,
+                onEditTools = onEditTools,
+                onShowDetails = onShowDetails,
+                onRemoveFavorite = onRemoveFavorite,
+            )
         }
         Spacer(Modifier.height(16.dp))
         SearchPill(onClick = onSearch)
@@ -242,6 +260,7 @@ private fun FavoriteRow(
     onAppClick: (AppKey) -> Unit,
     onEditTools: (AppKey) -> Unit,
     onShowDetails: (AppKey) -> Unit,
+    onRemoveFavorite: (AppKey) -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
@@ -278,7 +297,7 @@ private fun FavoriteRow(
                         text = stringResource(
                             if (favorite.tools.isEmpty()) R.string.home_related_choose else R.string.home_related_edit,
                         ),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
@@ -290,8 +309,21 @@ private fun FavoriteRow(
             DropdownMenuItem(
                 text = {
                     Text(
+                        text = stringResource(R.string.search_remove_favorite),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                onClick = {
+                    menuOpen = false
+                    onRemoveFavorite(favorite.key)
+                },
+            )
+            DropdownMenuItem(
+                text = {
+                    Text(
                         text = stringResource(R.string.app_info),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
@@ -380,6 +412,7 @@ private fun HomeScreenPreview() {
             onAppClick = {},
             onEditTools = {},
             onShowDetails = {},
+            onRemoveFavorite = {},
             onSearch = {},
             onSwipe = {},
             onLongPress = {},
