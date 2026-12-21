@@ -1,0 +1,66 @@
+package io.github.skavos.calmlauncher.feature.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
+import io.github.skavos.calmlauncher.data.apps.AppEntry
+import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.apps.AppsRepository
+import io.github.skavos.calmlauncher.data.settings.Favorites
+import io.github.skavos.calmlauncher.data.settings.SettingsRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+class SettingsViewModel(
+    private val apps: AppsRepository,
+    private val settings: SettingsRepository,
+) : ViewModel() {
+
+    private val editLock = Mutex()
+
+    val uiState: StateFlow<SettingsUiState> =
+        combine(apps.apps, settings.settings) { appList, launcherSettings ->
+            val favorites = Favorites.resolve(launcherSettings.favorites, appList)
+            val favoriteKeys = favorites.mapTo(HashSet()) { it.key }
+            fun labelOf(key: AppKey?) = key?.let { k -> appList.firstOrNull { it.key == k }?.label }
+            SettingsUiState(
+                favorites = favorites.map { it.toRow(isFavorite = true) },
+                allApps = appList.map { it.toRow(isFavorite = it.key in favoriteKeys) },
+                swipeLeftLabel = labelOf(launcherSettings.swipeLeft),
+                swipeRightLabel = labelOf(launcherSettings.swipeRight),
+                maxFavorites = Favorites.MAX,
+                isLoaded = true,
+            )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SettingsUiState.Initial)
+
+    fun toggleFavorite(key: AppKey) = editFavorites { Favorites.toggle(it, key) }
+
+    fun moveFavorite(key: AppKey, offset: Int) = editFavorites { Favorites.move(it, key, offset) }
+
+    fun setSwipeTarget(direction: SwipeDirection, key: AppKey?) {
+        viewModelScope.launch { settings.setSwipeTarget(direction, key) }
+    }
+
+    /**
+     * Edits operate on the currently installed favourites, read fresh under a lock so that
+     * quick consecutive taps never overwrite each other. Uninstalled favourites are dropped.
+     */
+    private fun editFavorites(edit: (List<AppKey>) -> List<AppKey>) {
+        viewModelScope.launch {
+            editLock.withLock {
+                val installed = Favorites.resolve(settings.settings.first().favorites, apps.apps.first())
+                val current = installed.map { it.key }
+                val updated = edit(current)
+                if (updated != current) settings.setFavorites(updated)
+            }
+        }
+    }
+
+    private fun AppEntry.toRow(isFavorite: Boolean) = AppRowUi(key, label, isWorkProfile, isFavorite)
+}
