@@ -132,6 +132,18 @@ Wischen. Geparkt, bis es dir im Alltag fehlt.
 | Sprachmodell zum Einordnen | Bräuchte Internet oder Google-Dienste. Die App-Kategorie reicht für Vorschläge; entscheiden tust du. |
 | Streaks, Punkte, Ranglisten | Erzeugen Druck und den „jetzt ist es eh egal“-Effekt nach einem schlechten Tag. |
 
+## Was die Forschung zu Calm sagt (geprüft Dezember 2026)
+
+Gelesen wurden nur Zusammenfassungen und Auszüge, nicht die vollständigen Arbeiten.
+
+| Baustein in Calm | Befund | Folge |
+|------|-------------|-------|
+| „Zurück zum Alltag“ sofort, „Trotzdem öffnen“ erst nach einem Atemzug | In der Studie zur App one sec wirkte das Angebot, wieder umzukehren, am stärksten, die Wartezeit ebenfalls, der Text zum Nachdenken nicht ([Grüning u. a. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC9974409)). | Bleibt. „Was steht danach an?“ ist Beiwerk; keine längeren Texte in die Pause. |
+| Pause auf Dauer | Auch in Nutzungsdaten von 1.039 Personen sanken die Öffnungsversuche; nach Unterbrechungen kam das alte Muster schnell zurück ([Haliburton u. a. 2024](https://www.medien.ifi.lmu.de/pubdb/publications/pub/haliburton2024chi/haliburton2024chi.pdf)). | Bleibt dauerhaft an. |
+| Farblos und ohne Icons | Graustufen senkten die Bildschirmzeit stärker und schneller als selbst gesetzte Zeitlimits ([Zimmermann & Sobolev 2023](https://pubmed.ncbi.nlm.nih.gov/36577008/), 112 Personen), in einer anderen Studie um etwa 20 Minuten am Tag ([2024](https://journals.sagepub.com/doi/10.1177/20501579231212062), 84 Personen). | Kein auffälligeres Design. Zu Text-Launchern selbst wurde keine kontrollierte Studie gefunden; das ist ein Schluss aus Graustufen. |
+| Gesammelte Benachrichtigungen | Dreimal täglich gebündelt tat gut, gar keine erhöhte Anspannung und die Sorge, etwas zu verpassen ([Fitz u. a. 2019](https://scholars.duke.edu/publication/1402953), 237 Personen). | Bleibt auf ablenkende Apps beschränkt. Wer oft nachsieht, legt sich feste Zeiten. |
+| Bildschirmzeit auf dem Startbildschirm | Ein Paket mehrerer Maßnahmen wirkte besser als nur die eigene Zeit zu beobachten ([Olson u. a. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9112639/), 70 Personen). | Bleibt als leise Information, wird nicht ausgebaut. |
+
 ## Empfohlene Aufteilung der Werkzeuge
 
 - **Calm:** ruhiger Startbildschirm, Atempause vor ganzen Apps, gesammelte Benachrichtigungen,

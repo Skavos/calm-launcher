@@ -1,5 +1,6 @@
 package io.github.skavos.calmlauncher.core.designsystem
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
@@ -7,6 +8,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 
 private val background = Color(Palette.BACKGROUND_NIGHT)
@@ -86,6 +88,9 @@ fun CalmTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = CalmColorScheme,
         typography = CalmTypography,
-        content = content,
-    )
+    ) {
+        // Our screens draw their own background instead of a Material Surface, so nothing else sets
+        // this: without it, untinted icons (back, remove, move up) fall back to black on near-black.
+        CompositionLocalProvider(LocalContentColor provides text, content = content)
+    }
 }

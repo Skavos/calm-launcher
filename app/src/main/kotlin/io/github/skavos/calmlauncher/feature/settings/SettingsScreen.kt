@@ -642,7 +642,7 @@ private fun RadioRow(label: String, selected: Boolean, onSelect: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = Dimens.RowHeight)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
-            .padding(start = Dimens.EdgeMargin, end = 12.dp),
+            .padding(start = Dimens.EdgeMargin, end = Dimens.ControlEndMargin),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -981,7 +981,7 @@ private fun CheckRow(label: String, checked: Boolean, enabled: Boolean, onToggle
             .fillMaxWidth()
             .heightIn(min = Dimens.RowHeight)
             .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
-            .padding(start = Dimens.EdgeMargin, end = 12.dp),
+            .padding(start = Dimens.EdgeMargin, end = Dimens.ControlEndMargin),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

@@ -107,7 +107,7 @@
     <string name="settings_distracting_suggested">Oft ablenkend</string>
     <string name="settings_all_apps">Alle Apps</string>
     <string name="settings_gestures">Wischgesten</string>
-    <string name="settings_gestures_summary">Rechts: %1$s · Links: %2$s</string>
+    <string name="settings_gestures_summary">Rechts: %1$s, links: %2$s</string>
     <string name="settings_distracting">Ablenkende Apps</string>
     <string name="settings_collect">Benachrichtigungen sammeln</string>
     <string name="settings_collect_summary_none">Von ablenkenden Apps</string>
@@ -122,7 +122,7 @@
     <string name="settings_collect_tile_value">Gesammeltes mit einem Tipp von oben öffnen</string>
     <string name="tile_add_by_hand">Leiste ganz herunterziehen, Stift antippen und die Taste nach oben ziehen.</string>
     <string name="settings_focus_summary">%1$d Min.</string>
-    <string name="settings_focus_summary_curbox">%1$d Min. · mit Curbox</string>
+    <string name="settings_focus_summary_curbox">%1$d Min., mit Curbox</string>
     <string name="settings_focus_running">Läuft bis %1$s</string>
     <string name="settings_focus_stop">Früher beenden</string>
     <string name="settings_focus_stop_refused">Curbox lässt diesen Fokus nicht früher enden.</string>
@@ -159,7 +159,7 @@
 
     <!-- Settings: favourites -->
     <string name="settings_favorites_hint">Am besten 4–5 Apps, die du bewusst nutzt. Die Reihenfolge bleibt so, wie du sie festlegst.</string>
-    <string name="settings_favorites_count">Deine Favoriten · %1$d von %2$d</string>
+    <string name="settings_favorites_count">Deine Favoriten, %1$d von %2$d</string>
     <string name="settings_add">Hinzufügen</string>
     <string name="settings_favorites_full">Favoriten sind voll. Entferne erst eine App.</string>
 
@@ -170,7 +170,7 @@
     <string name="settings_gestures_fixed">Immer gleich: Nach oben wischen öffnet die Suche, nach unten die Benachrichtigungsleiste. Doppeltippen sperrt, lange drücken öffnet die Einstellungen.</string>
 
     <!-- Settings: distracting apps -->
-    <string name="settings_distracting_hint">Markierte Apps verschwinden vom Startbildschirm und aus der App-Liste. Du findest sie nur, wenn du mindestens drei Buchstaben tippst – dann kommt erst eine kurze Atempause.</string>
+    <string name="settings_distracting_hint">Markierte Apps verschwinden vom Startbildschirm und aus der App-Liste. Du findest sie nur, wenn du mindestens drei Buchstaben tippst. Dann kommt erst eine kurze Atempause.</string>
 
     <!-- Settings: collected notifications -->
     <string name="settings_collect_hint">Benachrichtigungen der gewählten Apps landen still unter „Gesammelt“ statt in der Leiste, von ablenkenden Apps immer. Anrufe, Wecker und Navigation bleiben sichtbar. Nach einem Neustart ist alles weg.</string>
@@ -200,5 +200,5 @@
     <string name="action_remove">Entfernen</string>
     <string name="action_add">Hinzufügen</string>
 
-    <string name="accessibility_service_description">Damit kann Calm per Doppeltippen den Bildschirm sperren (der Fingerabdruck bleibt aktiv), die Benachrichtigungsleiste öffnen und die Atempause auch zeigen, wenn du eine ablenkende App über einen Link oder eine Benachrichtigung öffnest. Calm sieht dabei nur, welche App gerade offen ist – keine Inhalte, keine Eingaben. Nichts verlässt das Handy.</string>
+    <string name="accessibility_service_description">Damit kann Calm per Doppeltippen den Bildschirm sperren (der Fingerabdruck bleibt aktiv), die Benachrichtigungsleiste öffnen und die Atempause auch zeigen, wenn du eine ablenkende App über einen Link oder eine Benachrichtigung öffnest. Calm sieht dabei nur, welche App gerade offen ist, keine Inhalte und keine Eingaben. Nichts verlässt das Handy.</string>
 </resources>
