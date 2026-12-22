@@ -203,7 +203,12 @@ private fun ResultList(state: SearchUiState, actions: AppActions) {
         val calculation = state.calculation
         if (state.showHubEntry) {
             item(key = "hub") {
-                ResultRow(text = stringResource(R.string.hub_title), onClick = { actions.onLaunch(HubTarget.KEY) })
+                // Named like its Quick Settings tile; the full title does not fit on one line here.
+                ResultRow(
+                    text = stringResource(R.string.tile_hub),
+                    action = stringResource(R.string.tile_hub_subtitle),
+                    onClick = { actions.onLaunch(HubTarget.KEY) },
+                )
             }
         }
         if (calculation != null) {
@@ -460,7 +465,7 @@ private fun ResultRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onClickLabel: String? = null,
-    /** What a tap does, shown at the end of the row where it is not obvious. */
+    /** Muted addition at the end of the row, where the text alone does not say what a tap does. */
     action: String? = null,
     onLongClick: (() -> Unit)? = null,
 ) {

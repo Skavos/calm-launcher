@@ -82,7 +82,7 @@ PY2
 foreground() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"; }
 long_press() { adb shell input swipe "$1" "$2" "$1" "$2" 900; sleep 0.8; }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 0.8; }
-home() { adb shell input keyevent KEYCODE_HOME; sleep 0.8; wait_text "Suchen" 10 prefix >/dev/null || true; }
+home() { adb shell input keyevent KEYCODE_HOME; sleep 0.8; wait_text "Suchen" 10 prefix || true; }
 open_search() { adb shell input swipe 540 1300 540 400 150; sleep 1.5; }
 
 cold_starts() {
@@ -161,7 +161,8 @@ tap_text "Wischgesten"
 shot 06-gestures
 tap_text "Nach rechts wischen"
 shot 07-swipe-picker
-for app in Calendar Clock; do has_text "$app" && { tap_text "$app"; break; }; done
+# Clock first: Calendar may open a Google sign-in that Home does not leave cleanly.
+for app in Clock Calendar; do has_text "$app" && { tap_text "$app"; break; }; done
 # Again: the current choice is marked now.
 tap_text "Nach rechts wischen"
 shot 07b-swipe-picker-chosen
@@ -289,7 +290,7 @@ home
 open_search
 adb shell input text "ben"
 shot 20-search-ben
-tap_text "Gesammelte Benachrichtigungen"
+tap_text "Gesammelt"
 wait_text "Nichts Neues." 10
 shot 21-hub
 back
