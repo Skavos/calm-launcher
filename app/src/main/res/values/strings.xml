@@ -19,11 +19,10 @@
     <string name="tile_hub">Gesammelt</string>
     <string name="tile_hub_subtitle">Benachrichtigungen</string>
     <string name="home_focus">Fokus bis %1$s</string>
-    <string name="home_focus_offer_night">Über Nacht fokussieren</string>
-    <string name="home_focus_offer_morning">Bis %1$s fokussieren</string>
+    <string name="home_focus_offer">Fokus bis %1$s starten</string>
     <string name="home_rest_wind_down">In %1$d Min. Schlafenszeit</string>
     <string name="home_rest_night">Nachtruhe bis %1$s</string>
-    <string name="home_rest_morning">Guten Morgen. Ab %1$s ist alles offen.</string>
+    <string name="home_rest_morning">Ab %1$s ist alles wieder offen.</string>
     <string name="home_lock_needs_service">Sperren per Doppeltippen ist noch aus. Schalte es in den Einstellungen ein.</string>
     <string name="app_info">App-Info</string>
     <!-- Spoken by TalkBack for a long-press: "Doppeltippen und halten für Menü". -->
@@ -41,8 +40,8 @@
     <string name="gate_night_body">Nachtruhe bis %1$s.</string>
     <string name="gate_night_back">Handy weglegen</string>
     <string name="gate_morning_title">Erst aufstehen.</string>
-    <string name="gate_focus_title">Fokuszeit.</string>
-    <string name="gate_focus_body">Bis %1$s bleibt das hier zu.</string>
+    <string name="gate_focus_title">Fokus läuft.</string>
+    <string name="gate_focus_body">%1$s bleibt bis %2$s zu.</string>
     <string name="gate_morning_body">Ab %1$s ist alles wieder offen.</string>
 
     <!-- Search -->
@@ -50,6 +49,8 @@
     <string name="search_no_results">Keine App gefunden.</string>
     <string name="search_calculation">= %1$s</string>
     <string name="search_calculation_copy">Ergebnis kopieren</string>
+    <string name="search_calculation_hint">Kopieren</string>
+    <string name="search_clear">Eingabe löschen</string>
     <string name="search_add_favorite">Zu Favoriten</string>
     <string name="search_remove_favorite">Aus Favoriten entfernen</string>
     <string name="search_favorites_full">Favoriten sind voll</string>
@@ -67,7 +68,6 @@
 
     <!-- Collected notifications -->
     <string name="hub_title">Gesammelte Benachrichtigungen</string>
-    <string name="hub_search_entry">Benachrichtigungen</string>
     <string name="hub_clear_all">Alle löschen</string>
     <string name="hub_clear_app">Löschen</string>
     <string name="hub_cleared">Gelöscht</string>
@@ -98,7 +98,7 @@
     <string name="settings_favorites">Favoriten</string>
     <string name="settings_none">Noch keine</string>
     <string name="settings_hidden">Ausgeblendete Apps</string>
-    <string name="settings_hidden_hint">Stehen nicht in der App-Liste; die Suche findet sie ab dem ersten Buchstaben, ohne Pause. Ablenkende Apps sind automatisch ausgeblendet (grau).</string>
+    <string name="settings_hidden_hint">Sie stehen nicht in der App-Liste, die Suche findet sie trotzdem und öffnet sie ohne Pause. Ablenkende Apps (grau) sind immer ausgeblendet.</string>
     <string name="settings_hidden_summary_none">Keine</string>
     <plurals name="settings_hidden_summary">
         <item quantity="one">%d App</item>
@@ -112,7 +112,7 @@
     <string name="settings_collect">Benachrichtigungen sammeln</string>
     <string name="settings_collect_summary_none">Von ablenkenden Apps</string>
     <plurals name="settings_collect_summary">
-        <item quantity="one">Von ablenkenden Apps und %1$d weiteren</item>
+        <item quantity="one">Von ablenkenden Apps und einer weiteren</item>
         <item quantity="other">Von ablenkenden Apps und %1$d weiteren</item>
     </plurals>
     <string name="settings_focus">Fokus</string>
@@ -167,6 +167,7 @@
     <string name="settings_swipe_right">Nach rechts wischen</string>
     <string name="settings_swipe_left">Nach links wischen</string>
     <string name="settings_swipe_none">Nichts</string>
+    <string name="settings_swipe_none_inline">nichts</string>
     <string name="settings_gestures_fixed">Immer gleich: Nach oben wischen öffnet die Suche, nach unten die Benachrichtigungsleiste. Doppeltippen sperrt, lange drücken öffnet die Einstellungen.</string>
 
     <!-- Settings: distracting apps -->
@@ -191,8 +192,9 @@
     <string name="settings_import_hint">Ersetzt die aktuellen Einstellungen</string>
     <string name="settings_export_done">Sicherung gespeichert.</string>
     <string name="settings_import_done">Sicherung geladen.</string>
-    <string name="settings_backup_failed">Das hat nicht geklappt. Ist das eine Calm-Sicherung?</string>
-    <string name="settings_export_file_name">calm-einstellungen.json</string>
+    <string name="settings_export_failed">Sicherung nicht gespeichert. Bitte noch einmal versuchen.</string>
+    <string name="settings_import_failed">Sicherung nicht geladen. Ist das eine Calm-Sicherung?</string>
+    <string name="settings_export_file_name">calm-sicherung-%1$s.json</string>
 
     <string name="app_label_work">%1$s (Arbeit)</string>
     <string name="action_move_up">Nach oben</string>

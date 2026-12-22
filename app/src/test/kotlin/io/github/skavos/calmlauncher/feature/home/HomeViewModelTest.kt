@@ -232,9 +232,9 @@ class HomeViewModelTest {
             return vm.uiState.value.focusOffer
         }
 
-        assertEquals(FocusOffer(overnight = true, until = "07:30"), offerAt(22, 45))
-        assertEquals(FocusOffer(overnight = true, until = "07:30"), offerAt(1, 0))
-        assertEquals(FocusOffer(overnight = false, until = "07:30"), offerAt(7, 10))
+        assertEquals(FocusOffer(until = "07:30"), offerAt(22, 45))
+        assertEquals(FocusOffer(until = "07:30"), offerAt(1, 0))
+        assertEquals(FocusOffer(until = "07:30"), offerAt(7, 10))
         assertNull(offerAt(12, 0))
     }
 

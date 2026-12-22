@@ -43,6 +43,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -62,6 +63,7 @@ import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.rest.RestLine
 import io.github.skavos.calmlauncher.data.rest.RestPhase
+import kotlin.math.roundToInt
 
 /**
  * Stateless home screen: passive viewing area on top (~38 %), thumb-zone favourites and the
@@ -144,7 +146,7 @@ fun HomeScreen(
                 restLine = state.restLine,
                 focusUntil = state.focusUntil,
                 modifier = Modifier
-                    .weight(Dimens.VIEWING_AREA_WEIGHT)
+                    .weight(1f)
                     .fillMaxWidth(),
             )
             InteractionArea(
@@ -158,11 +160,20 @@ fun HomeScreen(
                 onSearch = onSearch,
                 onSetDefaultHome = onSetDefaultHome,
                 modifier = Modifier
-                    .weight(Dimens.INTERACTION_AREA_WEIGHT)
+                    .atLeastShareOfHeight(Dimens.INTERACTION_AREA_SHARE)
                     .fillMaxWidth(),
             )
         }
     }
+}
+
+/**
+ * Takes [share] of the height, or more if the content needs it. A fixed share squashed the
+ * search field once six favourites and the evening focus offer were on screen together.
+ */
+private fun Modifier.atLeastShareOfHeight(share: Float) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minHeight = (constraints.maxHeight * share).roundToInt()))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
 /** Purely passive: no click targets up here. */
@@ -254,11 +265,7 @@ private fun InteractionArea(
         state.focusOffer?.let { offer ->
             // Only in the evening, at night and right after waking: the moments that matter.
             HomeRow(
-                text = if (offer.overnight) {
-                    stringResource(R.string.home_focus_offer_night)
-                } else {
-                    stringResource(R.string.home_focus_offer_morning, offer.until)
-                },
+                text = stringResource(R.string.home_focus_offer, offer.until),
                 muted = true,
                 onClick = onStartOfferedFocus,
             )

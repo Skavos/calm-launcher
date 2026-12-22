@@ -7,7 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +22,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -34,6 +34,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
@@ -90,6 +91,7 @@ import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import io.github.skavos.calmlauncher.data.settings.SettingsCodec
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.min
 import kotlinx.coroutines.launch
 
@@ -201,7 +203,7 @@ private fun ResultList(state: SearchUiState, actions: AppActions) {
         val calculation = state.calculation
         if (state.showHubEntry) {
             item(key = "hub") {
-                ResultRow(text = stringResource(R.string.hub_search_entry), onClick = { actions.onLaunch(HubTarget.KEY) })
+                ResultRow(text = stringResource(R.string.hub_title), onClick = { actions.onLaunch(HubTarget.KEY) })
             }
         }
         if (calculation != null) {
@@ -210,6 +212,7 @@ private fun ResultList(state: SearchUiState, actions: AppActions) {
                 ResultRow(
                     text = stringResource(R.string.search_calculation, calculation),
                     onClickLabel = copyLabel,
+                    action = stringResource(R.string.search_calculation_hint),
                     onClick = {
                         scope.launch {
                             clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(copyLabel, calculation)))
@@ -239,7 +242,6 @@ private fun AllAppsList(state: SearchUiState, actions: AppActions) {
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var scrubbing by remember { mutableStateOf(false) }
-    val fadePx = with(LocalDensity.current) { 32.dp.toPx() }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
@@ -254,7 +256,7 @@ private fun AllAppsList(state: SearchUiState, actions: AppActions) {
                     canAddFavorite = state.canAddFavorite,
                     actions = actions,
                     // Edge fade per item in the draw phase (no full-screen offscreen layer).
-                    modifier = Modifier.graphicsLayer { alpha = listState.edgeAlpha(index, fadePx) },
+                    modifier = Modifier.graphicsLayer { alpha = listState.edgeAlpha(index) },
                 )
             }
         }
@@ -280,14 +282,15 @@ private fun AllAppsList(state: SearchUiState, actions: AppActions) {
     }
 }
 
-/** Alpha for the item at [index]: fades out within [fadePx] of the top and bottom viewport edges. */
-private fun LazyListState.edgeAlpha(index: Int, fadePx: Float): Float {
+/**
+ * Alpha for the item at [index]: a row fades as it slides out at the top or bottom edge.
+ * Fully visible rows keep full contrast; grey means "not available" elsewhere in Calm.
+ */
+private fun LazyListState.edgeAlpha(index: Int): Float {
     val info = layoutInfo
     val item = info.visibleItemsInfo.firstOrNull { it.index == index } ?: return 1f
-    val top = item.offset.toFloat()
-    val bottom = (info.viewportEndOffset - (item.offset + item.size)).toFloat()
-    val distance = min(top, bottom) + item.size / 2f
-    return (distance / (fadePx + item.size / 2f)).coerceIn(0.15f, 1f)
+    val cutOff = max(info.viewportStartOffset - item.offset, item.offset + item.size - info.viewportEndOffset)
+    return (1f - cutOff.toFloat() / item.size).coerceIn(0.15f, 1f)
 }
 
 /**
@@ -354,15 +357,18 @@ private fun AlphabetBar(
                     if (scrubbing) currentOnScrubbingChange(false)
                 }
             },
-        verticalArrangement = Arrangement.SpaceEvenly,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // Equal slots, exactly what [select] divides the height into. With the keyboard open a
+        // long alphabet is tighter than the line height: without `unbounded` the last letters
+        // got no space and vanished.
         letters.forEach { letter ->
             Text(
                 text = letter.toString(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f).wrapContentHeight(unbounded = true),
             )
         }
     }
@@ -454,9 +460,11 @@ private fun ResultRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onClickLabel: String? = null,
+    /** What a tap does, shown at the end of the row where it is not obvious. */
+    action: String? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
-    Box(
+    Row(
         modifier = modifier
             .padding(start = Dimens.EdgeMargin, end = Dimens.EdgeMargin + 16.dp)
             .fillMaxWidth()
@@ -467,7 +475,7 @@ private fun ResultRow(
                 onClick = onClick,
                 onLongClick = onLongClick,
             ),
-        contentAlignment = Alignment.CenterStart,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = text,
@@ -475,7 +483,15 @@ private fun ResultRow(
             color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
+        if (action != null) {
+            Text(
+                text = action,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -493,7 +509,7 @@ private fun SearchField(
             .height(52.dp)
             .clip(RoundedCornerShape(26.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            .padding(horizontal = 18.dp),
+            .padding(start = 18.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -533,6 +549,21 @@ private fun SearchField(
                 .weight(1f)
                 .focusRequester(focusRequester),
         )
+        if (query.isNotEmpty()) {
+            IconButton(
+                onClick = {
+                    onQueryChange("")
+                    focusRequester.requestFocus()
+                },
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_close),
+                    contentDescription = stringResource(R.string.search_clear),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
     }
 }
 

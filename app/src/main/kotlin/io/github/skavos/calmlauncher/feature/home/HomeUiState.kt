@@ -56,4 +56,4 @@ data class HomeUiState(
 
 /** [overnight]: "Über Nacht fokussieren"; otherwise the morning: "Bis [until] fokussieren". */
 @Immutable
-data class FocusOffer(val overnight: Boolean, val until: String)
+data class FocusOffer(val until: String)

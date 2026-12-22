@@ -46,6 +46,9 @@ data class SettingsUiState(
     val distractingCount: Int = 0,
     val showScreenTime: Boolean = true,
     val showStatusBar: Boolean = false,
+    /** Current targets, to mark them in the picker; null = nothing (or no longer installed). */
+    val swipeLeft: AppKey? = null,
+    val swipeRight: AppKey? = null,
     val swipeLeftIsHub: Boolean = false,
     val swipeRightIsHub: Boolean = false,
     /** Extra apps collected in the hub (distracting apps not counted). */

@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
@@ -124,6 +126,8 @@ fun SettingsScreen(
     var pickingTime by rememberSaveable { mutableStateOf<TimeField?>(null) }
     var confirmLockScreen by rememberSaveable { mutableStateOf(false) }
     val toMain = { page = SettingsPage.Main }
+    // Kept here so that coming back from a page lands where one left the list.
+    val mainListState = rememberLazyListState()
 
     BackHandler {
         when {
@@ -138,6 +142,7 @@ fun SettingsScreen(
     if (direction != null) {
         SwipeTargetPicker(
             direction = direction,
+            selected = if (direction == SwipeDirection.Left) state.swipeLeft else state.swipeRight,
             apps = state.allApps,
             onPick = { key ->
                 onSetSwipeTarget(direction, key)
@@ -160,6 +165,7 @@ fun SettingsScreen(
             onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
             onOpenAppInfo = onOpenAppInfo,
             onClose = onClose,
+            listState = mainListState,
             modifier = modifier,
         )
 
@@ -417,6 +423,7 @@ private fun MainPage(
     onOpenNotificationAccessSettings: () -> Unit,
     onOpenAppInfo: () -> Unit,
     onClose: () -> Unit,
+    listState: LazyListState,
     modifier: Modifier = Modifier,
 ) {
     val none = stringResource(R.string.settings_none)
@@ -424,7 +431,7 @@ private fun MainPage(
     val needsLock = !setup.isAccessibilityServiceEnabled
     val needsUsage = !setup.hasUsageAccess && state.showScreenTime
     val needsNotifications = !setup.hasNotificationAccess
-    SettingsList(modifier) {
+    SettingsList(modifier, listState) {
         item { Header(stringResource(R.string.settings_title), onDone = onClose) }
 
         if (needsHome || needsLock || needsUsage || needsNotifications) {
@@ -468,8 +475,8 @@ private fun MainPage(
                 title = stringResource(R.string.settings_gestures),
                 value = stringResource(
                     R.string.settings_gestures_summary,
-                    swipeLabel(state.swipeRightIsHub, state.swipeRightLabel),
-                    swipeLabel(state.swipeLeftIsHub, state.swipeLeftLabel),
+                    swipeLabel(state.swipeRightIsHub, state.swipeRightLabel, R.string.settings_swipe_none_inline),
+                    swipeLabel(state.swipeLeftIsHub, state.swipeLeftLabel, R.string.settings_swipe_none_inline),
                 ),
                 onClick = { onOpen(SettingsPage.Gestures) },
                 showChevron = true,
@@ -555,7 +562,8 @@ private fun FocusPage(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Short and only what applies now: the overnight case shows itself in the start row.
+    // Short and only what applies now: the overnight case shows itself in the start row, and
+    // length and Curbox group, which only count for the next session, wait until this one is over.
     SettingsList(modifier) {
         item { Header(stringResource(R.string.settings_focus), onBack = onBack) }
         item { MutedText(stringResource(R.string.settings_focus_intro)) }
@@ -586,6 +594,16 @@ private fun FocusPage(
                 }
             }
         }
+        if (focus.runningUntil == null) {
+            sectionTitle { stringResource(R.string.settings_focus_length) }
+            items(focus.minuteChoices, key = { "focus-$it" }) { minutes ->
+                RadioRow(
+                    label = stringResource(R.string.settings_focus_summary, minutes),
+                    selected = minutes == focus.minutes,
+                    onSelect = { onSetMinutes(minutes) },
+                )
+            }
+        }
         if (!focus.tileAdded) {
             item {
                 ValueRow(
@@ -595,42 +613,42 @@ private fun FocusPage(
                 )
             }
         }
-        sectionTitle { stringResource(R.string.settings_focus_length) }
-        items(focus.minuteChoices, key = { "focus-$it" }) { minutes ->
-            RadioRow(
-                label = stringResource(R.string.settings_focus_summary, minutes),
-                selected = minutes == focus.minutes,
-                onSelect = { onSetMinutes(minutes) },
+        if (focus.runningUntil == null) curboxSection(focus, onSelectGroup, onConnectCurbox)
+    }
+}
+
+private fun LazyListScope.curboxSection(
+    focus: FocusUi,
+    onSelectGroup: (CurboxGroup?) -> Unit,
+    onConnectCurbox: () -> Unit,
+) {
+    sectionTitle { stringResource(R.string.settings_focus_curbox) }
+    when (focus.curbox) {
+        CurboxState.Unknown -> Unit
+        CurboxState.NotInstalled -> item { MutedText(stringResource(R.string.settings_focus_curbox_missing)) }
+        CurboxState.NotAllowed -> item {
+            ValueRow(
+                title = stringResource(R.string.settings_focus_curbox_connect),
+                value = stringResource(R.string.settings_focus_curbox_connect_hint),
+                onClick = onConnectCurbox,
             )
         }
-        sectionTitle { stringResource(R.string.settings_focus_curbox) }
-        when (focus.curbox) {
-            CurboxState.Unknown -> Unit
-            CurboxState.NotInstalled -> item { MutedText(stringResource(R.string.settings_focus_curbox_missing)) }
-            CurboxState.NotAllowed -> item {
-                ValueRow(
-                    title = stringResource(R.string.settings_focus_curbox_connect),
-                    value = stringResource(R.string.settings_focus_curbox_connect_hint),
-                    onClick = onConnectCurbox,
+        CurboxState.Ready -> {
+            item {
+                RadioRow(
+                    label = stringResource(R.string.settings_focus_curbox_none),
+                    selected = focus.curboxGroupId == null,
+                    onSelect = { onSelectGroup(null) },
                 )
             }
-            CurboxState.Ready -> {
-                item {
-                    RadioRow(
-                        label = stringResource(R.string.settings_focus_curbox_none),
-                        selected = focus.curboxGroupId == null,
-                        onSelect = { onSelectGroup(null) },
-                    )
-                }
-                items(focus.curboxGroups, key = { "curbox-${it.id}" }) { group ->
-                    RadioRow(
-                        label = group.name,
-                        selected = group.id == focus.curboxGroupId,
-                        onSelect = { onSelectGroup(group) },
-                    )
-                }
-                if (focus.curboxGroups.isEmpty()) item { MutedText(stringResource(R.string.settings_focus_curbox_no_groups)) }
+            items(focus.curboxGroups, key = { "curbox-${it.id}" }) { group ->
+                RadioRow(
+                    label = group.name,
+                    selected = group.id == focus.curboxGroupId,
+                    onSelect = { onSelectGroup(group) },
+                )
             }
+            if (focus.curboxGroups.isEmpty()) item { MutedText(stringResource(R.string.settings_focus_curbox_no_groups)) }
         }
     }
 }
@@ -724,9 +742,11 @@ fun ToolEditorScreen(
     }
 }
 
+/** One of many: the same radio rows as the focus duration, with the current choice marked. */
 @Composable
 private fun SwipeTargetPicker(
     direction: SwipeDirection,
+    selected: AppKey?,
     apps: List<AppRowUi>,
     onPick: (AppKey?) -> Unit,
     onBack: () -> Unit,
@@ -737,10 +757,10 @@ private fun SwipeTargetPicker(
     )
     SettingsList(modifier) {
         item { Header(title = title, onBack = onBack) }
-        item { ValueRow(title = stringResource(R.string.settings_swipe_none), value = null, onClick = { onPick(null) }) }
-        item { ValueRow(title = stringResource(R.string.hub_title), value = null, onClick = { onPick(HubTarget.KEY) }) }
+        item { RadioRow(stringResource(R.string.settings_swipe_none), selected == null) { onPick(null) } }
+        item { RadioRow(stringResource(R.string.hub_title), selected == HubTarget.KEY) { onPick(HubTarget.KEY) } }
         items(apps, key = { "pick-${it.key.value}" }) { app ->
-            ValueRow(title = app.displayLabel(), value = null, onClick = { onPick(app.key) })
+            RadioRow(app.displayLabel(), selected == app.key) { onPick(app.key) }
         }
     }
 }
@@ -793,15 +813,20 @@ private fun LazyListScope.packageRows(
 }
 
 @Composable
-private fun swipeLabel(isHub: Boolean, label: String?): String = when {
+private fun swipeLabel(isHub: Boolean, label: String?, @StringRes none: Int = R.string.settings_swipe_none): String = when {
     isHub -> stringResource(R.string.hub_title)
     label != null -> label
-    else -> stringResource(R.string.settings_swipe_none)
+    else -> stringResource(none)
 }
 
 @Composable
-private fun SettingsList(modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
+private fun SettingsList(
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    content: LazyListScope.() -> Unit,
+) {
     LazyColumn(
+        state = state,
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
@@ -874,7 +899,7 @@ private fun ValueRow(title: String, value: String?, onClick: () -> Unit, showChe
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (value != null) {

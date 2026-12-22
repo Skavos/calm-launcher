@@ -199,9 +199,8 @@ ans Ende; mit dem **Stift** ziehst du sie nach vorn.
 gehen sollen: Wecker/Uhr, Musik, Hörbücher. Telefon und Einstellungen gehen immer.
 
 - Eine halbe Stunde vorher steht auf dem Startbildschirm „In 30 Min. Schlafenszeit“.
-- Ab dann bis zum Einschlafen steht über den Favoriten **„Über Nacht fokussieren“**, und in
-  der ersten halben Stunde nach dem Aufstehen **„Bis 7:30 fokussieren“**. Ein Tipp startet den
-  Fokus (mit Curbox). Den Rest des Tages bleibt die Zeile weg.
+- Ab dann bis eine halbe Stunde nach dem Aufstehen steht über den Favoriten **„Fokus bis 7:30
+  starten“**. Ein Tipp genügt (mit Curbox). Den Rest des Tages bleibt die Zeile weg.
 - Ab Schlafenszeit öffnet Calm jede andere App erst nach der Atempause, mit dem Knopf
   „Handy weglegen“ (sperrt, wenn „Doppeltippen zum Sperren“ an ist).
 - Bis eine halbe Stunde nach dem Aufstehen heißt es „Erst aufstehen“.

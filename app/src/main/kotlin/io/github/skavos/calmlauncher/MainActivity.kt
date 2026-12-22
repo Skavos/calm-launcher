@@ -59,6 +59,7 @@ import io.github.skavos.calmlauncher.feature.settings.SettingsViewModel
 import io.github.skavos.calmlauncher.feature.settings.SetupStatus
 import io.github.skavos.calmlauncher.feature.settings.ToolEditorScreen
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -126,7 +127,7 @@ class MainActivity : ComponentActivity() {
                     onOpenUsageAccessSettings = ::openUsageAccessSettings,
                     onOpenNotificationAccessSettings = ::openNotificationAccessSettings,
                     onOpenAppInfo = ::openAppInfo,
-                    onExport = { exportRequest.launch(getString(R.string.settings_export_file_name)) },
+                    onExport = { exportRequest.launch(getString(R.string.settings_export_file_name, LocalDate.now().toString())) },
                     onImport = { importRequest.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
                     onLockUnavailable = { toast(R.string.home_lock_needs_service) },
                 )
@@ -280,7 +281,7 @@ class MainActivity : ComponentActivity() {
             } catch (e: SecurityException) {
                 false
             }
-            toast(if (ok) R.string.settings_export_done else R.string.settings_backup_failed)
+            toast(if (ok) R.string.settings_export_done else R.string.settings_export_failed)
         }
     }
 
@@ -299,7 +300,7 @@ class MainActivity : ComponentActivity() {
                 null
             }
             val ok = text != null && settingsViewModel.importJson(text)
-            toast(if (ok) R.string.settings_import_done else R.string.settings_backup_failed)
+            toast(if (ok) R.string.settings_import_done else R.string.settings_import_failed)
         }
     }
 

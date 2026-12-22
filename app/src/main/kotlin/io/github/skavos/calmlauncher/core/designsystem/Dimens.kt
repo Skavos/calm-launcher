@@ -16,7 +16,6 @@ object Dimens {
     /** Minimum travel before a drag on the home screen counts as a swipe. */
     val MinSwipeDistance = 56.dp
 
-    /** Passive viewing area (clock, date) vs. interactive thumb zone. */
-    const val VIEWING_AREA_WEIGHT = 0.38f
-    const val INTERACTION_AREA_WEIGHT = 0.62f
+    /** Thumb zone; the passive viewing area (clock, date) gets the rest, about 38 %. */
+    const val INTERACTION_AREA_SHARE = 0.62f
 }

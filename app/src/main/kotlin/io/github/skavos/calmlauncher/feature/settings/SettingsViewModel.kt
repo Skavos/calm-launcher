@@ -58,6 +58,7 @@ class SettingsViewModel(
             val favoriteKeys = favorites.mapTo(HashSet()) { it.key }
             val hidden = launcherSettings.hiddenApps
             fun labelOf(key: AppKey?) = key?.let { k -> appList.firstOrNull { it.key == k }?.label }
+            fun available(key: AppKey?) = key?.takeIf { it == HubTarget.KEY || labelOf(it) != null }
             SettingsUiState(
                 favorites = favorites.map { it.toRow(isFavorite = true) },
                 allApps = visible.map { it.toRow(isFavorite = it.key in favoriteKeys, isHidden = it.key in hidden) },
@@ -83,6 +84,8 @@ class SettingsViewModel(
                 },
                 collectedCount = appList.mapTo(HashSet()) { it.key.packageName }
                     .count { it in launcherSettings.collectedPackages && it !in distracting },
+                swipeLeft = available(launcherSettings.swipeLeft),
+                swipeRight = available(launcherSettings.swipeRight),
                 swipeLeftIsHub = launcherSettings.swipeLeft == HubTarget.KEY,
                 swipeRightIsHub = launcherSettings.swipeRight == HubTarget.KEY,
                 distractingCount = appList.mapTo(HashSet()) { it.key.packageName }.count { it in distracting },

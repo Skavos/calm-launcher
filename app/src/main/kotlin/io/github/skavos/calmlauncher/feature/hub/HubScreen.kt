@@ -3,6 +3,7 @@ package io.github.skavos.calmlauncher.feature.hub
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -85,10 +86,16 @@ fun HubScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.weight(1f),
                     )
-                    if (!state.isEmpty) {
+                    TextButton(onClick = onClose) { Text(stringResource(R.string.settings_done)) }
+                }
+            }
+            // On its own line: next to the title it left no room for "Benachrichtigungen", and
+            // it sat right beside "Fertig". One app has its own "Löschen" already.
+            if (state.groups.size > 1) {
+                item {
+                    Row(Modifier.fillMaxWidth().padding(end = 12.dp), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = withUndo(onClearAll)) { Text(stringResource(R.string.hub_clear_all)) }
                     }
-                    TextButton(onClick = onClose) { Text(stringResource(R.string.settings_done)) }
                 }
             }
             if (!hasAccess) {
@@ -194,7 +201,7 @@ private fun HubItemRow(item: HubItemUi, onOpen: () -> Unit, onDismiss: () -> Uni
             )
         }
         IconButton(onClick = onDismiss) {
-            Icon(painter = painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.action_remove))
+            Icon(painter = painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.hub_clear_app))
         }
     }
 }

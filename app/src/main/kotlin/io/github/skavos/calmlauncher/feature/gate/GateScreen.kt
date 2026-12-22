@@ -78,7 +78,7 @@ fun GateScreen(
             }
             GateReason.Night -> state.until?.let { stringResource(R.string.gate_night_body, it) }
             GateReason.Morning -> state.until?.let { stringResource(R.string.gate_morning_body, it) }
-            GateReason.Focus -> state.until?.let { stringResource(R.string.gate_focus_body, it) }
+            GateReason.Focus -> state.until?.let { stringResource(R.string.gate_focus_body, state.appLabel, it) }
         }
         if (detail != null) {
             Spacer(Modifier.height(8.dp))

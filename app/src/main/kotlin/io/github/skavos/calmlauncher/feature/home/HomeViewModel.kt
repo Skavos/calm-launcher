@@ -90,12 +90,9 @@ class HomeViewModel(
                 ),
                 focusOffer = when {
                     focusRunning -> null
-                    phase == RestPhase.WindDown || phase == RestPhase.Night ->
-                        FocusOffer(overnight = true, until = NightRest.format(launcherSettings.wakeMinute + NightRest.MORNING_MINUTES))
-                    // Waking up is when the hand reaches for the phone out of habit.
-                    phase == RestPhase.Morning ->
-                        FocusOffer(overnight = false, until = NightRest.format(launcherSettings.wakeMinute + NightRest.MORNING_MINUTES))
-                    else -> null
+                    phase == RestPhase.None -> null
+                    // Evening and night, and right after waking, when the hand reaches for the phone out of habit.
+                    else -> FocusOffer(until = NightRest.format(launcherSettings.wakeMinute + NightRest.MORNING_MINUTES))
                 },
                 showStatusBar = launcherSettings.showStatusBar,
                 isLoaded = true,

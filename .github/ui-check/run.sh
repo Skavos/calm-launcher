@@ -162,6 +162,10 @@ shot 06-gestures
 tap_text "Nach rechts wischen"
 shot 07-swipe-picker
 for app in Calendar Clock; do has_text "$app" && { tap_text "$app"; break; }; done
+# Again: the current choice is marked now.
+tap_text "Nach rechts wischen"
+shot 07b-swipe-picker-chosen
+back
 back
 
 log "Distracting apps"
@@ -271,13 +275,22 @@ if [ -n "$SECOND" ]; then
   echo "$current" | grep -q "$PKG" || problem "'Zurück zum Alltag' did not return to Calm"
 fi
 
+log "Calculating in the search field, then clearing it"
+home
+open_search
+adb shell input text "12+30"
+shot 19b-search-calculation
+has_text "= 42" || problem "12+30 is not calculated"
+tap_text "Eingabe löschen"
+has_text "App suchen oder rechnen" || problem "Clearing did not empty the search field"
+
 log "Collected notifications via search"
 home
 open_search
 adb shell input text "ben"
 shot 20-search-ben
-tap_text "Benachrichtigungen"
-wait_text "Gesammelte Benachrichtigungen" 10
+tap_text "Gesammelte Benachrichtigungen"
+wait_text "Nichts Neues." 10
 shot 21-hub
 back
 
@@ -309,7 +322,7 @@ open_search
 tap_field
 adb shell input text "chr"
 adb shell input keyevent KEYCODE_ENTER
-wait_text "Fokuszeit." 10
+wait_text "Fokus läuft." 10
 sleep 11
 shot 25-gate-focus 0
 has_text "Trotzdem öffnen" && problem "'Trotzdem öffnen' offered during focus"

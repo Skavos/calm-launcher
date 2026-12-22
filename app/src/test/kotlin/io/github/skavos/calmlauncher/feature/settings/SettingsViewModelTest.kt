@@ -84,6 +84,8 @@ class SettingsViewModelTest {
         assertFalse(state.canAddFavorite)
         assertTrue(state.allApps.first { it.key == many.first().key }.isFavorite)
         assertEquals("Tasks", state.swipeRightLabel)
+        assertEquals(tasks.key, state.swipeRight)
+        assertEquals(null, state.swipeLeft)
         assertEquals(null, state.swipeLeftLabel)
     }
 
