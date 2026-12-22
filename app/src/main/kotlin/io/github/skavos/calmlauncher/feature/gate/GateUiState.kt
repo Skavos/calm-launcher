@@ -12,6 +12,6 @@ data class GateUiState(
     val canProceed: Boolean,
     /** Decides the wording: distracting app, Nachtruhe or the morning half hour. */
     val reason: GateReason = GateReason.Distracting,
-    /** "7:00": wake-up time at night, end of the morning half hour in the morning. */
+    /** "07:00": wake-up time at night, end of the morning half hour in the morning. */
     val until: String? = null,
 )

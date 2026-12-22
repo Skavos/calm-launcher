@@ -55,10 +55,10 @@ object NightRest {
     /** Minutes from [minuteOfDay] until [target], always 0..1439 (wraps over midnight). */
     fun minutesUntil(minuteOfDay: Int, target: Int): Int = (target - minuteOfDay).mod(DAY)
 
-    /** "7:00", "23:30": the way times are written in German. */
+    /** "07:00", "23:30": the same form as the clock above it. */
     fun format(minuteOfDay: Int): String {
         val m = minuteOfDay.mod(DAY)
-        return "%d:%02d".format(m / 60, m % 60)
+        return "%02d:%02d".format(m / 60, m % 60)
     }
 
     /** Half-open range [from, to) on the 24 h circle. */

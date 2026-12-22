@@ -48,8 +48,8 @@ class GatePolicyTest {
 
     @Test
     fun `the pause names wake-up at night and the end of the morning half hour`() {
-        assertEquals("7:00", GatePolicy.untilFor(GateReason.Night, settings))
-        assertEquals("7:30", GatePolicy.untilFor(GateReason.Morning, settings))
+        assertEquals("07:00", GatePolicy.untilFor(GateReason.Night, settings))
+        assertEquals("07:30", GatePolicy.untilFor(GateReason.Morning, settings))
         assertNull(GatePolicy.untilFor(GateReason.Distracting, settings))
     }
 

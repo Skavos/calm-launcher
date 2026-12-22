@@ -181,7 +181,7 @@ private fun GateScreenNightPreview() {
                 usageToday = null,
                 canProceed = true,
                 reason = GateReason.Night,
-                until = "7:00",
+                until = "07:00",
             ),
             onBack = {},
             onOpenAnyway = {},

@@ -57,7 +57,7 @@ data class SettingsUiState(
     /** Minutes of the day, for the time pickers. */
     val bedtimeMinute: Int = 0,
     val wakeMinute: Int = 0,
-    /** "23:00", "7:00". */
+    /** "23:00", "07:00". */
     val bedtimeLabel: String = "",
     val wakeLabel: String = "",
     val focus: FocusUi = FocusUi(),

@@ -242,7 +242,7 @@ class SettingsViewModelTest {
         val state = vm.uiState.value
         assertTrue(state.nightRestEnabled)
         assertEquals("22:30", state.bedtimeLabel)
-        assertEquals("6:45", state.wakeLabel)
+        assertEquals("06:45", state.wakeLabel)
         assertTrue(state.packages.single { it.label == "Kalender" }.isAlwaysAllowed)
 
         vm.toggleAlwaysAllowed(calendar.key.packageName)

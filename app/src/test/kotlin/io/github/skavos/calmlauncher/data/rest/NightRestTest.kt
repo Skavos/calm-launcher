@@ -41,9 +41,9 @@ class NightRestTest {
     fun `minutes until and formatting`() {
         assertEquals(25, NightRest.minutesUntil(22 * 60 + 35, bed))
         assertEquals(8 * 60, NightRest.minutesUntil(bed, wake))
-        assertEquals("7:00", NightRest.format(wake))
+        assertEquals("07:00", NightRest.format(wake))
         assertEquals("23:30", NightRest.format(23 * 60 + 30))
-        assertEquals("0:05", NightRest.format(5))
+        assertEquals("00:05", NightRest.format(5))
     }
 
     @Test
@@ -51,7 +51,7 @@ class NightRestTest {
         assertNull(NightRest.lineAt(22 * 60 + 35, enabled = false, bedtime = bed, wake = wake))
         assertNull(NightRest.lineAt(12 * 60, enabled = true, bedtime = bed, wake = wake))
         assertEquals(RestLine(RestPhase.WindDown, minutes = 25), NightRest.lineAt(22 * 60 + 35, true, bed, wake))
-        assertEquals(RestLine(RestPhase.Night, time = "7:00"), NightRest.lineAt(1 * 60, true, bed, wake))
-        assertEquals(RestLine(RestPhase.Morning, time = "7:30"), NightRest.lineAt(7 * 60 + 5, true, bed, wake))
+        assertEquals(RestLine(RestPhase.Night, time = "07:00"), NightRest.lineAt(1 * 60, true, bed, wake))
+        assertEquals(RestLine(RestPhase.Morning, time = "07:30"), NightRest.lineAt(7 * 60 + 5, true, bed, wake))
     }
 }

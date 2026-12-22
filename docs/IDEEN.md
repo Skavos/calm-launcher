@@ -63,10 +63,10 @@ Ziel: abends ohne Handy einschlafen, morgens erst aufstehen, dann aufs Handy.
 - **30 Minuten vorher:** eine ruhige Zeile auf dem Startbildschirm („In 25 Min.
   Schlafenszeit“), keine Benachrichtigung.
 - **Ab Schlafenszeit:** Jede App, die du über Calm öffnest (außer „Nachts erlaubt“), kommt
-  erst nach der Atempause: „Schlafenszeit. Nachtruhe bis 7:00.“ Der Hauptknopf heißt
+  erst nach der Atempause: „Schlafenszeit. Nachtruhe bis 07:00.“ Der Hauptknopf heißt
   „Handy weglegen“ und sperrt den Bildschirm (mit „Doppeltippen zum Sperren“), sonst geht
-  es zurück zum Startbildschirm. Zuhause steht „Nachtruhe bis 7:00“.
-- **Bis 30 Min. nach dem Aufstehen:** gleiche Pause mit „Erst aufstehen. Ab 7:30 ist alles
+  es zurück zum Startbildschirm. Zuhause steht „Nachtruhe bis 07:00“.
+- **Bis 30 Min. nach dem Aufstehen:** gleiche Pause mit „Erst aufstehen. Ab 07:30 ist alles
   wieder offen.“
 - Kein Verbot, keine Strafe: „Trotzdem öffnen“ bleibt nach der Pause möglich. Das verhindert
   Trotzreaktionen und dass du Calm aus Frust abschaltest.
