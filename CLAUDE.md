@@ -7,6 +7,18 @@ are invisible and gated by a calm breathing pause (one breath, ~10 s). No streak
 
 UI copy is **German**. Code, comments, commits and this file are English.
 
+## Before every change: is it worth it?
+
+Applies to every change to the app, including ones the user suggests, and to your own proposals.
+"Never change a running system": what works stays unless the benefit is clearly larger. Check before building:
+
+1. **Purpose:** does it serve what the app is for, or does it work against it?
+2. **Risk:** what could it break (data, launcher basics, gestures, updates)?
+3. **Cost:** is it worth it although the app gets more complex? Is there a simpler way, or none needed?
+
+If something speaks against it, say so first, briefly and honestly, with a recommendation, and let the
+user decide. If nothing does, carry on as described under "Way of working".
+
 ## Hard rules — never break these
 
 - **No `INTERNET` permission**, not even transitively. The manifest strips it and
