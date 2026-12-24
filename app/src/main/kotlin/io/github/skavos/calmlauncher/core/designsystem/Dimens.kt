@@ -2,7 +2,7 @@ package io.github.skavos.calmlauncher.core.designsystem
 
 import androidx.compose.ui.unit.dp
 
-/** Ergonomic constants for the 6.7" S24 FE, see CLAUDE.md. */
+/** Ergonomic constants for the 6.7" S24 FE, see AGENTS.md. */
 object Dimens {
     /** Side margin: keeps targets away from the back gesture and phone-case edges. */
     val EdgeMargin = 24.dp

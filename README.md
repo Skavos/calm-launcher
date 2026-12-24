@@ -1,34 +1,34 @@
 # Calm
 
-Ein ruhiger, schneller und vollständig offline arbeitender Android-Launcher – gebaut für
-das Samsung Galaxy S24 FE.
+Ein ruhiger, schneller und vollständig offline arbeitender Startbildschirm für Android, gebaut für das Samsung Galaxy S24 FE.
 
-- **Werkzeuge ohne Reibung:** bis zu 6 fest angeordnete Favoriten im Daumenbereich, Fuzzy-Suche,
-  stabile A–Z-Liste.
-- **Ablenkung mit Bedacht:** Als ablenkend markierte Apps sind unsichtbar und öffnen erst nach
-  einer ruhigen Atempause (ein Atemzug, etwa 10 Sekunden).
-- **Privat:** keine Internet-Berechtigung, keine Analyse, Benachrichtigungen nur im
-  Arbeitsspeicher.
-
-- **Stille Sammlung:** Mitteilungen ausgewählter Apps warten ohne Zähler, bis du sie bewusst
-  aufrufst.
-
-> Einrichtung auf dem Handy: [`docs/EINRICHTUNG.md`](docs/EINRICHTUNG.md).
-> Ideen und Fahrplan: [`docs/IDEEN.md`](docs/IDEEN.md).
+- **Werkzeuge ohne Reibung:** bis zu 6 fest angeordnete Favoriten beim Daumen, eine Suche, die auch rechnet, und eine stabile A–Z-Liste.
+- **Ablenkung mit Bedacht:** Als ablenkend markierte Apps sind unsichtbar und öffnen erst nach einem ruhigen Atemzug, etwa 10 Sekunden.
+- **Nachtruhe und Fokus:** nachts kommt vor jeder App die Atempause, im Fokus bleiben ablenkende Apps zu.
+- **Stille Sammlung:** Benachrichtigungen ausgewählter Apps warten ohne Zähler, bis du sie bewusst aufrufst.
+- **Web-Apps** wie Klarheit und Kilo stehen wie normale Apps in der Liste.
+- **Privat:** keine Internet-Berechtigung, keine Analyse, Benachrichtigungen nur im Arbeitsspeicher.
 
 ## Installation
 
-Releases erscheinen unter *Releases* als `calm-launcher-vX.Y.Z.apk` und lassen sich mit
-[Obtainium](https://github.com/ImranR98/Obtainium) direkt aus diesem Repository installieren
-und aktualisieren. Test-Builds (Debug, App-Name „Calm Dev“) liegen als Artefakt an jedem
-CI-Lauf.
+Neue Versionen erscheinen unter *Releases* als `calm-launcher-vX.Y.Z.apk` und lassen sich mit [Obtainium](https://github.com/ImranR98/Obtainium) direkt aus diesem Repository installieren und aktualisieren. Danach Schritt für Schritt: [docs/EINRICHTUNG.md](docs/EINRICHTUNG.md). Test-Builds („Calm Dev“) liegen als Artefakt an jedem CI-Lauf.
 
 ## Entwicklung
 
-Kotlin · Jetpack Compose · Material 3 · ein Gradle-Modul. Hinweise für die Arbeit am Code
-stehen in [`CLAUDE.md`](CLAUDE.md).
+Kotlin, Jetpack Compose, Material 3, ein Gradle-Modul. Gebaut und getestet wird in GitHub Actions:
+
+```bash
+./gradlew assembleDebug testDebugUnitTest lintDebug
+```
+
+## Dokumentation
+
+| Datei | Inhalt |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Regeln und Wünsche, verbindlich für jede Änderung (englisch). `CLAUDE.md` bindet sie nur ein. |
+| [docs/EINRICHTUNG.md](docs/EINRICHTUNG.md) | Einrichtung auf dem Handy, Samsung-Einstellungen, Curbox |
+| [docs/ENTSCHEIDUNGEN.md](docs/ENTSCHEIDUNGEN.md) | was entschieden und verworfen wurde, Studien, frühere Fehler |
 
 ## Lizenz
 
-[GPL-3.0](LICENSE). Inspiriert von [Escape Launcher](https://github.com/GeorgeClensy/Escape-Launcher)
-(AGPL-3.0); der Code wurde neu geschrieben.
+[GPL-3.0](LICENSE). Inspiriert von [Escape Launcher](https://github.com/GeorgeClensy/Escape-Launcher) (AGPL-3.0), der Code wurde neu geschrieben.

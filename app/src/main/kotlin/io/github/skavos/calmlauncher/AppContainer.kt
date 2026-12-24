@@ -160,7 +160,7 @@ class AppContainer(context: Context) {
             packageName == SETTINGS_PACKAGE ||
             packageName == appContext.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
 
-    /** RAM only: the silent notification hub (CLAUDE.md). */
+    /** RAM only: the silent notification hub (AGENTS.md). */
     val notificationHub = NotificationHub()
 
     /** Apps whose notifications leave the shade; read synchronously by the listener. */

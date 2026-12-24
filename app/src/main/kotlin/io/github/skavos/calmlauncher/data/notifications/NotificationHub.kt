@@ -17,7 +17,7 @@ data class HubNotification(
 )
 
 /**
- * The silent notification hub. **RAM only** (CLAUDE.md): never written to disk, DataStore or a
+ * The silent notification hub. **RAM only** (AGENTS.md): never written to disk, DataStore or a
  * database; a reboot or process death empties it. Newest first, capped at [capacity].
  */
 class NotificationHub(private val capacity: Int = DEFAULT_CAPACITY) {

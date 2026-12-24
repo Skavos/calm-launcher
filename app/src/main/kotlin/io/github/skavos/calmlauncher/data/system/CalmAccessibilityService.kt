@@ -13,7 +13,7 @@ import java.lang.ref.WeakReference
  * Optional accessibility service. It receives only window-state changes and cannot read window
  * content. It performs global actions and shows the breathing pause when a distracting app
  * comes to the front some other way than through Calm (notification, recents, link).
- * Never use DevicePolicyManager.lockNow() instead (CLAUDE.md).
+ * Never use DevicePolicyManager.lockNow() instead (AGENTS.md).
  */
 class CalmAccessibilityService : AccessibilityService() {
 

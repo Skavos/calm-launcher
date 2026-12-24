@@ -1,25 +1,20 @@
 # Calm einrichten – Schritt für Schritt (Galaxy S24 FE, One UI 8/9)
 
-Dauer: etwa 20 Minuten. Menünamen können je nach One-UI-Version leicht abweichen. Wenn du
+Dauer: etwa 20 Minuten. Welche Apps du wählst, ist deine Sache, die genannten sind nur Beispiele. Menünamen können je nach One-UI-Version leicht abweichen. Wenn du
 einen Eintrag nicht findest, nutze die Suche oben in den Einstellungen.
 
 ---
 
-## 1. Erste Version veröffentlichen (einmalig, auf GitHub)
+## 1. Eine neue Version veröffentlichen (auf GitHub)
 
-1. Prüfe unter **github.com/Skavos/calm-launcher → Settings → Secrets and variables → Actions**
-   im Reiter **Secrets**, dass diese vier Einträge existieren:
-   - `KEYSTORE_BASE64`
-   - `KEYSTORE_PASSWORD`
-   - `KEY_ALIAS`
-   - `KEY_PASSWORD`
+1. **Actions → Release → Run workflow**, eine höhere Version als die letzte eintragen
+   (z. B. `0.8.0`), starten.
+2. Nach etwa 5 Minuten liegt unter **Releases** die Datei `calm-launcher-vX.Y.Z.apk`.
+   Obtainium findet sie von selbst.
 
-   Einträge unter *Variables* oder unter *Environments* zählen nicht.
-2. **Actions → Release → Run workflow**, Version z. B. `0.1.0` eintragen, starten.
-3. Nach etwa 5 Minuten liegt unter **Releases** die Datei `calm-launcher-v0.1.0.apk`.
-
-Für jedes spätere Update: dasselbe mit einer höheren Version (`0.1.1`, `0.2.0` …).
-Obtainium findet sie dann von selbst.
+Dafür müssen unter **Settings → Secrets and variables → Actions** im Reiter **Secrets** vier
+Einträge stehen: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Einträge
+unter *Variables* oder *Environments* zählen nicht.
 
 ## 2. Obtainium installieren – die Update-Zentrale
 
@@ -37,7 +32,7 @@ Obtainium installiert Apps direkt aus GitHub-Releases und meldet Updates.
 
 > **Wo ist die APK-Datei?** Nicht bei *Actions* (dort steht bei „Artifacts“ ein Strich – das ist
 > richtig so), sondern unter **github.com/Skavos/calm-launcher/releases** →
-> `calm-launcher-v0.1.0.apk`. Mit Obtainium musst du sie aber nie selbst herunterladen.
+> `calm-launcher-vX.Y.Z.apk`. Mit Obtainium musst du sie aber nie selbst herunterladen.
 > Die „Calm Dev“-Builds aus den Test-Läufen brauchst du nicht.
 
 ## 3. Calm als Startbildschirm festlegen
@@ -45,7 +40,7 @@ Obtainium installiert Apps direkt aus GitHub-Releases und meldet Updates.
 - Calm öffnen und auf **„Calm als Startbildschirm festlegen“** tippen, **oder**
 - **Einstellungen → Apps → Standard-Apps auswählen → Startbildschirm → Calm**.
 
-Den O-Launcher kannst du eine Woche als Notfall behalten und danach deinstallieren.
+Den alten Launcher kannst du eine Woche als Notfall behalten und danach deinstallieren.
 
 ## 4. Was Calm noch braucht – „Noch einrichten“
 
@@ -79,26 +74,24 @@ Store kommen. Calm zeigt dafür unter „Noch einrichten“ die Zeile **„Schal
 
 ### Favoriten (bis zu 6, besser 4–5)
 
-Nur Apps, die du **aktiv und mit Absicht** nutzt, z. B. Telefon, Maps, AnkiDroid, Kilo.
+Nur Apps, die du **aktiv und mit Absicht** nutzt, z. B. Telefon, Karten, Klarheit, Kilo.
 Die Reihenfolge bleibt so, wie du sie festlegst; Calm sortiert nie nach Nutzung.
 Die Muskelerinnerung ist ein Teil der Ruhe.
 
 Schneller geht es direkt in der App-Liste: **lange auf eine App drücken → „Zu Favoriten“**.
 
 **Passende Apps:** Lange auf einen Favoriten drücken → „Passende Apps wählen“. Dann erscheinen
-verwandte Apps als kleines Menü, statt dass alle Favoriten werden. Zum Beispiel **Maps** mit
-MVGO, PayByPhone, Tankerkönig² und My BMW.
+verwandte Apps als kleines Menü, statt dass alle Favoriten werden. Zum Beispiel die
+Karten-App mit Fahrplan, Parken und Tanken.
 
 ### Wischgesten
 
-- **Nach rechts wischen** (Finger von links nach rechts) → **Kalender**, wie bisher.
-- **Nach links wischen** → **Klarheit**.
+- **Nach rechts wischen** (Finger von links nach rechts) → z. B. **Kalender**.
+- **Nach links wischen** → z. B. **Klarheit**.
 - Immer gleich: nach oben → Suche + A–Z, nach unten → Benachrichtigungsleiste,
   Doppeltippen → sperren, lange drücken → Einstellungen.
 
-> **Klarheit taucht nicht in der App-Liste auf?** Einmal neu hinzufügen, während Calm der
-> Startbildschirm ist: in Firefox **⋮ → „Zum Startbildschirm hinzufügen“** (siehe
-> [Web-Apps](#web-apps-klarheit-kilo)). Verknüpfungen aus einem anderen Launcher wandern nicht mit.
+> **Klarheit taucht nicht in der App-Liste auf?** Siehe [Web-Apps](#web-apps-klarheit-kilo).
 
 ### Ablenkende Apps (der Kern)
 
@@ -111,24 +104,20 @@ Auch hier geht es direkt in der App-Liste: **lange drücken → „Als ablenkend
 Am besten genau in dem Moment, in dem du merkst, dass dich eine App schon wieder reinzieht.
 Danebengetippt? Unten erscheint kurz **„Rückgängig“**.
 
-Kandidaten aus deiner App-Liste:
+Kandidaten: alles mit Feed (Social Media, Video, Nachrichten), Spiele, Shopping und Apps, in
+denen man aus Gewohnheit nachsieht, etwa Kurse. **Firefox nicht**, sonst bremst Calm jede
+Recherche (siehe [Abschnitt 9](#9-zu-einzelnen-apps)).
 
-- **Firefox**: der Browser ist die größte Hintertür.
-- **Trade Republic**: Kurse checken ist ein klassischer Zwangs-Check.
-- **Geotrivia**.
-- **Gemini**, falls du dort ins Plaudern kommst.
-- Alles mit Feed: Social Media, Video, News.
+Nicht markieren: Telefon, Kalender, Klarheit, Banking, Passwörter und Anmeldecodes.
 
-Nicht markieren: Bitwarden, Aegis, ING, PayPal, Wallet, Telefon, Kalender, Klarheit.
-
-> Benachrichtigungen ablenkender Apps landen automatisch still in der Sammlung. Für Trade
-> Republic heißt das: Push-Freigaben (z. B. bei einem Login auf einem neuen Gerät) findest du
-> dann unter „Gesammelte Benachrichtigungen“.
+> Benachrichtigungen ablenkender Apps landen automatisch still in der Sammlung. Schickt so eine
+> App auch Freigaben, etwa für eine Anmeldung, findest du sie dann unter „Gesammelte
+> Benachrichtigungen“.
 
 ### Benachrichtigungen sammeln
 
 Hier nimmst du weitere Apps auf, deren Benachrichtigungen nicht stören sollen, aber nicht
-verloren gehen dürfen, z. B. PayPal-Werbung, Spotify oder Shopping-Apps. Anrufe, Wecker,
+verloren gehen dürfen, z. B. Werbung oder Shopping-Apps. Anrufe, Wecker,
 Navigation und laufende Medien bleiben **immer** sichtbar.
 
 - Am besten über die Taste **„Gesammelt“** oben in der Leiste (siehe unten):
@@ -138,12 +127,13 @@ Navigation und laufende Medien bleiben **immer** sichtbar.
 - Die Sammlung liegt nur im Arbeitsspeicher; nach einem Neustart ist sie leer.
 - Gelöscht ist gelöscht – außer du tippst gleich danach auf **„Rückgängig“**.
 
-**Nie sammeln:** Bitwarden, Aegis, ING, Telefon, WhatsApp-Einzelchats (2FA und Menschen).
+**Nie sammeln:** Telefon, Einzelchats, Banking, Passwörter und Anmeldecodes.
 
 ### Web-Apps (Klarheit, Kilo)
 
 Web-Apps sind Verknüpfungen, die der Browser beim Startbildschirm anmeldet. Verknüpfungen aus
-Olauncher wandern **nicht** mit, weil Android sie dem Launcher zuordnet, der sie angenommen hat.
+einem anderen Launcher wandern **nicht** mit, weil Android sie dem Launcher zuordnet, der sie
+angenommen hat.
 Einmalig neu hinzufügen, während Calm der Startbildschirm ist:
 
 1. In Firefox die Seite öffnen (z. B. `skavos.github.io/klarheit`).
@@ -208,7 +198,7 @@ gehen sollen: Wecker/Uhr, Musik, Hörbücher. Telefon und Einstellungen gehen im
 
 ### Mehr
 
-- **Statusleiste auf dem Startbildschirm:** standardmäßig aus – ihre kleinen Symbole locken
+- **Statusleiste auf dem Startbildschirm:** standardmäßig aus, ihre kleinen Symbole locken
   nur. Herunterwischen zeigt Benachrichtigungen und Akku wie gewohnt.
 - **Sperrbildschirm in Calm-Farbe:** setzt Calms Dunkelgrau als Hintergrund für Sperrbildschirm
   und Startseite. Dein altes Bild wählst du jederzeit in den Android-Einstellungen wieder.
@@ -261,7 +251,7 @@ Aufgabe ist leichter zu durchschauen und hält länger.
 **Digital Wellbeing** (Einstellungen → Digital Wellbeing und Kindersicherung):
 
 - Für 1–2 Apps, bei denen die Atempause nicht reicht, einen **App-Timer** setzen, z. B.
-  20 Minuten Firefox pro Tag.
+  20 Minuten pro Tag. Oder ein Limit in Curbox, aber nicht beides.
 
 ---
 
@@ -274,12 +264,12 @@ Aufgabe ist leichter zu durchschauen und hält länger.
    Atempause; Favoriten öffnen sofort. Schon wenige Sekunden Verzögerung reichen, damit aus
    einem Reflex eine Entscheidung wird. Die Frage „Was steht danach an?“ lenkt den Blick auf
    die eigentliche Absicht.
-3. **Farbe raus, wo es zählt.** Graustufen am Abend und in ablenkenden Apps nehmen Feeds viel
-   von ihrem Belohnungsreiz.
+3. **Farbe raus, wenn es dich nicht stört.** Graustufen nehmen Feeds viel von ihrem
+   Belohnungsreiz, machen aber auch Fotos von Menschen grau.
 4. **Schlafzimmer ohne Handy.** Lade es abends außerhalb des Schlafzimmers und nutze einen
    einfachen Wecker. Das verbessert gleichzeitig Schlaf, Morgen und Abend.
 5. **Ersatzhandlung bereitlegen.** Leg dir für die typischen Momente (Warten, Langeweile,
-   Aufschieben) etwas Konkretes zurecht: Buch (Openreads), AnkiDroid-Karten, kurz aufstehen
+   Aufschieben) etwas Konkretes zurecht: ein Buch, ein paar Lernkarten, kurz aufstehen
    oder die nächste Aufgabe in Klarheit öffnen.
 6. **Stabile Orte.** Favoriten, Gesten und Reihenfolge nicht ständig ändern. Muskelerinnerung
    macht Favoriten schnell und lässt keine Suchschleifen entstehen.
@@ -288,12 +278,11 @@ Aufgabe ist leichter zu durchschauen und hält länger.
 
 ---
 
-## 9. Zu deinen Apps
+## 9. Zu einzelnen Apps
 
 - **Kalender:** Der Samsung-Kalender funktioniert. Wenn du es noch ruhiger willst:
   **Fossify Calendar** (offline, Open Source, sehr schlicht).
-- **Aufgaben:** **Klarheit** passt perfekt als Linkswisch. Bitte als echte App installieren,
-  siehe oben.
+- **Aufgaben:** **Klarheit** passt gut als Linkswisch, siehe [Web-Apps](#web-apps-klarheit-kilo).
 - **Browser:** Firefox **nicht** als ablenkend markieren, sonst bremst Calm jede Recherche.
   YouTube und Shorts regeln LeechBlock NG (Verzögerung für youtube.com) und Curbox (Shorts).
   Web-Apps wie Klarheit und Kilo sind davon ohnehin unabhängig.
@@ -331,7 +320,7 @@ in Curbox ein Limit oder eine Sperre.
 | Nächster Schritt (Limit senken) | Übernehmen, sobald du ein Limit nutzt | Wird nur angeboten, wenn du das Limit fast immer gehalten hast. |
 | Pause vor dem Öffnen | **Überspringen** | Macht Calm schon. Doppelt = Gewöhnung. |
 | Schlafenszeit / Ruhige Morgen | **Überspringen** | Macht Calms Nachtruhe. Willst du nachts hart sperren: vor dem Schlafen die Fokus-Taste tippen – der Fokus läuft bis eine halbe Stunde nach dem Aufstehen und startet deine Curbox-Gruppe mit. |
-| Graue Bildschirme | Überspringen | Du magst Graustufen nicht. |
+| Graue Bildschirme | Überspringen | Fotos von Menschen werden auch grau. |
 | Ruhige Nächte („Nicht stören“) | Überspringen | Macht der Samsung-Modus „Schlafen“ (Abschnitt 6). Ein System reicht. |
 | Benachrichtigungen gebündelt | Überspringen | Calm sammelt still; du schaust, wann *du* willst. Wenn doch: nie dieselbe App in beiden. |
 
@@ -342,8 +331,8 @@ in Curbox ein Limit oder eine Sperre.
 - **Stichwörter und Webseiten:** `youtube.com/shorts` und `m.youtube.com/shorts` sperren; das
   wirkt in jedem Browser. Die Verzögerung für ganz youtube.com bleibt bei LeechBlock NG in
   Firefox. Eine Seite nur in einem Werkzeug regeln.
-- **Fokus-Gruppe für Calm anlegen** (Curbox → Fokus): z. B. „Fokus“ mit Firefox, WhatsApp,
-  Thunderbird und deinen ablenkenden Apps (Klarheit und Kilo laufen in Firefox – brauchst du
+- **Fokus-Gruppe für Calm anlegen** (Curbox → Fokus): z. B. „Fokus“ mit Firefox, Messenger,
+  Mail und deinen ablenkenden Apps (Klarheit und Kilo laufen in Firefox – brauchst du
   sie im Fokus, lass Firefox draußen und sperr stattdessen youtube.com in der Gruppe). **„Früher aufhören erlauben“** in der ersten Woche an lassen,
   danach aus: Eine Selbstverpflichtung wirkt am besten, wenn du sie freiwillig und mit etwas
   Erfahrung gewählt hast. Dann in Calm unter Fokus verbinden und die Gruppe auswählen.

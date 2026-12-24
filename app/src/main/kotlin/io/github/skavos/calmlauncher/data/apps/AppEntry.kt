@@ -2,7 +2,7 @@ package io.github.skavos.calmlauncher.data.apps
 
 import androidx.compose.runtime.Immutable
 
-/** A launchable app. Deliberately holds no Drawable/Bitmap (see CLAUDE.md). */
+/** A launchable app. Deliberately holds no Drawable/Bitmap (see AGENTS.md). */
 @Immutable
 data class AppEntry(
     val key: AppKey,

@@ -93,7 +93,7 @@ android {
         abortOnError = true
         warningsAsErrors = false
         checkReleaseBuilds = true
-        // targetSdk 36 is a deliberate choice (see CLAUDE.md), not an oversight.
+        // targetSdk 36 is a deliberate choice (see AGENTS.md), not an oversight.
         disable += "OldTargetApi"
     }
 
