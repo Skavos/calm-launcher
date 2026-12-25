@@ -13,12 +13,13 @@ A fast, low-stimulus, 100 % offline Android home screen for **one** user and one
 
   If something speaks against it, say so first, briefly and honestly, with a recommendation, and let the user decide.
 - **Plan first:** for anything beyond an obvious bug, propose a short plan and wait for the user's go.
-- **Own judgement:** do not agree at once. When the user objects, check again and give reasons, even if the result is "stays as it is".
+- **Own judgement:** do not agree at once. When the user objects, check again and give reasons, even if the result is "stays as it is". "Entscheide du" means: decide and give a brief reason.
+- **An app is finished** when the user likes opening it, finds everything at once, trusts it and no longer thinks about it. Say so then, and do not propose the next rebuild on your own.
 - **Evidence over feeling:** studies and measurements decide, with source and honest limits. Look into `docs/ENTSCHEIDUNGEN.md` first and do not propose rejected ideas again.
 - **Never remove anything unasked:** features and habits go only after asking. If the topic is logic or handling, the look stays.
 - **Dictated messages:** names and technical terms often arrive garbled. Read for the meaning, state your reading briefly, ask only when it is truly unclear.
 - **Answers to the user:** German, short, simple words. Always say what is checked and what is not (usually the real phone).
-- **Visible changes** are shown as an image first when they are more than a detail.
+- **Visible changes** are shown as an image first when they are more than a detail. For taste or logic: a few drafts with a recommendation and a few questions to tap.
 - **Git:** several chats often work at the same time. `git fetch` and merge `origin/master` before starting and before every push; never overwrite, never force-push. Merging to `master` and publishing a release only when the user allowed it in this chat.
 - **Public repo:** no real data, names, addresses, keys, and no personal things from chats, including which banks, shops or services the user has on their phone.
 - **Keep docs in step:** when a rule changes, replace the old sentence here instead of adding a second one. Reasons and rejected ideas go to `docs/ENTSCHEIDUNGEN.md`. This file stays under 200 lines.
@@ -28,7 +29,8 @@ A fast, low-stimulus, 100 % offline Android home screen for **one** user and one
 - **Same things look and read the same, different things differ.** Every function has exactly one place and one name.
 - **SEEV** (salience, effort, expectancy, value): frequent and important things are easy to see and near the thumb, rare ones further away, everything where one expects it. **CRAP** (contrast, repetition, alignment, proximity) for the arrangement.
 - **Not crowded:** one main action per page, nothing said twice. Never hide something the user has set up.
-- **Nothing changes silently:** a button does only what it says, anything else is stated. "Rückgängig" instead of a confirmation.
+- **Nothing changes silently:** a button does only what it says, anything else is stated. "Rückgängig" instead of a confirmation. Nothing appears or disappears without showing why.
+- **No administration:** the app suggests, the user picks. Few terms, no question the app can answer itself, no pressure from things that cannot be done right now.
 - **Reward, never punish:** no streaks, no blame, nothing red. Claim nothing that is not true.
 - **German copy:** short everyday words, the terms One UI uses, what something *does* rather than what it is called internally. No "→", "…", "·", "✓" and no dashes in the UI.
 

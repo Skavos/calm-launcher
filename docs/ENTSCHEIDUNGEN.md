@@ -57,6 +57,8 @@ Jede Aufgabe hat genau ein Werkzeug. Zwei Pausen hintereinander gewöhnen nur da
 - **One UI Modi und Routinen:** Nicht stören in der Nacht
 - **Klarheit:** Aufgaben und Termine
 
+**Rückmeldung aus dem Alltag (Dez. 2026):** Bei Apps, die man mit Grund öffnet, nervt die nächtliche Pause nur, man öffnet sie trotzdem. Empfohlen ist deshalb, die Nachtruhe auszulassen und die Atempause nur vor ablenkenden Apps zu nutzen. Die Nachtruhe nicht weiter ausbauen.
+
 ## Offen, nur wenn es im Alltag fehlt
 
 | Idee | Bewertung |
