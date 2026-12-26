@@ -114,7 +114,14 @@ def main():
 
     o = Options()
     o.enable_mobile("org.mozilla.firefox", device_serial="emulator-5554")
-    d = webdriver.Firefox(options=o, service=Service(sys.argv[3], log_output=str(OUT / "gecko.log")))
+    # A port of its own: geckodriver misreads the one adb would pick ("number too large").
+    service = Service(sys.argv[3], service_args=["--marionette-port", "2828", "--log", "debug"], log_output=str(OUT / "gecko.log"))
+    try:
+        d = webdriver.Firefox(options=o, service=service)
+    except Exception:
+        shot("no-session")
+        print("\n".join(x[:300] for x in (OUT / "gecko.log").read_text().splitlines()[-60:]))
+        raise
     d.set_script_timeout(40)
     try:
         d.get(PAGE)
@@ -170,7 +177,7 @@ def main():
     finally:
         d.quit()
         print(sh("logcat", "-d", "-b", "crash")[-3000:])
-        print((OUT / "gecko.log").read_text()[-2500:])
+        print("end")
 
 
 main()
