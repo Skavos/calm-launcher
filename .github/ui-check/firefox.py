@@ -114,8 +114,8 @@ def main():
 
     o = Options()
     o.enable_mobile("org.mozilla.firefox", device_serial="emulator-5554")
-    # A port of its own: geckodriver misreads the one adb would pick ("number too large").
-    service = Service(sys.argv[3], service_args=["--marionette-port", "2828", "--log", "debug"], log_output=str(OUT / "gecko.log"))
+    # Fixed ports: Selenium passes 0 for the web socket, which geckodriver cannot forward ("number too large").
+    service = Service(sys.argv[3], service_args=["--marionette-port", "2828", "--websocket-port", "9222", "--log", "debug"], log_output=str(OUT / "gecko.log"))
     try:
         d = webdriver.Firefox(options=o, service=service)
     except Exception:
