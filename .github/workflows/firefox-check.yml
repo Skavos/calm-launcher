@@ -6,7 +6,7 @@ on:
 
 concurrency:
   group: firefox-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false # a push must not cost the run before it
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -14,7 +14,7 @@ permissions:
 jobs:
   firefox:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache/CodeQL
       - uses: actions/checkout@v7
@@ -22,9 +22,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
       - uses: gradle/actions/setup-gradle@v6
       - name: Build Calm
         run: |
@@ -33,11 +30,6 @@ jobs:
           "$build_tools/apksigner" sign --ks app/debug.keystore --ks-pass pass:android \
             --ks-key-alias androiddebugkey --key-pass pass:android \
             --out calm-check.apk app/build/outputs/apk/release/app-release-unsigned.apk
-      - name: Build Siebenschläfer
-        run: |
-          git clone --depth 1 -b claude/intelligent-brahmagupta-9ikg2z https://github.com/Skavos/siebenschlaefer /tmp/sieben
-          cd /tmp/sieben && npm ci --silent && npm run build
-          mkdir -p /tmp/www && cp -r dist /tmp/www/siebenschlaefer
       - name: Download Firefox
         run: |
           v=$(curl -fsS https://product-details.mozilla.org/1.0/mobile_versions.json | jq -r .version)
@@ -49,6 +41,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           sudo apt-get install -y --no-install-recommends imagemagick >/dev/null
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install selenium
+          ls "$GECKOWEBDRIVER"
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
@@ -57,4 +51,4 @@ jobs:
           profile: pixel_7
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: APK=calm-check.apk PKG=io.github.skavos.calmlauncher bash .github/ui-check/firefox.sh
+          script: timeout 600 /tmp/v/bin/python -u .github/ui-check/firefox.py calm-check.apk firefox.apk "$GECKOWEBDRIVER/geckodriver"
