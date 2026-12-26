@@ -52,7 +52,11 @@ class HomeViewModelTest {
 
     private val focusUntil = MutableStateFlow(0L)
 
-    private fun viewModel(settings: LauncherSettings, at: LocalDateTime = LocalDateTime.of(2026, 12, 21, 7, 42)) =
+    private fun viewModel(
+        settings: LauncherSettings,
+        at: LocalDateTime = LocalDateTime.of(2026, 12, 21, 7, 42),
+        is24Hour: Boolean = true,
+    ) =
         HomeViewModel(
             focusUntil = focusUntil,
             zone = ZoneOffset.UTC,
@@ -63,7 +67,7 @@ class HomeViewModelTest {
             usage = usage,
             calendar = appointments,
             ticks = flowOf(at),
-            is24Hour = { true },
+            is24Hour = { is24Hour },
         )
 
     @Test
@@ -82,13 +86,15 @@ class HomeViewModelTest {
     fun `the next appointment stands under the date, if wanted and allowed`() = runTest {
         val at = LocalDateTime.of(2026, 12, 21, 12, 0)
         appointments.events = listOf(CalendarEvent("Zahnarzt", at.plusHours(2), at.plusHours(3)))
-        fun eventWith(settings: LauncherSettings): EventUi? {
-            val vm = viewModel(settings, at)
+        fun eventWith(settings: LauncherSettings, is24Hour: Boolean = true): EventUi? {
+            val vm = viewModel(settings, at, is24Hour)
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
             return vm.uiState.value.nextEvent
         }
 
         assertEquals(EventUi("14:00", "Zahnarzt"), eventWith(LauncherSettings()))
+        // "2:00 Zahnarzt" would leave open whether it is at night.
+        assertEquals("14:00", eventWith(LauncherSettings(), is24Hour = false)?.time)
         assertNull(eventWith(LauncherSettings(showNextEvent = false)))
         appointments.events = null
         assertNull(eventWith(LauncherSettings()))

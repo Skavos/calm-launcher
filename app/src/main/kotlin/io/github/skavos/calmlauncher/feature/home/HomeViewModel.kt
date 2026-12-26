@@ -105,7 +105,7 @@ class HomeViewModel(
                     favorite.toUi(tools = Favorites.resolve(launcherSettings.tools[favorite.key].orEmpty(), visible))
                 },
                 nextEvent = today?.takeIf { stored.showNextEvent }?.let { CalendarDay.next(it, now) }?.let {
-                    EventUi(formatter.time(it.start.toLocalTime(), is24Hour()), it.title)
+                    EventUi(formatter.time(it.start.toLocalTime(), is24Hour = true), it.title)
                 },
                 screenTime = usageText,
                 focusUntil = if (focusRunning) NightRest.format(focusEndTime.hour * 60 + focusEndTime.minute) else null,

@@ -101,6 +101,7 @@ frame_stats() {
 adb shell wm size 1080x2340
 adb shell wm density 450
 adb shell settings put system screen_off_timeout 1800000
+adb shell settings put system time_12_24 24
 adb shell svc power stayon true
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
@@ -195,9 +196,11 @@ back
 log "Night rest"
 tap_text "Nachtruhe"
 shot 10a-night
-tap_text "Schlafenszeit"
+tap_text "Schlafzeiten"
+tap_text "Licht aus"
 shot 10b-night-time-picker
 tap_text "Abbrechen"
+back
 back
 # Last in settings: a new wallpaper makes Android rebuild Calm, which lands on the home screen.
 tap_text "Mehr"
@@ -386,11 +389,13 @@ sleep 1
 # --- What is next: the appointment, the three lines, the sleep times, the journal --------
 # Needs the emulator's own clock, so it comes last. Two ordinary apps are renamed like the
 # person's web apps; Calm finds those by their name as well.
+# Like after a while with the phone away: Calm leaves the screen, so its minute starts anew.
 set_time() {
+  adb shell am start -a android.settings.SETTINGS >/dev/null
   adb shell cmd alarm set-time "$(date -u -d "$1" +%s)000" >/dev/null
-  sleep 1
+  sleep 7
   home
-  sleep 2
+  wait_text "$(date -u -d "$1" +%H:%M)"
 }
 # The dialog opens with the old name in its field.
 rename_app() {
@@ -420,7 +425,7 @@ adb root >/dev/null; adb wait-for-device; sleep 2
 adb shell settings put global auto_time 0
 rename_app "Clock" "Klarheit"
 rename_app "Contacts" "Siebenschlafer"
-DAY=$(date -u +%Y-%m-%d)
+DAY=$(date -u -d "next monday" +%Y-%m-%d) # neither evening belongs to a free day
 NEXT=$(date -u -d "$DAY +1 day" +%Y-%m-%d)
 ACCOUNT="caller_is_syncadapter=true&account_name=check&account_type=LOCAL"
 adb shell "content insert --uri 'content://com.android.calendar/calendars?$ACCOUNT' --bind account_name:s:check --bind account_type:s:LOCAL --bind name:s:check --bind calendar_displayName:s:check --bind calendar_access_level:i:700 --bind ownerAccount:s:check --bind visible:i:1 --bind sync_events:i:1"
