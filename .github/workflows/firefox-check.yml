@@ -6,7 +6,7 @@ on:
 
 concurrency:
   group: firefox-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false # a push must not cost the run before it
 
 permissions:
   contents: read
