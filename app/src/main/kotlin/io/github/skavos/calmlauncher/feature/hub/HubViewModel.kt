@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.gate.AppOpener
+import io.github.skavos.calmlauncher.data.gate.OpenedFrom
 import io.github.skavos.calmlauncher.data.notifications.NotificationHub
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -36,7 +37,7 @@ class HubViewModel(
         val action = hub.take(key)
         if (!isDistracting(packageName) && action?.invoke() == true) return true
         val app = apps.apps.first().filter { it.key.packageName == packageName }.minByOrNull { it.isWorkProfile }
-        return app != null && opener.open(app.key)
+        return app != null && opener.open(app.key, OpenedFrom.Collected)
     }
 
     fun dismiss(key: String) = hub.remove(key)

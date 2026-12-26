@@ -18,6 +18,8 @@ import io.github.skavos.calmlauncher.CalmApplication
 import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.gate.GateReason
+import io.github.skavos.calmlauncher.data.gate.OpenedFrom
+import io.github.skavos.calmlauncher.data.journal.PauseOutcome
 
 /**
  * Full-screen breathing pause before a distracting app. Started by Calm itself (with the
@@ -27,6 +29,7 @@ import io.github.skavos.calmlauncher.data.gate.GateReason
 class GateActivity : ComponentActivity() {
 
     private var fromForeground = false
+    private var label = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
@@ -44,7 +47,8 @@ class GateActivity : ComponentActivity() {
         fromForeground = intent.getBooleanExtra(EXTRA_FROM_FOREGROUND, false)
 
         val container = (application as CalmApplication).container
-        val label = labelOf(target)
+        label = labelOf(target)
+        if (fromForeground && savedInstanceState == null) container.journal.opened(label, OpenedFrom.Outside, paused = true)
         val (reason, until) = container.gateCopy(target)
         val factory = viewModelFactory {
             initializer {
@@ -63,6 +67,7 @@ class GateActivity : ComponentActivity() {
                     onBack = if (reason == GateReason.Night) ::putPhoneAway else ::backToLife,
                     onOpenAnyway = {
                         if (viewModel.proceed()) {
+                            container.journal.pauseEnded(label, PauseOutcome.OpenedAnyway)
                             if (key != null) container.appsRepository.launch(key)
                             finish()
                         }
@@ -86,6 +91,7 @@ class GateActivity : ComponentActivity() {
 
     /** "Zurück zum Alltag": leave the distracting app (if it is already open) for the home screen. */
     private fun backToLife() {
+        (application as CalmApplication).container.journal.pauseEnded(label, PauseOutcome.Back)
         if (fromForeground) {
             startActivity(
                 Intent(Intent.ACTION_MAIN)

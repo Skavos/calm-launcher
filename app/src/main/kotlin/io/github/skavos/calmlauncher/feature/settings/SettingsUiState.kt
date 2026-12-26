@@ -3,6 +3,7 @@ package io.github.skavos.calmlauncher.feature.settings
 import androidx.compose.runtime.Immutable
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.focus.CurboxGroup
+import io.github.skavos.calmlauncher.data.moments.Moment
 
 @Immutable
 data class AppRowUi(
@@ -63,6 +64,11 @@ data class SettingsUiState(
     /** "23:00", "07:00". */
     val bedtimeLabel: String = "",
     val wakeLabel: String = "",
+    /** Null unless free days were taken over from Siebenschläfer. */
+    val freeDays: FreeDaysUi? = null,
+    val moments: List<MomentRowUi> = emptyList(),
+    val showNextEvent: Boolean = true,
+    val keepJournal: Boolean = true,
     val focus: FocusUi = FocusUi(),
     /** The "Gesammelt" tile is in the Quick Settings panel: stop offering it. */
     val hubTileAdded: Boolean = false,
@@ -80,6 +86,23 @@ data class SettingsUiState(
         )
     }
 }
+
+/** "Sa, So": "23:45", "08:00". */
+@Immutable
+data class FreeDaysUi(val days: String, val bedtimeLabel: String, val wakeLabel: String, val isEnabled: Boolean)
+
+/** One switch per line above the favourites. */
+@Immutable
+data class MomentRowUi(
+    val moment: Moment,
+    val isShown: Boolean,
+    /** The web app it opens is in Calm's app list; without it the line never appears. */
+    val hasApp: Boolean,
+    /** "06:00": from when it can appear on an ordinary day. */
+    val from: String,
+    /** The same while Calm may not read the calendar. */
+    val fromWithoutCalendar: String,
+)
 
 /** What Calm knows about Curbox for the focus page. */
 enum class CurboxState { Unknown, NotInstalled, NotAllowed, Ready }

@@ -21,6 +21,22 @@ Was entschieden wurde und warum, was offen ist und was verworfen wurde. Verbindl
 | Apps umbenennen | gilt überall in Calm: Liste, Suche, Favoriten |
 | Web-Apps unabhängig vom Browser | Sie teilen sich den Paketnamen mit dem Browser. War er ablenkend, verschwanden Klarheit und Kilo. Jetzt lässt ein Pass von 15 Sekunden genau dieses Fenster durch. |
 
+## Was ansteht (Dez. 2026)
+
+| Entscheidung | Grund |
+|---|---|
+| Höchstens eine Zeile über den Favoriten, nur zur passenden Zeit | Ein fester Moment trägt eine Gewohnheit besser als eine Erinnerung. Eine Liste mit allem, was ansteht, wäre ein Grund mehr, nachzusehen. |
+| Nur drei: Letzte Nacht eintragen, Tag abschließen, Licht aus | Jede gehört genau in diesen Moment und ist mit einem Tipp erledigt. |
+| Nach dem Antippen weg, auch wenn man die App anders öffnet | Calm sieht nicht, ob wirklich etwas eingetragen wurde, das liegt im Browser. Die Zeile ist ein Angebot, keine Kontrolle. |
+| „Tag abschließen“ nach derselben Regel wie in Klarheit | ab 18:00 nach dem letzten Termin, spätestens 21:00. Ohne Kalender erst 21:00, sonst käme die Zeile zu früh. |
+| Unabhängig von der Nachtruhe | Sie soll niemanden bremsen. Die Zeiten sind aber dieselben, damit es sie nur einmal gibt. |
+| Die Zeiten kommen per Link aus Siebenschläfer (`calm://zeiten`) und müssen bestätigt werden | Calm darf den Speicher des Browsers nicht lesen. Einen Link kann jede Seite schicken, deshalb ändert sich nichts ohne „Übernehmen“. |
+| Nächster Termin unter dem Datum, ohne Tippen | Eine echte Auskunft. Nur der nächste, nur heute, keine ganztägigen Einträge. |
+| Nutzung merken, acht Wochen, nur auf dem Handy | Auf Wunsch: Nach vier Wochen soll zu sehen sein, was seinen Platz wert ist. Calm zeigt selbst keine Zahlen daraus, das bliebe der verworfene Wochenrückblick. |
+| Hintergrund am Tag `#1E2429`, nachts `#0A0B0C`, auf allen Seiten gleich | Vorher lagen Tag und Nacht 3 von 100 Helligkeitsstufen auseinander, das sah niemand. Heller geht der Tag nicht, sonst fällt Nebentext unter 7:1. Ein Zeichen für die Tageszeit, keine Schlafhilfe. |
+
+**Prüfen nach vier Wochen:** Was kaum angetippt wird, fliegt raus. Tippst du in Siebenschläfer nur noch Abend, „Licht aus“ und Eintragen an, lohnt sich vielleicht eine kleine Fassung davon in Calm.
+
 ## Atempause
 
 | Entscheidung | Grund |
@@ -64,7 +80,6 @@ Jede Aufgabe hat genau ein Werkzeug. Zwei Pausen hintereinander gewöhnen nur da
 | Idee | Bewertung |
 |---|---|
 | Frage „Wofür?“ beim Entsperren | Wirkt, nutzt sich aber ab und nervt bei jedem Entsperren. Höchstens abends oder bei jedem dritten Mal, ohne Statistik. Curbox kann beim Warnbildschirm schon einen Grund verlangen. |
-| Nächster Termin unter dem Datum | Klarheit zeigt Termine schon, der Kalender liegt auf dem Wischen. |
 | Entsperren erst nach Lernkarten (über Curbox) | Starke Idee (Belohnung nach dem Gewünschten), braucht aber Zugriff auf die Lern-App. Erst, wenn sich der Fokus bewährt hat. |
 
 ## Im Blick behalten
@@ -75,6 +90,9 @@ Jede Aufgabe hat genau ein Werkzeug. Zwei Pausen hintereinander gewöhnen nur da
 
 | Idee | Warum nicht |
 |---|---|
+| Zeile „Lernen mit Recall“ | In einer Studie übten Schulkinder mit Erinnerungen seltener als ohne. Recall gehört als Favorit an seinen festen Platz. |
+| Zeilen für Kilo, BJJ, Dagobert oder Spiele, Aufgabenliste auf dem Startbildschirm | Training steht als Termin im Kalender, der Rest gäbe nur Druck. |
+| Siebenschläfer ganz in Calm einbauen | Es liest frühe Termine und spätes Training aus den anderen Web-Apps, das geht nur im selben Browser, und die Sicherung bräuchte Internet. |
 | Klarheit, Kilo oder andere eigene Apps in Calm einbauen | Sie haben eigenen Speicher, Klarheit braucht Internet. Getrennt bleiben sie schlank und einzeln aktualisierbar. |
 | Eigene Kalender-App | viel Arbeit ohne Mehrwert |
 | Links oder Shorts in Calm sperren | Calm müsste ständig den Inhalt aller Apps lesen (Akku, Datenschutz). |
@@ -94,6 +112,7 @@ Geprüft im Dezember 2026. Gelesen wurden nur Zusammenfassungen und Auszüge, ni
 | Pause auf Dauer | Auch in Nutzungsdaten von 1.039 Personen sanken die Öffnungsversuche; nach Unterbrechungen kam das alte Muster schnell zurück ([Haliburton u. a. 2024](https://www.medien.ifi.lmu.de/pubdb/publications/pub/haliburton2024chi/haliburton2024chi.pdf)). | Bleibt dauerhaft an. |
 | Farblos und ohne Icons | Graustufen senkten die Bildschirmzeit stärker und schneller als selbst gesetzte Zeitlimits ([Zimmermann & Sobolev 2023](https://pubmed.ncbi.nlm.nih.gov/36577008/), 112 Personen), in einer anderen Studie um etwa 20 Minuten am Tag ([2024](https://journals.sagepub.com/doi/10.1177/20501579231212062), 84 Personen). | Kein auffälligeres Design. Zu Text-Launchern selbst wurde keine kontrollierte Studie gefunden; das ist ein Schluss aus Graustufen. |
 | Gesammelte Benachrichtigungen | Dreimal täglich gebündelt tat gut, gar keine erhöhte Anspannung und die Sorge, etwas zu verpassen ([Fitz u. a. 2019](https://scholars.duke.edu/publication/1402953), 237 Personen). | Bleibt auf ablenkende Apps beschränkt. Wer oft nachsieht, legt sich feste Zeiten. |
+| Eine Zeile zur passenden Zeit | Anstöße zum Gehen wirkten nach einem Monat kaum noch ([Klasnja u. a. 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6401341/), 44 Personen, ganz gelesen). Gewohnheiten entstehen eher an einem festen Moment als durch Erinnerungen ([Stawarz u. a. 2015](https://discovery.ucl.ac.uk/id/eprint/1468224/)). Mit Widget füllten Leute ihr Schlaftagebuch an 92 % der Tage aus, ohne an 73 % ([SleepTight 2015](https://depts.washington.edu/chilllab/research/sleeptight/), 22 Personen). | Wenige Zeilen, zur festen Zeit, nach vier Wochen prüfen. Dass man davon besser schläft, ist nicht gezeigt. |
 | Bildschirmzeit auf dem Startbildschirm | Ein Paket mehrerer Maßnahmen wirkte besser als nur die eigene Zeit zu beobachten ([Olson u. a. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9112639/), 70 Personen). | Bleibt als leise Information, wird nicht ausgebaut. |
 
 ## Fehler, die nicht wiederkommen dürfen

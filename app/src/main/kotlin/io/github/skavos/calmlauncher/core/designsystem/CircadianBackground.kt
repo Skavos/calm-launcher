@@ -4,9 +4,9 @@ import java.time.LocalTime
 import kotlin.math.roundToInt
 
 /**
- * A slow, fully predictable day/night background: dark slate during the day, deep black
+ * A slow, fully predictable day/night background: dark slate during the day, almost black
  * in the evening and at night, with two-hour linear transitions. No randomness, so the
- * home screen never offers a novelty cue.
+ * home screen never offers a novelty cue. It says what time of day it is; it is no sleep aid.
  */
 object CircadianBackground {
 
@@ -15,8 +15,10 @@ object CircadianBackground {
     private const val DUSK_START = 18 * 60
     private const val DUSK_END = 20 * 60
 
-    fun colorAt(time: LocalTime): Long =
-        lerp(Palette.BACKGROUND_NIGHT, Palette.BACKGROUND_DAY, daylightFraction(time))
+    fun colorAt(daylight: Float): Long = lerp(Palette.BACKGROUND_NIGHT, Palette.BACKGROUND_DAY, daylight)
+
+    /** Menus and the search field, always the same small step above [colorAt]. */
+    fun raisedAt(daylight: Float): Long = lerp(Palette.RAISED_NIGHT, Palette.RAISED_DAY, daylight)
 
     /** 0 = night, 1 = day. */
     fun daylightFraction(time: LocalTime): Float {

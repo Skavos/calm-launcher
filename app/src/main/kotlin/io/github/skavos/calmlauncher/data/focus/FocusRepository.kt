@@ -1,5 +1,6 @@
 package io.github.skavos.calmlauncher.data.focus
 
+import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,8 @@ class FocusRepository(
     private val now: () -> Long,
     /** Called when a session begins, e.g. to drop a running "Trotzdem öffnen" grace period. */
     private val onStarted: () -> Unit = {},
+    /** The settings with the sleep times of the coming night (free days have their own). */
+    private val tonight: (LauncherSettings) -> LauncherSettings = { it },
 ) {
     private val lock = Mutex()
     private val curboxUntil = MutableStateFlow(0L)
@@ -50,7 +53,7 @@ class FocusRepository(
         val time = now()
         if (running > time) return running
         val startOfMinute = time - time % MINUTE
-        val end = startOfMinute + FocusPlan.minutesFrom(minuteOfDay, current) * MINUTE
+        val end = startOfMinute + FocusPlan.minutesFrom(minuteOfDay, tonight(current)) * MINUTE
         val group = current.curboxGroupId
         if (group != null && curbox.start(group, end)) {
             curboxUntil.value = end

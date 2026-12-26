@@ -44,6 +44,13 @@ object SettingsBackup {
             .put("nightRestEnabled", settings.nightRestEnabled)
             .put("bedtimeMinute", settings.bedtimeMinute)
             .put("wakeMinute", settings.wakeMinute)
+            .put("freeDays", JSONArray(settings.freeDays.map { it.value }.sorted()))
+            .put("freeDaysEnabled", settings.freeDaysEnabled)
+            .put("freeBedtimeMinute", settings.freeBedtimeMinute)
+            .put("freeWakeMinute", settings.freeWakeMinute)
+            .put("mutedMoments", JSONArray(settings.mutedMoments.map { it.name }.sorted()))
+            .put("showNextEvent", settings.showNextEvent)
+            .put("keepJournal", settings.keepJournal)
             .put("alwaysAllowedPackages", JSONArray(settings.alwaysAllowedPackages.sorted()))
             .put("focusMinutes", settings.focusMinutes)
             .put("curboxGroupId", settings.curboxGroupId ?: JSONObject.NULL)
@@ -86,9 +93,15 @@ object SettingsBackup {
                     .toMap()
             }.orEmpty(),
             nightRestEnabled = json.optBoolean("nightRestEnabled", defaults.nightRestEnabled),
-            bedtimeMinute = json.optInt("bedtimeMinute", defaults.bedtimeMinute).takeIf { it in 0 until DAY }
-                ?: defaults.bedtimeMinute,
-            wakeMinute = json.optInt("wakeMinute", defaults.wakeMinute).takeIf { it in 0 until DAY } ?: defaults.wakeMinute,
+            bedtimeMinute = json.optMinute("bedtimeMinute", defaults.bedtimeMinute),
+            wakeMinute = json.optMinute("wakeMinute", defaults.wakeMinute),
+            freeDays = SettingsCodec.decodeDays(json.optJSONArray("freeDays").strings()),
+            freeDaysEnabled = json.optBoolean("freeDaysEnabled", defaults.freeDaysEnabled),
+            freeBedtimeMinute = json.optMinute("freeBedtimeMinute", defaults.freeBedtimeMinute),
+            freeWakeMinute = json.optMinute("freeWakeMinute", defaults.freeWakeMinute),
+            mutedMoments = SettingsCodec.decodeMoments(json.optJSONArray("mutedMoments").strings()),
+            showNextEvent = json.optBoolean("showNextEvent", defaults.showNextEvent),
+            keepJournal = json.optBoolean("keepJournal", defaults.keepJournal),
             alwaysAllowedPackages = json.optJSONArray("alwaysAllowedPackages").strings().toSet(),
             focusMinutes = json.optInt("focusMinutes", defaults.focusMinutes).takeIf { it in 1..MAX_FOCUS_MINUTES }
                 ?: defaults.focusMinutes,
@@ -98,6 +111,10 @@ object SettingsBackup {
             showStatusBar = json.optBoolean("showStatusBar", defaults.showStatusBar),
         )
     }
+
+    /** A minute of the day, or [fallback] for anything else. */
+    private fun JSONObject.optMinute(name: String, fallback: Int): Int =
+        optInt(name, fallback).takeIf { it in 0 until DAY } ?: fallback
 
     private fun JSONObject.optStringOrNull(name: String): String? =
         if (isNull(name)) null else optString(name, "").takeIf(String::isNotBlank)

@@ -13,6 +13,11 @@
     <string name="home_related_choose">Passende Apps wählen</string>
     <string name="home_related_edit">Passende Apps ändern</string>
     <string name="home_screen_time">Heute %1$s Bildschirmzeit</string>
+    <string name="home_next_event">%1$s %2$s</string>
+    <string name="home_event_untitled">Termin</string>
+    <string name="moment_last_night">Letzte Nacht eintragen</string>
+    <string name="moment_close_day">Tag abschließen</string>
+    <string name="moment_lights_out">Licht aus ab %1$s</string>
     <string name="tile_focus">Fokus</string>
     <string name="tile_focus_until">bis %1$s</string>
     <string name="tile_focus_minutes">%1$d Min.</string>
@@ -20,7 +25,7 @@
     <string name="tile_hub_subtitle">Benachrichtigungen</string>
     <string name="home_focus">Fokus bis %1$s</string>
     <string name="home_focus_offer">Fokus bis %1$s starten</string>
-    <string name="home_rest_wind_down">In %1$d Min. Schlafenszeit</string>
+    <string name="home_rest_wind_down">In %1$d Min. Licht aus</string>
     <string name="home_rest_night">Nachtruhe bis %1$s</string>
     <string name="home_rest_morning">Ab %1$s ist alles wieder offen.</string>
     <string name="home_lock_needs_service">Sperren per Doppeltippen ist noch aus. Schalte es in den Einstellungen ein.</string>
@@ -90,6 +95,8 @@
     <string name="settings_setup_lock_hint">Unter „Installierte Apps“ Calm einschalten. Dann kommt die Atempause auch bei Links und Benachrichtigungen.</string>
     <string name="settings_setup_usage">Bildschirmzeit anzeigen</string>
     <string name="settings_setup_usage_hint">Calm in der Liste erlauben</string>
+    <string name="settings_setup_calendar">Nächsten Termin anzeigen</string>
+    <string name="settings_setup_calendar_hint">Calm den Kalender erlauben</string>
     <string name="settings_setup_notifications">Benachrichtigungen sammeln</string>
     <string name="settings_setup_notifications_hint">Calm den Zugriff erlauben</string>
     <string name="settings_setup_restricted">Schalter gesperrt?</string>
@@ -136,21 +143,24 @@
     <string name="settings_focus_curbox_none">Keine Gruppe</string>
     <string name="settings_focus_curbox_no_groups">In Curbox gibt es noch keine Fokus-Gruppe.</string>
     <string name="settings_night">Nachtruhe</string>
-    <string name="settings_night_summary">%1$s bis %2$s</string>
     <string name="settings_night_summary_off">Aus</string>
     <string name="settings_night_switch">Nachtruhe nutzen</string>
-    <string name="settings_bedtime">Schlafenszeit</string>
+    <string name="settings_times">Schlafzeiten</string>
+    <string name="settings_times_summary">%1$s bis %2$s</string>
+    <string name="settings_times_hint">Gelten für „Was ansteht“ und für die Nachtruhe. Siebenschläfer kann sie hier eintragen: dort unter „Plan“ auf „An Calm geben“ tippen.</string>
+    <string name="settings_free_days">Am Morgen von %1$s</string>
+    <string name="settings_bedtime">Licht aus</string>
     <string name="settings_wake">Aufstehen</string>
     <string name="settings_night_allowed">Nachts erlaubt</string>
     <string name="settings_night_allowed_none">Nur Telefon und Einstellungen</string>
     <string name="settings_night_allowed_hint">Diese Apps öffnen sich auch nachts ohne Pause, zum Beispiel Wecker, Musik oder Hörbücher. Telefon und Einstellungen gehen immer.</string>
-    <string name="settings_night_hint">Ab Schlafenszeit öffnet Calm jede App erst nach der Atempause, bis eine halbe Stunde nach dem Aufstehen. Eine halbe Stunde vorher steht ein ruhiger Hinweis auf dem Startbildschirm.</string>
+    <string name="settings_night_hint">Ab „Licht aus“ öffnet Calm jede App erst nach der Atempause, bis eine halbe Stunde nach dem Aufstehen. Eine halbe Stunde vorher steht ein ruhiger Hinweis auf dem Startbildschirm.</string>
     <string name="settings_cancel">Abbrechen</string>
     <string name="settings_more">Mehr</string>
-    <string name="settings_more_summary">Anzeige, Berechtigungen, Sicherung</string>
+    <string name="settings_more_summary">Anzeige, Berechtigungen, Nutzung, Sicherung</string>
     <string name="settings_status_bar">Statusleiste auf dem Startbildschirm</string>
     <string name="settings_lock_screen">Sperrbildschirm in Calm-Farbe</string>
-    <string name="settings_lock_screen_hint">Gleiches ruhiges Dunkelgrau wie hier</string>
+    <string name="settings_lock_screen_hint">Fast schwarz, wie Calm am Abend</string>
     <string name="settings_lock_screen_title">Hintergrundbild ersetzen?</string>
     <string name="settings_lock_screen_body">Sperrbildschirm und Hintergrund bekommen Calms Farbe. Dein bisheriges Bild kannst du jederzeit in den Android-Einstellungen wieder wählen.</string>
     <string name="settings_lock_screen_confirm">Ersetzen</string>
@@ -162,6 +172,24 @@
     <string name="settings_favorites_count">Deine Favoriten, %1$d von %2$d</string>
     <string name="settings_add">Hinzufügen</string>
     <string name="settings_favorites_full">Favoriten sind voll. Entferne erst eine App.</string>
+
+    <!-- Settings: what is next -->
+    <string name="settings_upcoming">Was ansteht</string>
+    <string name="settings_upcoming_summary">Nächster Termin und eine Zeile zur passenden Zeit</string>
+    <string name="settings_next_event">Nächster Termin unter dem Datum</string>
+    <string name="settings_moments_title">Zeile über den Favoriten</string>
+    <string name="settings_moments_hint">Es steht immer nur eine da. Nach dem Antippen ist sie für diesen Tag weg.</string>
+    <string name="settings_moment_from">Ab %1$s</string>
+    <string name="settings_moment_close_day">Ab %1$s, nach dem letzten Termin</string>
+    <string name="settings_moment_no_app">Kommt erst, wenn %1$s in der App-Liste steht</string>
+
+    <!-- Sleep times from Siebenschläfer -->
+    <string name="plan_title">Zeiten aus Siebenschläfer</string>
+    <string name="plan_times">Licht aus %1$s, Aufstehen %2$s</string>
+    <string name="plan_free_days">Am Morgen von %1$s: Licht aus %2$s, Aufstehen %3$s</string>
+    <string name="plan_accept">Übernehmen</string>
+    <string name="plan_accepted">Zeiten übernommen.</string>
+    <string name="plan_unreadable">Diese Zeiten kann Calm nicht lesen.</string>
 
     <!-- Settings: gestures -->
     <string name="settings_swipe_right">Nach rechts wischen</string>
@@ -183,8 +211,17 @@
     <string name="settings_perm_accessibility">Bedienungshilfe</string>
     <string name="settings_perm_usage">Nutzungsdaten</string>
     <string name="settings_perm_notifications">Benachrichtigungen</string>
+    <string name="settings_perm_calendar">Kalender</string>
     <string name="settings_perm_on">Erlaubt</string>
     <string name="settings_perm_off">Nicht erlaubt</string>
+    <string name="settings_journal_title">Nutzung</string>
+    <string name="settings_journal">Nutzung merken</string>
+    <string name="settings_journal_hint">Was du wann öffnest und von wo. Bleibt auf dem Handy, nach 8 Wochen gelöscht.</string>
+    <string name="settings_journal_save">Nutzung speichern</string>
+    <string name="settings_journal_save_hint">Als Datei zum Auswerten</string>
+    <string name="settings_journal_done">Nutzung gespeichert.</string>
+    <string name="settings_journal_failed">Nutzung nicht gespeichert. Bitte noch einmal versuchen.</string>
+    <string name="settings_journal_file_name">calm-nutzung-%1$s.csv</string>
     <string name="settings_backup_title">Sicherung</string>
     <string name="settings_export">Sicherung speichern</string>
     <string name="settings_export_hint">Als Datei, zum Beispiel für ein neues Handy</string>

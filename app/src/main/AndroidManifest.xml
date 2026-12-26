@@ -25,6 +25,9 @@
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- The next appointment under the date, asked for in the settings; read on-device only. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
     <!-- Package visibility for LauncherApps: only launchable activities, never QUERY_ALL_PACKAGES. -->
     <queries>
         <intent>
@@ -92,6 +95,26 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            The person's sleep times from Siebenschläfer (calm://zeiten). A web page can only
+            propose them: nothing changes before "Übernehmen".
+        -->
+        <activity
+            android:name=".feature.times.SleepPlanActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="zeiten"
+                    android:scheme="calm" />
             </intent-filter>
         </activity>
 

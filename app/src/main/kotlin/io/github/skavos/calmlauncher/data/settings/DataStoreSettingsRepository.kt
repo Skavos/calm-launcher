@@ -1,6 +1,7 @@
 package io.github.skavos.calmlauncher.data.settings
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -11,7 +12,10 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.moments.Moment
 import java.io.IOException
+import java.time.DayOfWeek
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -38,6 +42,14 @@ class DataStoreSettingsRepository(
                 nightRestEnabled = prefs[NIGHT_REST] ?: false,
                 bedtimeMinute = prefs[BEDTIME]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_BEDTIME,
                 wakeMinute = prefs[WAKE]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_WAKE,
+                freeDays = SettingsCodec.decodeDays(prefs[FREE_DAYS].orEmpty()),
+                freeDaysEnabled = prefs[FREE_DAYS_ENABLED] ?: true,
+                freeBedtimeMinute = prefs[FREE_BEDTIME]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_BEDTIME,
+                freeWakeMinute = prefs[FREE_WAKE]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_WAKE,
+                mutedMoments = SettingsCodec.decodeMoments(prefs[MUTED_MOMENTS].orEmpty()),
+                settledMoments = SettingsCodec.decodeSettled(prefs[SETTLED_MOMENTS]),
+                showNextEvent = prefs[SHOW_NEXT_EVENT] ?: true,
+                keepJournal = prefs[KEEP_JOURNAL] ?: true,
                 alwaysAllowedPackages = prefs[ALWAYS_ALLOWED].orEmpty(),
                 focusMinutes = prefs[FOCUS_MINUTES]?.takeIf { it > 0 } ?: LauncherSettings.DEFAULT_FOCUS_MINUTES,
                 curboxGroupId = prefs[CURBOX_GROUP_ID],
@@ -126,6 +138,46 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[WAKE] = minute }
     }
 
+    override suspend fun setSleepPlan(plan: SleepPlan) {
+        dataStore.edit { prefs ->
+            prefs[BEDTIME] = plan.usual.bedtimeMinute
+            prefs[WAKE] = plan.usual.wakeMinute
+            putFreeDays(prefs, plan.freeDays, plan.free, enabled = true)
+        }
+    }
+
+    override suspend fun setFreeDaysEnabled(enabled: Boolean) {
+        dataStore.edit { it[FREE_DAYS_ENABLED] = enabled }
+    }
+
+    override suspend fun setMomentShown(moment: Moment, shown: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[MUTED_MOMENTS].orEmpty()
+            prefs[MUTED_MOMENTS] = if (shown) current - moment.name else current + moment.name
+        }
+    }
+
+    override suspend fun settleMoment(moment: Moment, day: LocalDate) {
+        dataStore.edit { prefs ->
+            prefs[SETTLED_MOMENTS] = SettingsCodec.encodeSettled(SettingsCodec.decodeSettled(prefs[SETTLED_MOMENTS]) + (moment to day))
+        }
+    }
+
+    override suspend fun setShowNextEvent(show: Boolean) {
+        dataStore.edit { it[SHOW_NEXT_EVENT] = show }
+    }
+
+    override suspend fun setKeepJournal(keep: Boolean) {
+        dataStore.edit { it[KEEP_JOURNAL] = keep }
+    }
+
+    private fun putFreeDays(prefs: MutablePreferences, days: Set<DayOfWeek>, times: SleepTimes, enabled: Boolean) {
+        prefs[FREE_DAYS] = days.mapTo(HashSet()) { it.value.toString() }
+        prefs[FREE_DAYS_ENABLED] = enabled
+        prefs[FREE_BEDTIME] = times.bedtimeMinute
+        prefs[FREE_WAKE] = times.wakeMinute
+    }
+
     override suspend fun setAlwaysAllowed(packageName: String, allowed: Boolean) {
         dataStore.edit { prefs ->
             val current = prefs[ALWAYS_ALLOWED].orEmpty()
@@ -163,12 +215,14 @@ class DataStoreSettingsRepository(
 
     override suspend fun replaceAll(settings: LauncherSettings) {
         dataStore.edit { prefs ->
-            // A running focus session and the added tiles are device state: an import keeps them.
+            // A running focus session, the added tiles and today's settled lines are device state: an import keeps them.
             val focusUntil = prefs[FOCUS_UNTIL]
             val addedTiles = prefs[ADDED_TILES]
+            val settledMoments = prefs[SETTLED_MOMENTS]
             prefs.clear()
             focusUntil?.let { prefs[FOCUS_UNTIL] = it }
             addedTiles?.let { prefs[ADDED_TILES] = it }
+            settledMoments?.let { prefs[SETTLED_MOMENTS] = it }
             prefs[FAVORITES] = SettingsCodec.encodeKeys(settings.favorites)
             settings.swipeLeft?.let { prefs[SWIPE_LEFT] = it.value }
             settings.swipeRight?.let { prefs[SWIPE_RIGHT] = it.value }
@@ -182,6 +236,15 @@ class DataStoreSettingsRepository(
             prefs[NIGHT_REST] = settings.nightRestEnabled
             prefs[BEDTIME] = settings.bedtimeMinute
             prefs[WAKE] = settings.wakeMinute
+            putFreeDays(
+                prefs,
+                settings.freeDays,
+                SleepTimes(settings.freeBedtimeMinute, settings.freeWakeMinute),
+                settings.freeDaysEnabled,
+            )
+            prefs[MUTED_MOMENTS] = settings.mutedMoments.mapTo(HashSet()) { it.name }
+            prefs[SHOW_NEXT_EVENT] = settings.showNextEvent
+            prefs[KEEP_JOURNAL] = settings.keepJournal
             prefs[ALWAYS_ALLOWED] = settings.alwaysAllowedPackages
             prefs[FOCUS_MINUTES] = settings.focusMinutes
             settings.curboxGroupId?.let { prefs[CURBOX_GROUP_ID] = it }
@@ -209,6 +272,14 @@ class DataStoreSettingsRepository(
         val CURBOX_GROUP_NAME = stringPreferencesKey("curbox_group_name")
         val FOCUS_UNTIL = longPreferencesKey("focus_until")
         val ADDED_TILES = stringSetPreferencesKey("added_tiles")
+        val FREE_DAYS = stringSetPreferencesKey("free_days")
+        val FREE_DAYS_ENABLED = booleanPreferencesKey("free_days_enabled")
+        val FREE_BEDTIME = intPreferencesKey("free_bedtime_minute")
+        val FREE_WAKE = intPreferencesKey("free_wake_minute")
+        val MUTED_MOMENTS = stringSetPreferencesKey("muted_moments")
+        val SETTLED_MOMENTS = stringPreferencesKey("settled_moments")
+        val SHOW_NEXT_EVENT = booleanPreferencesKey("show_next_event")
+        val KEEP_JOURNAL = booleanPreferencesKey("keep_journal")
         const val DAY = 24 * 60
     }
 }

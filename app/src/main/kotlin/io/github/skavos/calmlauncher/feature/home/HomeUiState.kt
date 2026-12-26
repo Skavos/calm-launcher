@@ -1,8 +1,8 @@
 package io.github.skavos.calmlauncher.feature.home
 
 import androidx.compose.runtime.Immutable
-import io.github.skavos.calmlauncher.core.designsystem.Palette
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.moments.MomentLine
 import io.github.skavos.calmlauncher.data.rest.RestLine
 
 @Immutable
@@ -24,9 +24,9 @@ data class FavoriteUi(
 data class HomeUiState(
     val time: String,
     val date: String,
-    /** Opaque ARGB of the circadian background. */
-    val backgroundArgb: Long,
     val favorites: List<FavoriteUi>,
+    /** The next appointment of today; null without one, when hidden or without calendar access. */
+    val nextEvent: EventUi? = null,
     /** Today's total screen time, formatted; null when hidden or without usage access. */
     val screenTime: String? = null,
     /** "14:30" while a focus session runs; replaces the Nachtruhe line. */
@@ -38,6 +38,8 @@ data class HomeUiState(
      * above the favourites. Only then, so the home screen stays calm the rest of the day.
      */
     val focusOffer: FocusOffer? = null,
+    /** The one thing worth doing now ("Tag abschließen"), above the favourites; null most of the day. */
+    val moment: MomentLine? = null,
     /** Show the system status bar on the home screen (off by default). */
     val showStatusBar: Boolean = false,
     /** False until apps and settings have been read once (avoids flashing the empty hint). */
@@ -47,12 +49,15 @@ data class HomeUiState(
         val Initial = HomeUiState(
             time = "",
             date = "",
-            backgroundArgb = Palette.BACKGROUND_NIGHT,
             favorites = emptyList(),
             isLoaded = false,
         )
     }
 }
+
+/** "14:00 Zahnarzt"; a blank [title] is shown as "Termin". */
+@Immutable
+data class EventUi(val time: String, val title: String)
 
 /** [overnight]: "Über Nacht fokussieren"; otherwise the morning: "Bis [until] fokussieren". */
 @Immutable

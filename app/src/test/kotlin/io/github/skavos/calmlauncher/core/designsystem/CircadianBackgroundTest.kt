@@ -7,12 +7,14 @@ import org.junit.Test
 
 class CircadianBackgroundTest {
 
+    private fun colorAt(time: LocalTime) = CircadianBackground.colorAt(CircadianBackground.daylightFraction(time))
+
     @Test
     fun `night and day use the palette extremes`() {
-        assertEquals(Palette.BACKGROUND_NIGHT, CircadianBackground.colorAt(LocalTime.MIDNIGHT))
-        assertEquals(Palette.BACKGROUND_NIGHT, CircadianBackground.colorAt(LocalTime.of(5, 59)))
-        assertEquals(Palette.BACKGROUND_DAY, CircadianBackground.colorAt(LocalTime.NOON))
-        assertEquals(Palette.BACKGROUND_NIGHT, CircadianBackground.colorAt(LocalTime.of(22, 0)))
+        assertEquals(Palette.BACKGROUND_NIGHT, colorAt(LocalTime.MIDNIGHT))
+        assertEquals(Palette.BACKGROUND_NIGHT, colorAt(LocalTime.of(5, 59)))
+        assertEquals(Palette.BACKGROUND_DAY, colorAt(LocalTime.NOON))
+        assertEquals(Palette.BACKGROUND_NIGHT, colorAt(LocalTime.of(22, 0)))
     }
 
     @Test
@@ -33,13 +35,18 @@ class CircadianBackgroundTest {
     @Test
     fun `text stays AAA readable at every minute of the day`() {
         for (minute in 0 until 24 * 60) {
-            val background = CircadianBackground.colorAt(LocalTime.of(minute / 60, minute % 60))
-            for (text in Palette.textColors) {
-                assertTrue(
-                    "minute $minute",
-                    Contrast.ratio(text, background) >= Palette.MIN_TEXT_CONTRAST,
-                )
+            val daylight = CircadianBackground.daylightFraction(LocalTime.of(minute / 60, minute % 60))
+            for (background in listOf(CircadianBackground.colorAt(daylight), CircadianBackground.raisedAt(daylight))) {
+                for (text in Palette.textColors) {
+                    assertTrue("minute $minute", Contrast.ratio(text, background) >= Palette.MIN_TEXT_CONTRAST)
+                }
             }
         }
+    }
+
+    /** The former pair (#0E1012, #14171A) had 1.07 and could not be told apart. */
+    @Test
+    fun `day and night can be told apart`() {
+        assertTrue(Contrast.ratio(Palette.BACKGROUND_DAY, Palette.BACKGROUND_NIGHT) >= 1.2)
     }
 }

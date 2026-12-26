@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Mirrors Palette.kt; used before Compose draws its first frame. -->
-    <color name="calm_background">#FF0E1012</color>
+    <!-- Mirrors Palette.kt (night); used before Compose draws its first frame. -->
+    <color name="calm_background">#FF0A0B0C</color>
     <color name="calm_on_background">#FFE8EAED</color>
 </resources>

@@ -1,6 +1,10 @@
 package io.github.skavos.calmlauncher.data.settings
 
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.moments.Moment
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
 
 /** Ordered list <-> single preference string (string sets would lose the order). */
 object SettingsCodec {
@@ -53,6 +57,35 @@ object SettingsCodec {
     /** Single line, trimmed, at most [MAX_LABEL] characters; null if nothing is left. */
     fun cleanLabel(label: String): String? =
         label.replace(WHITESPACE, " ").trim().take(MAX_LABEL).trim().takeIf(String::isNotEmpty)
+
+    /** Names of lines; unknown ones (from a newer version) are left out. */
+    fun decodeMoments(names: Collection<String>): Set<Moment> = names.mapNotNullTo(LinkedHashSet(), ::momentOrNull)
+
+    /** One line each: `name|2026-12-26`. */
+    fun encodeSettled(settled: Map<Moment, LocalDate>): String =
+        settled.entries.joinToString(SEPARATOR) { (moment, day) -> "${moment.name}$FIELD$day" }
+
+    fun decodeSettled(encoded: String?): Map<Moment, LocalDate> =
+        encoded.orEmpty()
+            .split(SEPARATOR)
+            .mapNotNull { line ->
+                val moment = momentOrNull(line.substringBefore(FIELD))
+                val day = dayOrNull(line.substringAfter(FIELD, ""))
+                if (moment == null || day == null) null else moment to day
+            }
+            .toMap()
+
+    /** Weekdays as 1 (Monday) to 7 (Sunday). */
+    fun decodeDays(numbers: Collection<String>): Set<DayOfWeek> =
+        numbers.mapNotNull { it.toIntOrNull()?.takeIf { day -> day in 1..7 } }.sorted().mapTo(LinkedHashSet(), DayOfWeek::of)
+
+    private fun momentOrNull(name: String): Moment? = Moment.entries.firstOrNull { it.name == name }
+
+    private fun dayOrNull(text: String): LocalDate? = try {
+        LocalDate.parse(text)
+    } catch (e: DateTimeParseException) {
+        null
+    }
 
     const val MAX_LABEL = 40
     private val WHITESPACE = Regex("\\s+")

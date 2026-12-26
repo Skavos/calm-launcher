@@ -10,6 +10,8 @@ import io.github.skavos.calmlauncher.data.focus.CurboxGroup
 import io.github.skavos.calmlauncher.data.focus.CurboxStatus
 import io.github.skavos.calmlauncher.data.focus.FocusPlan
 import io.github.skavos.calmlauncher.data.focus.FocusRepository
+import io.github.skavos.calmlauncher.data.moments.Moment
+import io.github.skavos.calmlauncher.data.moments.Moments
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import io.github.skavos.calmlauncher.data.rest.NightRest
 import io.github.skavos.calmlauncher.data.settings.Favorites
@@ -107,7 +109,26 @@ class SettingsViewModel(
                 wakeMinute = launcherSettings.wakeMinute,
                 bedtimeLabel = NightRest.format(launcherSettings.bedtimeMinute),
                 wakeLabel = NightRest.format(launcherSettings.wakeMinute),
-                focus = focusUi(launcherSettings, focusEnd, curbox, refused),
+                freeDays = launcherSettings.freeDays.takeIf { it.isNotEmpty() }?.let {
+                    FreeDaysUi(
+                        days = dayNames(it),
+                        bedtimeLabel = NightRest.format(launcherSettings.freeBedtimeMinute),
+                        wakeLabel = NightRest.format(launcherSettings.freeWakeMinute),
+                        isEnabled = launcherSettings.freeDaysEnabled,
+                    )
+                },
+                moments = Moment.entries.map {
+                    MomentRowUi(
+                        moment = it,
+                        isShown = it !in launcherSettings.mutedMoments,
+                        hasApp = it.app.findIn(appList) != null,
+                        from = Moments.usualStart(it, launcherSettings, knowsCalendar = true),
+                        fromWithoutCalendar = Moments.usualStart(it, launcherSettings, knowsCalendar = false),
+                    )
+                },
+                showNextEvent = launcherSettings.showNextEvent,
+                keepJournal = launcherSettings.keepJournal,
+                focus = focusUi(launcherSettings.forNight(clock()), focusEnd, curbox, refused),
                 hubTileAdded = LauncherSettings.TILE_HUB in launcherSettings.addedTiles,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SettingsUiState.Initial)
@@ -191,6 +212,22 @@ class SettingsViewModel(
 
     fun setWakeTime(minuteOfDay: Int) {
         viewModelScope.launch { settings.setWakeTime(minuteOfDay) }
+    }
+
+    fun setFreeDaysEnabled(enabled: Boolean) {
+        viewModelScope.launch { settings.setFreeDaysEnabled(enabled) }
+    }
+
+    fun setMomentShown(moment: Moment, shown: Boolean) {
+        viewModelScope.launch { settings.setMomentShown(moment, shown) }
+    }
+
+    fun setShowNextEvent(show: Boolean) {
+        viewModelScope.launch { settings.setShowNextEvent(show) }
+    }
+
+    fun setKeepJournal(keep: Boolean) {
+        viewModelScope.launch { settings.setKeepJournal(keep) }
     }
 
     /** Apps that open without the pause during Nachtruhe (alarm, music, audiobooks). */

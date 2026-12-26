@@ -11,9 +11,12 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.skavos.calmlauncher.core.time.minuteTicks
+import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.apps.LauncherAppsRepository
 import io.github.skavos.calmlauncher.data.apps.RenamedAppsRepository
+import io.github.skavos.calmlauncher.data.calendar.AndroidCalendarRepository
+import io.github.skavos.calmlauncher.data.calendar.CalendarRepository
 import io.github.skavos.calmlauncher.data.focus.AndroidCurbox
 import io.github.skavos.calmlauncher.data.focus.FocusRepository
 import io.github.skavos.calmlauncher.data.gate.AppOpener
@@ -22,6 +25,9 @@ import io.github.skavos.calmlauncher.data.gate.GateGrace
 import io.github.skavos.calmlauncher.data.gate.GatePolicy
 import io.github.skavos.calmlauncher.data.gate.GateReason
 import io.github.skavos.calmlauncher.data.gate.GatingAppOpener
+import io.github.skavos.calmlauncher.data.gate.OpenedFrom
+import io.github.skavos.calmlauncher.data.journal.Journal
+import io.github.skavos.calmlauncher.data.moments.MomentKeeper
 import io.github.skavos.calmlauncher.data.notifications.NotificationHub
 import io.github.skavos.calmlauncher.data.settings.DataStoreSettingsRepository
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
@@ -36,6 +42,7 @@ import io.github.skavos.calmlauncher.feature.home.HomeViewModel
 import io.github.skavos.calmlauncher.feature.hub.HubViewModel
 import io.github.skavos.calmlauncher.feature.search.SearchViewModel
 import io.github.skavos.calmlauncher.feature.settings.SettingsViewModel
+import java.io.File
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -43,11 +50,14 @@ import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -69,6 +79,24 @@ class AppContainer(context: Context) {
     /** A web app was just pinned to Calm: show it without waiting for the system callback. */
     fun onShortcutPinned() = launcherAppsRepository.reload()
     val usageRepository: UsageRepository = AndroidUsageRepository(appContext)
+    val calendarRepository: CalendarRepository = AndroidCalendarRepository(appContext)
+
+    /** What is opened when and from where, kept on the phone only (see [Journal]). */
+    val journal = Journal(
+        file = File(appContext.filesDir, "nutzung.csv"),
+        scope = appScope,
+        isOn = { settingsRepository.settings.first().keepJournal },
+    )
+
+    private val momentKeeper = MomentKeeper(settingsRepository, appsRepository, calendarRepository)
+
+    private val returns = MutableStateFlow(0)
+
+    /** Calm is in front again: focus, calendar or a permission may have changed meanwhile. */
+    fun onReturn() {
+        returns.update { it + 1 }
+        refreshFocus()
+    }
 
     /** In memory only: after a reboot or process death every distracting app is gated again. */
     val gateGrace = GateGrace(now = SystemClock::elapsedRealtime)
@@ -93,10 +121,12 @@ class AppContainer(context: Context) {
             gateGrace.clear()
             FocusTileService.requestUpdate(appContext)
         },
+        tonight = { it.forNight(LocalDateTime.now()) },
     )
 
     /** Starts focus from the tile or the settings; returns the end in epoch millis. */
     suspend fun startFocus(): Long {
+        journal.used("Fokus")
         val end = focus.start(minuteOfDayNow())
         FocusTileService.requestUpdate(appContext)
         return end
@@ -122,7 +152,7 @@ class AppContainer(context: Context) {
      * Reads Curbox's session when Calm starts or comes to the front (at most every 30 s;
      * the tile reads it itself whenever the shade opens). No background polling.
      */
-    fun refreshFocus() {
+    private fun refreshFocus() {
         val now = SystemClock.elapsedRealtime()
         if (lastFocusRefresh != 0L && now - lastFocusRefresh < FOCUS_REFRESH_MILLIS) return
         lastFocusRefresh = now
@@ -132,7 +162,7 @@ class AppContainer(context: Context) {
     /** Why [packageName] needs the pause right now (distracting, Nachtruhe, morning, focus), or null. */
     fun gateReason(packageName: String): GateReason? = GatePolicy.reasonFor(
         packageName = packageName,
-        settings = currentSettings.value,
+        settings = currentSettings.value.forNight(LocalDateTime.now()),
         minuteOfDay = minuteOfDayNow(),
         isEssential = ::isEssential,
         focusActive = focus.isActive(),
@@ -142,7 +172,7 @@ class AppContainer(context: Context) {
     fun gateCopy(packageName: String): Pair<GateReason, String?> {
         val reason = gateReason(packageName) ?: GateReason.Distracting
         val focusEnd = Instant.ofEpochMilli(focus.focusUntil.value).atZone(ZoneId.systemDefault()).toLocalTime()
-        return reason to GatePolicy.untilFor(reason, currentSettings.value, focusEnd.hour * 60 + focusEnd.minute)
+        return reason to GatePolicy.untilFor(reason, currentSettings.value.forNight(LocalDateTime.now()), focusEnd.hour * 60 + focusEnd.minute)
     }
 
     /** Launches from Calm itself: distracting apps always, everything but allowed apps at night. */
@@ -179,7 +209,16 @@ class AppContainer(context: Context) {
             appContext.startActivity(GateActivity.intent(appContext, key.packageName, key, fromForeground = false))
         },
         entryPass = entryPass,
+        onOpened = ::onOpened,
     )
+
+    private fun onOpened(key: AppKey, from: OpenedFrom, paused: Boolean) {
+        appScope.launch {
+            val label = appsRepository.apps.first().firstOrNull { it.key == key }?.label ?: key.packageName
+            journal.opened(label, from, paused)
+            if (!paused) momentKeeper.onOpened(key, byLine = from == OpenedFrom.Line)
+        }
+    }
 
     val viewModelFactory: ViewModelProvider.Factory = viewModelFactory {
         initializer {
@@ -190,9 +229,12 @@ class AppContainer(context: Context) {
                 opener = appOpener,
                 systemActions = systemActions,
                 usage = usageRepository,
+                calendar = calendarRepository,
                 ticks = minuteTicks { LocalDateTime.now() },
                 is24Hour = { DateFormat.is24HourFormat(appContext) },
                 startFocus = ::startFocusInBackground,
+                returns = returns,
+                journal = journal,
             )
         }
         initializer {
@@ -220,6 +262,7 @@ class AppContainer(context: Context) {
 
     init {
         refreshFocus()
+        appScope.launch { journal.tidy() }
     }
 
     private fun minuteOfDayNow(): Int = LocalTime.now().let { it.hour * 60 + it.minute }
