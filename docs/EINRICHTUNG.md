@@ -53,6 +53,7 @@ Handy.
 |---|---|---|
 | **Doppeltippen zum Sperren** | Sperren per Doppeltippen (Fingerabdruck bleibt aktiv), Benachrichtigungsleiste per Wisch nach unten, Atempause auch bei Links, Benachrichtigungen und „Zuletzt verwendet“ | Bedienungshilfen → Installierte Apps → Calm → Ein |
 | **Bildschirmzeit anzeigen** | Bildschirmzeit unter dem Datum und in der Atempause | Calm in der Liste erlauben |
+| **Nächsten Termin anzeigen** | Der nächste Termin von heute unter dem Datum | Calm den Kalender erlauben |
 | **Benachrichtigungen sammeln** | Die stille Sammlung | Calm den Zugriff erlauben |
 
 **Lässt sich der Schalter nicht einschalten** („Eingeschränkte Einstellung“ / geschützt)?
@@ -83,6 +84,27 @@ Schneller geht es direkt in der App-Liste: **lange auf eine App drücken → „
 **Passende Apps:** Lange auf einen Favoriten drücken → „Passende Apps wählen“. Dann erscheinen
 verwandte Apps als kleines Menü, statt dass alle Favoriten werden. Zum Beispiel die
 Karten-App mit Fahrplan, Parken und Tanken.
+
+### Was ansteht
+
+**Unter dem Datum** steht der nächste Termin von heute, bis zehn Minuten nach seinem Beginn. Er
+kommt aus dem Kalender des Handys. Termine, die nur in Klarheit oder der Nextcloud liegen, sieht
+Calm erst, wenn der Kalender dort mit dem Handy abgeglichen wird (z. B. mit DAVx⁵).
+
+**Über den Favoriten** steht höchstens eine Zeile, und nur dann, wenn sie gerade passt:
+
+| Zeile | Wann | Öffnet |
+|---|---|---|
+| **Letzte Nacht eintragen** | von einer Stunde vor bis fünf Stunden nach dem Aufstehen | Siebenschläfer |
+| **Tag abschließen** | ab 18:00 nach dem letzten Termin, spätestens 21:00 (ohne Kalender immer ab 21:00) | Klarheit |
+| **Licht aus ab 22:45** | in der Stunde davor | Siebenschläfer |
+
+- Nach dem Antippen ist die Zeile für diesen Tag weg. Es gibt keinen Ton und keine Mitteilung.
+- Calm findet Siebenschläfer und Klarheit von selbst, sobald sie in der App-Liste stehen
+  (siehe [Web-Apps](#web-apps-klarheit-kilo)). Sie dürfen dort ausgeblendet sein.
+- Jede Zeile lässt sich unter **Einstellungen → Was ansteht** einzeln abschalten.
+- **Schlafzeiten:** In Siebenschläfer unter **Plan → „An Calm geben“** tippen und in Calm
+  „Übernehmen“. Oder hier von Hand eintragen. Ändert sich der Plan, noch einmal übergeben.
 
 ### Wischgesten
 
@@ -184,14 +206,14 @@ ans Ende; mit dem **Stift** ziehst du sie nach vorn.
 
 ### Nachtruhe
 
-**Einstellungen → Nachtruhe:** einschalten, Schlafenszeit und Aufstehen wählen (z. B.
-23:00 und 7:00) und unter **„Nachts erlaubt“** die Apps ankreuzen, die nachts ohne Pause
+**Einstellungen → Nachtruhe:** einschalten, unter „Schlafzeiten“ Licht aus und Aufstehen
+wählen (z. B. 23:00 und 7:00) und unter **„Nachts erlaubt“** die Apps ankreuzen, die nachts ohne Pause
 gehen sollen: Wecker/Uhr, Musik, Hörbücher. Telefon und Einstellungen gehen immer.
 
-- Eine halbe Stunde vorher steht auf dem Startbildschirm „In 30 Min. Schlafenszeit“.
+- Eine halbe Stunde vorher steht auf dem Startbildschirm „In 30 Min. Licht aus“.
 - Ab dann bis eine halbe Stunde nach dem Aufstehen steht über den Favoriten **„Fokus bis 7:30
   starten“**. Ein Tipp genügt (mit Curbox). Den Rest des Tages bleibt die Zeile weg.
-- Ab Schlafenszeit öffnet Calm jede andere App erst nach der Atempause, mit dem Knopf
+- Ab „Licht aus“ öffnet Calm jede andere App erst nach der Atempause, mit dem Knopf
   „Handy weglegen“ (sperrt, wenn „Doppeltippen zum Sperren“ an ist).
 - Bis eine halbe Stunde nach dem Aufstehen heißt es „Erst aufstehen“.
 - Stell im Samsung-Modus „Schlafen“ (Abschnitt 6) dieselben Uhrzeiten ein.
@@ -200,8 +222,15 @@ gehen sollen: Wecker/Uhr, Musik, Hörbücher. Telefon und Einstellungen gehen im
 
 - **Statusleiste auf dem Startbildschirm:** standardmäßig aus, ihre kleinen Symbole locken
   nur. Herunterwischen zeigt Benachrichtigungen und Akku wie gewohnt.
-- **Sperrbildschirm in Calm-Farbe:** setzt Calms Dunkelgrau als Hintergrund für Sperrbildschirm
+- **Sperrbildschirm in Calm-Farbe:** setzt Calms Farbe vom Abend, fast schwarz, als Hintergrund für Sperrbildschirm
   und Startseite. Dein altes Bild wählst du jederzeit in den Android-Einstellungen wieder.
+
+- **Nutzung merken:** Calm schreibt auf, was du wann öffnest und von wo (Favorit, Suche, Wischen,
+  Zeile), wie die Atempause ausging und welche Zeile zu sehen war. Keine getippten Texte, keine
+  Inhalte von Terminen oder Benachrichtigungen. Alles bleibt auf dem Handy und wird nach acht
+  Wochen gelöscht. **„Nutzung speichern“** legt es als Datei ab, etwa um nach vier Wochen zu
+  sehen, was seinen Platz wert ist. In der Datei stehen die Namen deiner Apps, gib sie also nur
+  bewusst weiter.
 
 Bildschirmzeit ein/aus, Übersicht der Berechtigungen und **Sicherung**. Eine Sicherung
 brauchst du nur bei einem Handywechsel; neu einrichten dauert sonst etwa 3 Minuten.

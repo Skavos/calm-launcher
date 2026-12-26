@@ -3,6 +3,10 @@ package io.github.skavos.calmlauncher.data.settings
 import androidx.compose.runtime.Immutable
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.moments.Moment
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 @Immutable
 data class LauncherSettings(
@@ -26,9 +30,22 @@ data class LauncherSettings(
     val showStatusBar: Boolean = false,
     /** Nachtruhe: from bedtime until wake-up only "always allowed" apps open without the pause. */
     val nightRestEnabled: Boolean = false,
-    /** Minutes of the day (0..1439). */
+    /** Minutes of the day (0..1439), for Nachtruhe and the lines above the favourites. */
     val bedtimeMinute: Int = DEFAULT_BEDTIME,
     val wakeMinute: Int = DEFAULT_WAKE,
+    /** Mornings with times of their own, taken over from Siebenschläfer; empty = none. */
+    val freeDays: Set<DayOfWeek> = emptySet(),
+    val freeDaysEnabled: Boolean = true,
+    val freeBedtimeMinute: Int = DEFAULT_BEDTIME,
+    val freeWakeMinute: Int = DEFAULT_WAKE,
+    /** Lines above the favourites that the user switched off. */
+    val mutedMoments: Set<Moment> = emptySet(),
+    /** The night each line was last settled for (see Moments.dayOf); device state, not backed up. */
+    val settledMoments: Map<Moment, LocalDate> = emptyMap(),
+    /** The next appointment of today under the date (needs calendar access). */
+    val showNextEvent: Boolean = true,
+    /** Keeps the journal of what is opened when and from where (see Journal). */
+    val keepJournal: Boolean = true,
     /** Apps that never get the night pause (alarm, phone, music). */
     val alwaysAllowedPackages: Set<String> = emptySet(),
     /** Length of a focus session started from the tile or the settings. */
@@ -56,6 +73,20 @@ data class LauncherSettings(
      * own: marking the browser distracting must not take Klarheit or Kilo with it.
      */
     fun isDistracting(app: AppKey): Boolean = !app.isShortcut && app.packageName in distractingPackages
+
+    /** The times of the night that ends on [morning]. */
+    fun sleepTimesFor(morning: LocalDate): SleepTimes =
+        if (freeDaysEnabled && morning.dayOfWeek in freeDays) {
+            SleepTimes(freeBedtimeMinute, freeWakeMinute)
+        } else {
+            SleepTimes(bedtimeMinute, wakeMinute)
+        }
+
+    /** These settings with the times of the night around [now], for everything that knows only one pair. */
+    fun forNight(now: LocalDateTime): LauncherSettings {
+        val times = sleepTimesFor(SleepTimes.morningOf(now))
+        return copy(bedtimeMinute = times.bedtimeMinute, wakeMinute = times.wakeMinute)
+    }
 
     /** Apps whose notifications leave the shade for the silent hub. */
     val hubPackages: Set<String> get() = distractingPackages + collectedPackages

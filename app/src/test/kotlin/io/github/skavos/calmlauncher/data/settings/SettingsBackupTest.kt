@@ -1,7 +1,9 @@
 package io.github.skavos.calmlauncher.data.settings
 
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.moments.Moment
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
+import java.time.DayOfWeek
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -30,6 +32,13 @@ class SettingsBackupTest {
             bedtimeMinute = 22 * 60 + 30,
             wakeMinute = 6 * 60 + 45,
             alwaysAllowedPackages = setOf("com.spotify.music"),
+            freeDays = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY),
+            freeDaysEnabled = false,
+            freeBedtimeMinute = 23 * 60 + 30,
+            freeWakeMinute = 8 * 60,
+            mutedMoments = setOf(Moment.CloseDay),
+            showNextEvent = false,
+            keepJournal = false,
         )
 
         assertEquals(settings, SettingsBackup.decode(SettingsBackup.encode(settings)))
@@ -47,6 +56,17 @@ class SettingsBackupTest {
         assertThrows(IllegalArgumentException::class.java) {
             SettingsBackup.decode("""{"format": "calm-settings", "version": 99}""")
         }
+    }
+
+    @Test
+    fun `a backup from before the lines stays readable`() {
+        val decoded = SettingsBackup.decode(
+            """{"format": "calm-settings", "version": 1, "bedtimeMinute": 1350, "mutedMoments": ["Neues"], "freeDays": [0, 6, 9]}""",
+        )
+        assertEquals(1350, decoded.bedtimeMinute)
+        assertEquals(emptySet<Moment>(), decoded.mutedMoments)
+        assertEquals(setOf(DayOfWeek.SATURDAY), decoded.freeDays)
+        assertTrue(decoded.showNextEvent && decoded.keepJournal)
     }
 
     @Test

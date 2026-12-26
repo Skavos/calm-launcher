@@ -1,5 +1,6 @@
 package io.github.skavos.calmlauncher
 
+import android.Manifest
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.NotificationManager
 import android.app.StatusBarManager
@@ -98,6 +99,18 @@ class MainActivity : ComponentActivity() {
             if (uri != null) exportSettings(uri)
         }
 
+    private val journalRequest =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+            if (uri != null) saveJournal(uri)
+        }
+
+    private val calendarRequest =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            refreshSystemStatus()
+            // After two refusals Android no longer asks; the switch is then in Calm's App-Info.
+            if (!granted && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)) openAppInfo()
+        }
+
     private val importRequest =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) importSettings(uri)
@@ -126,7 +139,9 @@ class MainActivity : ComponentActivity() {
                     onOpenAccessibilitySettings = ::openAccessibilitySettings,
                     onOpenUsageAccessSettings = ::openUsageAccessSettings,
                     onOpenNotificationAccessSettings = ::openNotificationAccessSettings,
+                    onAllowCalendar = ::allowCalendar,
                     onOpenAppInfo = ::openAppInfo,
+                    onSaveJournal = { journalRequest.launch(getString(R.string.settings_journal_file_name, LocalDate.now().toString())) },
                     onExport = { exportRequest.launch(getString(R.string.settings_export_file_name, LocalDate.now().toString())) },
                     onImport = { importRequest.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
                     onLockUnavailable = { toast(R.string.home_lock_needs_service) },
@@ -138,8 +153,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refreshSystemStatus()
-        // A focus session may have been started or ended in Curbox meanwhile.
-        (application as CalmApplication).container.refreshFocus()
+        // A focus session may have been started or ended in Curbox meanwhile, an appointment added.
+        (application as CalmApplication).container.onReturn()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -233,6 +248,7 @@ class MainActivity : ComponentActivity() {
                     .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
                     .any { it.resolveInfo.serviceInfo.let { s -> ComponentName(s.packageName, s.name) } == ownService },
             hasUsageAccess = (application as CalmApplication).container.usageRepository.hasPermission(),
+            hasCalendarAccess = (application as CalmApplication).container.calendarRepository.hasPermission(),
             hasNotificationAccess = getSystemService(NotificationManager::class.java)
                 .isNotificationListenerAccessGranted(ComponentName(this, CalmNotificationListener::class.java)),
         )
@@ -250,6 +266,11 @@ class MainActivity : ComponentActivity() {
     /** Calm's own App-Info: where Android hides "Eingeschränkte Einstellungen zulassen". */
     private fun openAppInfo() {
         openSystemSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+    }
+
+    /** Asks; once allowed, the same row leads to where it can be taken back. */
+    private fun allowCalendar() {
+        if (systemStatus.hasCalendarAccess) openAppInfo() else calendarRequest.launch(Manifest.permission.READ_CALENDAR)
     }
 
     private fun openAccessibilitySettings() {
@@ -271,18 +292,25 @@ class MainActivity : ComponentActivity() {
 
     private fun exportSettings(uri: Uri) {
         lifecycleScope.launch {
-            val ok = try {
-                val json = settingsViewModel.exportJson()
-                withContext(Dispatchers.IO) {
-                    contentResolver.openOutputStream(uri, "wt")?.use { it.write(json.toByteArray()) } != null
-                }
-            } catch (e: IOException) {
-                false
-            } catch (e: SecurityException) {
-                false
-            }
+            val ok = write(uri) { settingsViewModel.exportJson() }
             toast(if (ok) R.string.settings_export_done else R.string.settings_export_failed)
         }
+    }
+
+    private fun saveJournal(uri: Uri) {
+        lifecycleScope.launch {
+            val ok = write(uri) { (application as CalmApplication).container.journal.read() }
+            toast(if (ok) R.string.settings_journal_done else R.string.settings_journal_failed)
+        }
+    }
+
+    private suspend fun write(uri: Uri, content: suspend () -> String): Boolean = try {
+        val bytes = content().toByteArray()
+        withContext(Dispatchers.IO) { contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } != null }
+    } catch (e: IOException) {
+        false
+    } catch (e: SecurityException) {
+        false
     }
 
     private fun importSettings(uri: Uri) {
@@ -328,6 +356,7 @@ data class SystemStatus(
     val isAccessibilityServiceEnabled: Boolean = false,
     val hasUsageAccess: Boolean = false,
     val hasNotificationAccess: Boolean = false,
+    val hasCalendarAccess: Boolean = false,
 )
 
 private enum class Screen { Home, Search, Hub, Settings, Tools }
@@ -345,7 +374,9 @@ private fun CalmApp(
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
     onOpenNotificationAccessSettings: () -> Unit,
+    onAllowCalendar: () -> Unit,
     onOpenAppInfo: () -> Unit,
+    onSaveJournal: () -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
     onLockUnavailable: () -> Unit,
@@ -378,6 +409,15 @@ private fun CalmApp(
         }
     }
 
+    LaunchedEffect(screen) {
+        when (screen) {
+            Screen.Search -> container.journal.used("Suche")
+            Screen.Hub -> container.journal.used("Gesammelt")
+            Screen.Settings -> container.journal.used("Einstellungen")
+            Screen.Home, Screen.Tools -> Unit
+        }
+    }
+
     when (screen) {
         Screen.Home -> {
             val state by homeViewModel.uiState.collectAsStateWithLifecycle()
@@ -396,6 +436,8 @@ private fun CalmApp(
                 onShowDetails = homeViewModel::onShowDetails,
                 onRemoveFavorite = homeViewModel::onRemoveFavorite,
                 onStartOfferedFocus = homeViewModel::onStartOfferedFocus,
+                onMomentClick = homeViewModel::onMomentClick,
+                onMomentSeen = homeViewModel::onMomentSeen,
                 onSearch = { screen = Screen.Search },
                 onSwipe = { direction ->
                     when (homeViewModel.onSwipe(direction)) {
@@ -474,6 +516,7 @@ private fun CalmApp(
                     isAccessibilityServiceEnabled = systemStatus.isAccessibilityServiceEnabled,
                     hasUsageAccess = systemStatus.hasUsageAccess,
                     hasNotificationAccess = systemStatus.hasNotificationAccess,
+                    hasCalendarAccess = systemStatus.hasCalendarAccess,
                 ),
                 onToggleFavorite = viewModel::toggleFavorite,
                 onMoveFavorite = viewModel::moveFavorite,
@@ -490,6 +533,12 @@ private fun CalmApp(
                 onSetNightRest = viewModel::setNightRestEnabled,
                 onSetBedtime = viewModel::setBedtime,
                 onSetWakeTime = viewModel::setWakeTime,
+                onSetFreeDays = viewModel::setFreeDaysEnabled,
+                onSetMomentShown = viewModel::setMomentShown,
+                onSetShowNextEvent = viewModel::setShowNextEvent,
+                onSetKeepJournal = viewModel::setKeepJournal,
+                onSaveJournal = onSaveJournal,
+                onAllowCalendar = onAllowCalendar,
                 onToggleAlwaysAllowed = viewModel::toggleAlwaysAllowed,
                 startOnFocus = settingsOnFocus,
                 onOpenFocus = viewModel::refreshCurbox,

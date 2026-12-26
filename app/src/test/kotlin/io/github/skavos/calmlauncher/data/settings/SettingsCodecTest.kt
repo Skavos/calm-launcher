@@ -1,6 +1,8 @@
 package io.github.skavos.calmlauncher.data.settings
 
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.moments.Moment
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -47,5 +49,13 @@ class SettingsCodecTest {
         assertEquals(SettingsCodec.MAX_LABEL, SettingsCodec.cleanLabel("x".repeat(100))!!.length)
         assertEquals(emptyMap<AppKey, String>(), SettingsCodec.decodeLabels(SettingsCodec.encodeLabels(mapOf(AppKey("a/A#0") to " "))))
         assertEquals(emptyMap<AppKey, String>(), SettingsCodec.decodeLabels(null))
+    }
+
+    @Test
+    fun `settled lines round-trip and garbage is dropped`() {
+        val settled = mapOf(Moment.LastNight to LocalDate.of(2026, 12, 21), Moment.LightsOut to LocalDate.of(2026, 12, 22))
+        assertEquals(settled, SettingsCodec.decodeSettled(SettingsCodec.encodeSettled(settled)))
+        assertEquals(emptyMap<Moment, LocalDate>(), SettingsCodec.decodeSettled("LastNight|gestern\nNeu|2026-12-21\n"))
+        assertEquals(emptyMap<Moment, LocalDate>(), SettingsCodec.decodeSettled(null))
     }
 }

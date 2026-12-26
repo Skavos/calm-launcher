@@ -9,15 +9,20 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.skavos.calmlauncher.core.time.minuteTicks
+import java.time.LocalDateTime
+import java.time.LocalTime
+import kotlinx.coroutines.flow.map
 
-private val background = Color(Palette.BACKGROUND_NIGHT)
-private val raised = Color(Palette.SURFACE_RAISED)
 private val text = Color(Palette.ON_BACKGROUND)
 private val muted = Color(Palette.ON_BACKGROUND_MUTED)
 
 /** Every role is neutral: no Material default purple may leak into menus or controls. */
-private val CalmColorScheme = darkColorScheme(
+private fun calmColorScheme(background: Color, raised: Color) = darkColorScheme(
     primary = text,
     onPrimary = background,
     primaryContainer = raised,
@@ -82,11 +87,27 @@ private val CalmTypography: Typography = Typography().let { base ->
     )
 }
 
-/** Calm is dark-only and never uses dynamic (wallpaper-derived) colour. */
+/** 0 = night, 1 = day; read again every minute while the screen is visible. */
 @Composable
-fun CalmTheme(content: @Composable () -> Unit) {
+private fun daylightNow(): Float {
+    val changes = remember { minuteTicks(LocalDateTime::now).map { CircadianBackground.daylightFraction(it.toLocalTime()) } }
+    val daylight by changes.collectAsStateWithLifecycle(initialValue = CircadianBackground.daylightFraction(LocalTime.now()))
+    return daylight
+}
+
+/**
+ * Calm is dark-only and never uses dynamic (wallpaper-derived) colour. All screens share the
+ * background of the hour, so nothing jumps between home, search, settings and the pause. The
+ * steps are too small to be seen, so there is no animation either.
+ */
+@Composable
+fun CalmTheme(daylight: Float = daylightNow(), content: @Composable () -> Unit) {
+    val background = CircadianBackground.colorAt(daylight)
+    val raised = CircadianBackground.raisedAt(daylight)
+    // A new scheme recomposes everything: only when a colour really is another one.
+    val colorScheme = remember(background, raised) { calmColorScheme(Color(background), Color(raised)) }
     MaterialTheme(
-        colorScheme = CalmColorScheme,
+        colorScheme = colorScheme,
         typography = CalmTypography,
     ) {
         // Our screens draw their own background instead of a Material Surface, so nothing else sets

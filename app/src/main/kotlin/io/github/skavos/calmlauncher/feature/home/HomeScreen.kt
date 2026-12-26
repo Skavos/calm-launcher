@@ -1,7 +1,5 @@
 package io.github.skavos.calmlauncher.feature.home
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -57,10 +55,11 @@ import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
 import io.github.skavos.calmlauncher.core.designsystem.MenuAbove
 import io.github.skavos.calmlauncher.core.designsystem.MenuEntry
-import io.github.skavos.calmlauncher.core.designsystem.Palette
 import io.github.skavos.calmlauncher.core.gesture.SwipeClassifier
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.moments.Moment
+import io.github.skavos.calmlauncher.data.moments.MomentLine
 import io.github.skavos.calmlauncher.data.rest.RestLine
 import io.github.skavos.calmlauncher.data.rest.RestPhase
 import kotlin.math.roundToInt
@@ -83,6 +82,8 @@ fun HomeScreen(
     onShowDetails: (AppKey) -> Unit,
     onRemoveFavorite: (AppKey) -> Unit,
     onStartOfferedFocus: () -> Unit,
+    onMomentClick: (AppKey) -> Unit,
+    onMomentSeen: (Moment) -> Unit,
     onSearch: () -> Unit,
     onSwipe: (SwipeDirection) -> Unit,
     onLongPress: () -> Unit,
@@ -90,11 +91,6 @@ fun HomeScreen(
     onSetDefaultHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val background by animateColorAsState(
-        targetValue = Color(state.backgroundArgb),
-        animationSpec = tween(durationMillis = 2_000),
-        label = "circadianBackground",
-    )
     val minSwipePx = with(LocalDensity.current) { Dimens.MinSwipeDistance.toPx() }
     val currentOnSwipe by rememberUpdatedState(onSwipe)
     val currentOnLongPress by rememberUpdatedState(onLongPress)
@@ -104,7 +100,7 @@ fun HomeScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(background)
+            .background(MaterialTheme.colorScheme.background)
             .pointerInput(minSwipePx) {
                 var total = Offset.Zero
                 detectDragGestures(
@@ -142,6 +138,7 @@ fun HomeScreen(
             ViewingArea(
                 time = state.time,
                 date = state.date,
+                nextEvent = state.nextEvent,
                 screenTime = state.screenTime,
                 restLine = state.restLine,
                 focusUntil = state.focusUntil,
@@ -157,6 +154,8 @@ fun HomeScreen(
                 onShowDetails = onShowDetails,
                 onRemoveFavorite = onRemoveFavorite,
                 onStartOfferedFocus = onStartOfferedFocus,
+                onMomentClick = onMomentClick,
+                onMomentSeen = onMomentSeen,
                 onSearch = onSearch,
                 onSetDefaultHome = onSetDefaultHome,
                 modifier = Modifier
@@ -181,6 +180,7 @@ private fun Modifier.atLeastShareOfHeight(share: Float) = layout { measurable, c
 private fun ViewingArea(
     time: String,
     date: String,
+    nextEvent: EventUi?,
     screenTime: String?,
     restLine: RestLine?,
     focusUntil: String?,
@@ -201,6 +201,20 @@ private fun ViewingArea(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (nextEvent != null) {
+            Text(
+                text = stringResource(
+                    R.string.home_next_event,
+                    nextEvent.time,
+                    nextEvent.title.ifBlank { stringResource(R.string.home_event_untitled) },
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
         if (screenTime != null) {
             // Neutral information, no judgement: same muted style as the date, no colour coding.
             Text(
@@ -242,6 +256,8 @@ private fun InteractionArea(
     onShowDetails: (AppKey) -> Unit,
     onRemoveFavorite: (AppKey) -> Unit,
     onStartOfferedFocus: () -> Unit,
+    onMomentClick: (AppKey) -> Unit,
+    onMomentSeen: (Moment) -> Unit,
     onSearch: () -> Unit,
     onSetDefaultHome: () -> Unit,
     modifier: Modifier = Modifier,
@@ -271,6 +287,12 @@ private fun InteractionArea(
             )
             Spacer(Modifier.height(8.dp))
         }
+        state.moment?.let { line ->
+            LaunchedEffect(line.moment) { onMomentSeen(line.moment) }
+            HomeRow(text = line.text(), onClick = { onMomentClick(line.app) })
+            // Sets the one thing for now apart from the favourites, which never change.
+            HorizontalDivider(Modifier.padding(horizontal = Dimens.EdgeMargin, vertical = 4.dp))
+        }
         state.favorites.forEach { favorite ->
             FavoriteRow(
                 favorite = favorite,
@@ -283,6 +305,13 @@ private fun InteractionArea(
         Spacer(Modifier.height(16.dp))
         SearchPill(onClick = onSearch)
     }
+}
+
+@Composable
+private fun MomentLine.text(): String = when (moment) {
+    Moment.LastNight -> stringResource(R.string.moment_last_night)
+    Moment.CloseDay -> stringResource(R.string.moment_close_day)
+    Moment.LightsOut -> stringResource(R.string.moment_lights_out, time)
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -403,11 +432,12 @@ private fun HomeScreenPreview() {
             state = HomeUiState(
                 time = "07:42",
                 date = "Montag, 21. Dezember",
-                backgroundArgb = Palette.BACKGROUND_DAY,
                 favorites = listOf("Telefon", "Kamera", "Karten", "Notizen", "Signal", "Musik").map {
                     FavoriteUi(AppKey.of("preview.$it", "Main", 0), it)
                 },
+                nextEvent = EventUi("14:00", "Zahnarzt"),
                 screenTime = "1 Std. 12 Min.",
+                moment = MomentLine(Moment.CloseDay, AppKey.of("preview.klarheit", "Main", 0)),
                 isLoaded = true,
             ),
             showDefaultHomeHint = false,
@@ -416,6 +446,8 @@ private fun HomeScreenPreview() {
             onShowDetails = {},
             onRemoveFavorite = {},
             onStartOfferedFocus = {},
+            onMomentClick = {},
+            onMomentSeen = {},
             onSearch = {},
             onSwipe = {},
             onLongPress = {},

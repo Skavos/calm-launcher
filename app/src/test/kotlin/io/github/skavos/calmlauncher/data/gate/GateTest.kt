@@ -15,6 +15,29 @@ class GateTest {
     private val distracting = setOf("social")
 
     @Test
+    fun `every opening is reported once, with its way and whether the pause came up`() {
+        val apps = FakeAppsRepository()
+        val reports = mutableListOf<Triple<String, OpenedFrom, Boolean>>()
+        val opener = GatingAppOpener(
+            apps,
+            { it == "social" },
+            GateGrace(now = { 0L }),
+            onOpened = { key, from, paused -> reports += Triple(key.packageName, from, paused) },
+        ) {}
+        opener.open(AppKey.of("maps", "Main", 0), OpenedFrom.Favorite)
+        opener.open(AppKey.of("social", "Main", 0), OpenedFrom.Search)
+        opener.open(AppKey.ofShortcut("social", "web", 0), OpenedFrom.Line)
+        assertEquals(
+            listOf(
+                Triple("maps", OpenedFrom.Favorite, false),
+                Triple("social", OpenedFrom.Search, true),
+                Triple("social", OpenedFrom.Line, false),
+            ),
+            reports,
+        )
+    }
+
+    @Test
     fun `grace lasts exactly the configured time`() {
         grace.allow("social")
         clock = 999
@@ -50,13 +73,13 @@ class GateTest {
         val gated = mutableListOf<String>()
         val opener = GatingAppOpener(apps, { it in distracting }, grace) { gated += it.packageName }
 
-        assertTrue(opener.open(maps.key))
-        assertTrue(opener.open(social.key))
+        assertTrue(opener.open(maps.key, OpenedFrom.Search))
+        assertTrue(opener.open(social.key, OpenedFrom.Search))
         assertEquals(listOf(maps.key), apps.launched)
         assertEquals(listOf("social"), gated)
 
         grace.allow("social")
-        opener.open(social.key)
+        opener.open(social.key, OpenedFrom.Search)
         assertEquals(listOf(maps.key, social.key), apps.launched)
     }
 
@@ -71,14 +94,14 @@ class GateTest {
         val browser = AppKey.of("browser", "Main", 0)
 
         gate.onForeground("calm")
-        assertTrue(opener.open(webApp))
+        assertTrue(opener.open(webApp, OpenedFrom.Search))
         assertEquals(listOf(webApp), apps.launched)
         assertFalse(gate.onForeground("browser")) // the web app window: let through once
 
         gate.onForeground("calm")
         assertTrue(gate.onForeground("browser")) // the pass is used up
 
-        opener.open(browser)
+        opener.open(browser, OpenedFrom.Search)
         assertEquals(listOf(browser), gated)
     }
 

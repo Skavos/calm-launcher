@@ -6,6 +6,7 @@ import io.github.skavos.calmlauncher.data.apps.AppEntry
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.gate.AppOpener
+import io.github.skavos.calmlauncher.data.gate.OpenedFrom
 import io.github.skavos.calmlauncher.data.settings.Favorites
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
@@ -59,10 +60,10 @@ class SearchViewModel(
     }
 
     /** Opens the app; distracting apps go through the breathing pause. */
-    fun launch(key: AppKey): Boolean = opener.open(key)
+    fun launch(key: AppKey): Boolean = opener.open(key, OpenedFrom.Search)
 
     /** Explicit confirmation (keyboard "Go") opens the best match; there is no auto-launch. */
-    fun launchBestMatch(): Boolean = currentState().results.firstOrNull()?.let { opener.open(it.key) } ?: false
+    fun launchBestMatch(): Boolean = currentState().results.firstOrNull()?.let { launch(it.key) } ?: false
 
     /** Long-press menu: add to / remove from favourites (appended at the end, never re-sorted). */
     fun toggleFavorite(key: AppKey) {

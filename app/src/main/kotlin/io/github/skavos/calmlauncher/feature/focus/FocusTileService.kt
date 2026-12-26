@@ -13,7 +13,7 @@ import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.focus.FocusPlan
 import io.github.skavos.calmlauncher.data.rest.NightRest
 import java.time.Instant
-import java.time.LocalTime
+import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
@@ -71,9 +71,9 @@ class FocusTileService : TileService() {
 
     private fun render() {
         val tile = qsTile ?: return
-        val settings = container.currentSettings.value
+        val now = LocalDateTime.now()
+        val settings = container.currentSettings.value.forNight(now)
         val end = container.focus.focusUntil.value
-        val now = LocalTime.now()
         val active = end > System.currentTimeMillis()
         tile.state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.subtitle = when {

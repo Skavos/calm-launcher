@@ -6,8 +6,9 @@ Ein ruhiger, schneller und vollständig offline arbeitender Startbildschirm für
 - **Ablenkung mit Bedacht:** Als ablenkend markierte Apps sind unsichtbar und öffnen erst nach einem ruhigen Atemzug, etwa 10 Sekunden.
 - **Nachtruhe und Fokus:** nachts kommt vor jeder App die Atempause, im Fokus bleiben ablenkende Apps zu.
 - **Stille Sammlung:** Benachrichtigungen ausgewählter Apps warten ohne Zähler, bis du sie bewusst aufrufst.
+- **Was ansteht:** der nächste Termin unter dem Datum und eine einzige Zeile zur passenden Zeit, etwa „Tag abschließen“ am Abend.
 - **Web-Apps** wie Klarheit und Kilo stehen wie normale Apps in der Liste.
-- **Privat:** keine Internet-Berechtigung, keine Analyse, Benachrichtigungen nur im Arbeitsspeicher.
+- **Privat:** keine Internet-Berechtigung, Benachrichtigungen nur im Arbeitsspeicher. Was wann geöffnet wird, merkt sich Calm acht Wochen lang nur auf dem Handy, abschaltbar.
 
 ## Installation
 

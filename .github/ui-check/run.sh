@@ -101,12 +101,15 @@ frame_stats() {
 adb shell wm size 1080x2340
 adb shell wm density 450
 adb shell settings put system screen_off_timeout 1800000
+adb shell settings put system time_12_24 24
 adb shell svc power stayon true
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 
 log "Installing $APK"
 adb install -r -g "$APK" || { echo "::error::install failed"; exit 1; }
+# Calm asks for the calendar itself; -g would skip that.
+adb shell pm revoke "$PKG" android.permission.READ_CALENDAR
 adb logcat -c
 adb shell cmd role add-role-holder android.app.role.HOME "$PKG" 0
 sleep 2
@@ -130,6 +133,11 @@ log "Settings before any permission"
 long_press 540 1000
 wait_text "Einstellungen"
 shot 02-settings-setup
+tap_text "Nächsten Termin anzeigen"
+shot 02b-calendar-permission
+tap_text "Allow" || problem "Android did not ask for the calendar"
+wait_text "Einstellungen"
+has_text "Nächsten Termin anzeigen" && problem "calendar still under 'Noch einrichten' after allowing it"
 
 log "Granting permissions like a user would after reading the setup list"
 adb shell appops set "$PKG" GET_USAGE_STATS allow
@@ -188,9 +196,11 @@ back
 log "Night rest"
 tap_text "Nachtruhe"
 shot 10a-night
-tap_text "Schlafenszeit"
+tap_text "Schlafzeiten"
+tap_text "Licht aus"
 shot 10b-night-time-picker
 tap_text "Abbrechen"
+back
 back
 # Last in settings: a new wallpaper makes Android rebuild Calm, which lands on the home screen.
 tap_text "Mehr"
@@ -375,6 +385,117 @@ $locked || problem "Double tap did not lock the screen"
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 sleep 1
+
+# --- What is next: the appointment, the three lines, the sleep times, the journal --------
+# Needs the emulator's own clock, so it comes last. Two ordinary apps are renamed like the
+# person's web apps; Calm finds those by their name as well.
+# Like after a while with the phone away: Calm leaves the screen, so its minute starts anew.
+set_time() {
+  adb shell am start -a android.settings.SETTINGS >/dev/null
+  adb shell cmd alarm set-time "$(date -u -d "$1" +%s)000" >/dev/null
+  sleep 7
+  home
+  wait_text "$(date -u -d "$1" +%H:%M)"
+}
+# The dialog opens with the old name in its field.
+rename_app() {
+  home; open_search; tap_field
+  adb shell input text "$1"
+  wait_text "$1" 10 row || return 1
+  long_press $(python3 "$DIR/find.py" "$OUT/ui.xml" "$1" row)
+  tap_text "Umbenennen" || return 1
+  adb shell input keyevent KEYCODE_MOVE_END
+  for _ in $(seq 1 ${#1}); do adb shell input keyevent KEYCODE_DEL; done
+  adb shell input text "$2"
+  tap_text "Speichern"
+}
+
+log "What is next: settings page"
+adb shell svc power stayon true
+home
+long_press 540 1000
+tap_text "Was ansteht"
+shot 30-upcoming
+has_text "Kommt erst, wenn Klarheit in der App-Liste steht" || problem "missing web app is not mentioned"
+back
+tap_text "Fertig"
+
+log "Clock, calendar and stand-ins for the web apps"
+adb root >/dev/null; adb wait-for-device; sleep 2
+adb shell settings put global auto_time 0
+rename_app "Clock" "Klarheit"
+rename_app "Contacts" "Siebenschlafer"
+DAY=$(date -u -d "next monday" +%Y-%m-%d) # neither evening belongs to a free day
+NEXT=$(date -u -d "$DAY +1 day" +%Y-%m-%d)
+ACCOUNT="caller_is_syncadapter=true&account_name=check&account_type=LOCAL"
+adb shell "content insert --uri 'content://com.android.calendar/calendars?$ACCOUNT' --bind account_name:s:check --bind account_type:s:LOCAL --bind name:s:check --bind calendar_displayName:s:check --bind calendar_access_level:i:700 --bind ownerAccount:s:check --bind visible:i:1 --bind sync_events:i:1"
+CAL=$(adb shell "content query --uri content://com.android.calendar/calendars --projection _id --where \"account_name='check'\"" | grep -oE "_id=[0-9]+" | head -1 | cut -d= -f2)
+add_event() {
+  adb shell "content insert --uri content://com.android.calendar/events --bind calendar_id:i:$CAL --bind title:s:$1 --bind dtstart:l:$(date -u -d "$2" +%s)000 --bind dtend:l:$(date -u -d "$3" +%s)000 --bind eventTimezone:s:UTC"
+}
+add_event Zahnarzt "$DAY 14:00" "$DAY 15:00"
+add_event Kurs "$DAY 17:30" "$DAY 18:30"
+
+log "Noon: the next appointment, no line, day background"
+set_time "$DAY 12:00:05"
+wait_text "14:00 Zahnarzt"
+shot 31-home-noon
+has_text "Tag abschließen" && problem "closing the day offered at noon"
+
+log "18:10: a course is still on, so the day is not closed yet"
+set_time "$DAY 18:10:05"
+has_text "Tag abschließen" && problem "closing the day offered during an appointment"
+
+log "19:00: closing the day; gone after the tap"
+set_time "$DAY 19:00:05"
+wait_text "Tag abschließen"
+shot 32-home-evening
+tap_text "Tag abschließen"
+sleep 2
+foreground | grep -q deskclock || problem "the line did not open its app"
+home
+has_text "Tag abschließen" && problem "the line is still there after the tap"
+
+log "Sleep times handed over by a link"
+adb shell "am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'calm://zeiten?licht=22:45&auf=06:45&frei=6,7&licht_frei=23:45&auf_frei=07:45'" >/dev/null
+wait_text "Zeiten aus Siebenschläfer"
+shot 33-sleep-plan
+tap_text "Übernehmen"
+sleep 1
+adb shell "am start -a android.intent.action.VIEW -d 'calm://zeiten?licht=99:99&auf=06:45'" >/dev/null
+sleep 1
+has_text "Übernehmen" && problem "a broken link was offered"
+
+log "22:30: lights out"
+set_time "$DAY 22:30:05"
+wait_text "Licht aus ab" 12 prefix
+shot 34-home-night
+long_press 540 1000
+tap_text "Was ansteht"
+shot 35-upcoming-filled
+tap_text "Schlafzeiten"
+shot 36-sleep-times
+back
+back
+tap_text "Mehr"
+shot 37-more
+back
+tap_text "Fertig"
+
+log "07:00: the diary; opening it by search settles it too"
+set_time "$NEXT 07:00:05"
+wait_text "Letzte Nacht eintragen"
+shot 38-home-morning
+open_search
+tap_field
+adb shell input text "siebe"
+adb shell input keyevent KEYCODE_ENTER
+sleep 2
+home
+has_text "Letzte Nacht eintragen" && problem "the diary line is still there after opening the app"
+
+log "The journal"
+adb shell cat "/data/data/$PKG/files/nutzung.csv" | tail -60
 
 log "Memory"
 adb shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|TOTAL RSS|Java Heap|Native Heap" | head -6

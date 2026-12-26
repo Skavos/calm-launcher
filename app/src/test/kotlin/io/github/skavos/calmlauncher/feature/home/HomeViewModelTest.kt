@@ -1,8 +1,11 @@
 package io.github.skavos.calmlauncher.feature.home
 
-import io.github.skavos.calmlauncher.core.designsystem.Palette
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.calendar.CalendarEvent
+import io.github.skavos.calmlauncher.data.gate.OpenedFrom
+import io.github.skavos.calmlauncher.data.moments.Moment
+import io.github.skavos.calmlauncher.data.moments.MomentLine
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import io.github.skavos.calmlauncher.data.rest.RestLine
 import io.github.skavos.calmlauncher.data.rest.RestPhase
@@ -10,11 +13,13 @@ import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.usage.UsageSnapshot
 import io.github.skavos.calmlauncher.testing.FakeAppOpener
 import io.github.skavos.calmlauncher.testing.FakeAppsRepository
+import io.github.skavos.calmlauncher.testing.FakeCalendarRepository
 import io.github.skavos.calmlauncher.testing.FakeSettingsRepository
 import io.github.skavos.calmlauncher.testing.FakeSystemActions
 import io.github.skavos.calmlauncher.testing.FakeUsageRepository
 import io.github.skavos.calmlauncher.testing.MainDispatcherRule
 import io.github.skavos.calmlauncher.testing.app
+import io.github.skavos.calmlauncher.testing.webApp
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -43,10 +48,15 @@ class HomeViewModelTest {
     private val system = FakeSystemActions()
     private val opener = FakeAppOpener(distracting = setOf(tasks.key.packageName))
     private val usage = FakeUsageRepository()
+    private val appointments = FakeCalendarRepository()
 
     private val focusUntil = MutableStateFlow(0L)
 
-    private fun viewModel(settings: LauncherSettings, at: LocalDateTime = LocalDateTime.of(2026, 12, 21, 7, 42)) =
+    private fun viewModel(
+        settings: LauncherSettings,
+        at: LocalDateTime = LocalDateTime.of(2026, 12, 21, 7, 42),
+        is24Hour: Boolean = true,
+    ) =
         HomeViewModel(
             focusUntil = focusUntil,
             zone = ZoneOffset.UTC,
@@ -55,8 +65,9 @@ class HomeViewModelTest {
             opener = opener,
             systemActions = system,
             usage = usage,
+            calendar = appointments,
             ticks = flowOf(at),
-            is24Hour = { true },
+            is24Hour = { is24Hour },
         )
 
     @Test
@@ -72,11 +83,67 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `background follows the time of day`() = runTest {
-        val vm = viewModel(LauncherSettings(), at = LocalDateTime.of(2026, 12, 21, 23, 0))
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+    fun `the next appointment stands under the date, if wanted and allowed`() = runTest {
+        val at = LocalDateTime.of(2026, 12, 21, 12, 0)
+        appointments.events = listOf(CalendarEvent("Zahnarzt", at.plusHours(2), at.plusHours(3)))
+        fun eventWith(settings: LauncherSettings, is24Hour: Boolean = true): EventUi? {
+            val vm = viewModel(settings, at, is24Hour)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+            return vm.uiState.value.nextEvent
+        }
 
-        assertEquals(Palette.BACKGROUND_NIGHT, vm.uiState.value.backgroundArgb)
+        assertEquals(EventUi("14:00", "Zahnarzt"), eventWith(LauncherSettings()))
+        // "2:00 Zahnarzt" would leave open whether it is at night.
+        assertEquals("14:00", eventWith(LauncherSettings(), is24Hour = false)?.time)
+        assertNull(eventWith(LauncherSettings(showNextEvent = false)))
+        appointments.events = null
+        assertNull(eventWith(LauncherSettings()))
+    }
+
+    @Test
+    fun `coming back to Calm reads the calendar again`() = runTest {
+        val at = LocalDateTime.of(2026, 12, 21, 12, 0)
+        val returns = MutableStateFlow(0)
+        appointments.events = null
+        val vm = HomeViewModel(
+            focusUntil = focusUntil,
+            zone = ZoneOffset.UTC,
+            apps = apps,
+            settings = FakeSettingsRepository(),
+            opener = opener,
+            systemActions = system,
+            usage = usage,
+            calendar = appointments,
+            ticks = flowOf(at),
+            is24Hour = { true },
+            returns = returns,
+        )
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        assertNull(vm.uiState.value.nextEvent)
+
+        appointments.events = listOf(CalendarEvent("Zahnarzt", at.plusHours(2), at.plusHours(3)))
+        returns.value++
+        assertEquals("Zahnarzt", vm.uiState.value.nextEvent?.title)
+    }
+
+    @Test
+    fun `the evening line opens Klarheit, the light says its time once`() = runTest {
+        val klarheit = webApp("Klarheit", "klarheit")
+        val diary = webApp("Siebenschläfer", "siebenschlaefer")
+        apps.apps.value += listOf(klarheit, diary)
+        val settings = LauncherSettings(nightRestEnabled = true, bedtimeMinute = 23 * 60, wakeMinute = 7 * 60)
+
+        val evening = viewModel(settings, LocalDateTime.of(2026, 12, 21, 19, 0))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { evening.uiState.collect {} }
+        assertEquals(MomentLine(Moment.CloseDay, klarheit.key), evening.uiState.value.moment)
+        evening.onMomentClick(klarheit.key)
+        assertEquals(listOf(klarheit.key), opener.opened)
+        assertEquals(listOf(OpenedFrom.Line), opener.sources)
+
+        val late = viewModel(settings, LocalDateTime.of(2026, 12, 21, 22, 35))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { late.uiState.collect {} }
+        assertEquals(MomentLine(Moment.LightsOut, diary.key, "23:00"), late.uiState.value.moment)
+        assertNull(late.uiState.value.restLine)
     }
 
     @Test
@@ -213,6 +280,7 @@ class HomeViewModelTest {
             opener = opener,
             systemActions = system,
             usage = usage,
+            calendar = appointments,
             ticks = flowOf(LocalDateTime.of(2026, 12, 21, 7, 42)),
             is24Hour = { true },
         )

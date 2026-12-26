@@ -63,6 +63,7 @@ import io.github.skavos.calmlauncher.core.designsystem.PrimaryButton
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.focus.CurboxGroup
+import io.github.skavos.calmlauncher.data.moments.Moment
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 
@@ -73,14 +74,15 @@ data class SetupStatus(
     val isAccessibilityServiceEnabled: Boolean = true,
     val hasUsageAccess: Boolean = true,
     val hasNotificationAccess: Boolean = true,
+    val hasCalendarAccess: Boolean = true,
 )
 
-private enum class SettingsPage { Main, Favorites, Gestures, Distracting, Collect, More, Hidden, Night, NightAllowed, Focus }
+private enum class SettingsPage { Main, Favorites, Gestures, Distracting, Collect, More, Hidden, Night, NightAllowed, Times, Upcoming, Focus }
 
 private enum class TimeField { Bedtime, Wake }
 
 /**
- * Settings, kept small on purpose: eight entries on the main page, details one level deeper.
+ * Settings, kept small on purpose: nine entries on the main page, details one level deeper.
  * Missing permissions appear on top as plain-language tasks and disappear once done.
  */
 @Composable
@@ -99,6 +101,12 @@ fun SettingsScreen(
     onSetNightRest: (Boolean) -> Unit,
     onSetBedtime: (Int) -> Unit,
     onSetWakeTime: (Int) -> Unit,
+    onSetFreeDays: (Boolean) -> Unit,
+    onSetMomentShown: (Moment, Boolean) -> Unit,
+    onSetShowNextEvent: (Boolean) -> Unit,
+    onSetKeepJournal: (Boolean) -> Unit,
+    onSaveJournal: () -> Unit,
+    onAllowCalendar: () -> Unit,
     onToggleAlwaysAllowed: (String) -> Unit,
     onOpenFocus: () -> Unit,
     onStartFocus: () -> Unit,
@@ -126,6 +134,12 @@ fun SettingsScreen(
     var pickingTime by rememberSaveable { mutableStateOf<TimeField?>(null) }
     var confirmLockScreen by rememberSaveable { mutableStateOf(false) }
     val toMain = { page = SettingsPage.Main }
+    // The sleep times belong to two pages; back leads to the one they were opened from.
+    var timesFrom by rememberSaveable { mutableStateOf(SettingsPage.Night) }
+    val openTimes = {
+        timesFrom = page
+        page = SettingsPage.Times
+    }
     // Kept here so that coming back from a page lands where one left the list.
     val mainListState = rememberLazyListState()
 
@@ -133,6 +147,7 @@ fun SettingsScreen(
         when {
             picking != null -> picking = null
             page == SettingsPage.NightAllowed -> page = SettingsPage.Night
+            page == SettingsPage.Times -> page = timesFrom
             page != SettingsPage.Main -> page = SettingsPage.Main
             else -> onClose()
         }
@@ -163,6 +178,7 @@ fun SettingsScreen(
             onOpenAccessibilitySettings = onOpenAccessibilitySettings,
             onOpenUsageAccessSettings = onOpenUsageAccessSettings,
             onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
+            onAllowCalendar = onAllowCalendar,
             onOpenAppInfo = onOpenAppInfo,
             onClose = onClose,
             listState = mainListState,
@@ -267,6 +283,23 @@ fun SettingsScreen(
             item {
                 PermissionRow(R.string.settings_perm_notifications, setup.hasNotificationAccess, onOpenNotificationAccessSettings)
             }
+            item { PermissionRow(R.string.settings_perm_calendar, setup.hasCalendarAccess, onAllowCalendar) }
+            sectionTitle { stringResource(R.string.settings_journal_title) }
+            item {
+                SwitchRow(
+                    title = stringResource(R.string.settings_journal),
+                    value = stringResource(R.string.settings_journal_hint),
+                    checked = state.keepJournal,
+                    onCheckedChange = onSetKeepJournal,
+                )
+            }
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_journal_save),
+                    value = stringResource(R.string.settings_journal_save_hint),
+                    onClick = onSaveJournal,
+                )
+            }
             sectionTitle { stringResource(R.string.settings_backup_title) }
             item {
                 ValueRow(
@@ -293,20 +326,7 @@ fun SettingsScreen(
                     onCheckedChange = onSetNightRest,
                 )
             }
-            item {
-                ValueRow(
-                    title = stringResource(R.string.settings_bedtime),
-                    value = state.bedtimeLabel,
-                    onClick = { pickingTime = TimeField.Bedtime },
-                )
-            }
-            item {
-                ValueRow(
-                    title = stringResource(R.string.settings_wake),
-                    value = state.wakeLabel,
-                    onClick = { pickingTime = TimeField.Wake },
-                )
-            }
+            item { TimesRow(state, openTimes) }
             item {
                 ValueRow(
                     title = stringResource(R.string.settings_night_allowed),
@@ -329,6 +349,60 @@ fun SettingsScreen(
             onBack = { page = SettingsPage.Night },
             modifier = modifier,
         )
+
+        SettingsPage.Times -> SettingsList(modifier) {
+            item { Header(stringResource(R.string.settings_times), onBack = { page = timesFrom }) }
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_bedtime),
+                    value = state.bedtimeLabel,
+                    onClick = { pickingTime = TimeField.Bedtime },
+                )
+            }
+            item {
+                ValueRow(
+                    title = stringResource(R.string.settings_wake),
+                    value = state.wakeLabel,
+                    onClick = { pickingTime = TimeField.Wake },
+                )
+            }
+            state.freeDays?.let { free ->
+                item {
+                    SwitchRow(
+                        title = stringResource(R.string.settings_free_days, free.days),
+                        value = stringResource(R.string.settings_times_summary, free.bedtimeLabel, free.wakeLabel),
+                        checked = free.isEnabled,
+                        onCheckedChange = onSetFreeDays,
+                    )
+                }
+            }
+            item { MutedText(stringResource(R.string.settings_times_hint)) }
+        }
+
+        SettingsPage.Upcoming -> SettingsList(modifier) {
+            item { Header(stringResource(R.string.settings_upcoming), onBack = toMain) }
+            item {
+                SwitchRow(
+                    title = stringResource(R.string.settings_next_event),
+                    checked = state.showNextEvent,
+                    onCheckedChange = onSetShowNextEvent,
+                )
+            }
+            if (state.showNextEvent && !setup.hasCalendarAccess) {
+                item { SetupRow(R.string.settings_setup_calendar, R.string.settings_setup_calendar_hint, onAllowCalendar) }
+            }
+            sectionTitle { stringResource(R.string.settings_moments_title) }
+            items(state.moments, key = { "moment-${it.moment.name}" }) { row ->
+                SwitchRow(
+                    title = stringResource(row.moment.title()),
+                    value = row.hint(setup.hasCalendarAccess),
+                    checked = row.isShown,
+                    onCheckedChange = { onSetMomentShown(row.moment, it) },
+                )
+            }
+            item { MutedText(stringResource(R.string.settings_moments_hint)) }
+            item { TimesRow(state, openTimes) }
+        }
 
         SettingsPage.Focus -> FocusPage(
             focus = state.focus,
@@ -388,6 +462,32 @@ fun SettingsScreen(
     }
 }
 
+@Composable
+private fun TimesRow(state: SettingsUiState, onClick: () -> Unit) {
+    ValueRow(
+        title = stringResource(R.string.settings_times),
+        value = stringResource(R.string.settings_times_summary, state.bedtimeLabel, state.wakeLabel),
+        onClick = onClick,
+        showChevron = true,
+    )
+}
+
+@StringRes
+private fun Moment.title(): Int = when (this) {
+    Moment.LastNight -> R.string.moment_last_night
+    Moment.CloseDay -> R.string.moment_close_day
+    Moment.LightsOut -> R.string.settings_bedtime
+}
+
+/** When the line comes, or why it does not. */
+@Composable
+private fun MomentRowUi.hint(knowsCalendar: Boolean): String = when {
+    !hasApp -> stringResource(R.string.settings_moment_no_app, moment.app.label)
+    moment == Moment.CloseDay && knowsCalendar -> stringResource(R.string.settings_moment_close_day, from)
+    moment == Moment.CloseDay -> stringResource(R.string.settings_moment_from, fromWithoutCalendar)
+    else -> stringResource(R.string.settings_moment_from, from)
+}
+
 /** 24-hour dial in a dialog; returns the minute of the day. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -421,6 +521,7 @@ private fun MainPage(
     onOpenAccessibilitySettings: () -> Unit,
     onOpenUsageAccessSettings: () -> Unit,
     onOpenNotificationAccessSettings: () -> Unit,
+    onAllowCalendar: () -> Unit,
     onOpenAppInfo: () -> Unit,
     onClose: () -> Unit,
     listState: LazyListState,
@@ -431,10 +532,11 @@ private fun MainPage(
     val needsLock = !setup.isAccessibilityServiceEnabled
     val needsUsage = !setup.hasUsageAccess && state.showScreenTime
     val needsNotifications = !setup.hasNotificationAccess
+    val needsCalendar = !setup.hasCalendarAccess && state.showNextEvent
     SettingsList(modifier, listState) {
         item { Header(stringResource(R.string.settings_title), onDone = onClose) }
 
-        if (needsHome || needsLock || needsUsage || needsNotifications) {
+        if (needsHome || needsLock || needsUsage || needsNotifications || needsCalendar) {
             sectionTitle { stringResource(R.string.settings_setup_title) }
             if (needsHome) {
                 item { SetupRow(R.string.settings_setup_home, R.string.settings_setup_home_hint, onSetDefaultHome) }
@@ -444,6 +546,9 @@ private fun MainPage(
             }
             if (needsUsage) {
                 item { SetupRow(R.string.settings_setup_usage, R.string.settings_setup_usage_hint, onOpenUsageAccessSettings) }
+            }
+            if (needsCalendar) {
+                item { SetupRow(R.string.settings_setup_calendar, R.string.settings_setup_calendar_hint, onAllowCalendar) }
             }
             if (needsNotifications) {
                 item {
@@ -467,6 +572,14 @@ private fun MainPage(
                 title = stringResource(R.string.settings_favorites),
                 value = state.favorites.joinToString(", ") { it.label }.ifEmpty { none },
                 onClick = { onOpen(SettingsPage.Favorites) },
+                showChevron = true,
+            )
+        }
+        item {
+            ValueRow(
+                title = stringResource(R.string.settings_upcoming),
+                value = stringResource(R.string.settings_upcoming_summary),
+                onClick = { onOpen(SettingsPage.Upcoming) },
                 showChevron = true,
             )
         }
@@ -531,7 +644,7 @@ private fun MainPage(
             ValueRow(
                 title = stringResource(R.string.settings_night),
                 value = if (state.nightRestEnabled) {
-                    stringResource(R.string.settings_night_summary, state.bedtimeLabel, state.wakeLabel)
+                    stringResource(R.string.settings_times_summary, state.bedtimeLabel, state.wakeLabel)
                 } else {
                     stringResource(R.string.settings_night_summary_off)
                 },
@@ -1031,21 +1144,29 @@ private fun CheckRow(label: String, checked: Boolean, enabled: Boolean, onToggle
 }
 
 @Composable
-private fun SwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun SwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, value: String? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = Dimens.RowHeight)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-            .padding(horizontal = Dimens.EdgeMargin),
+            .padding(horizontal = Dimens.EdgeMargin, vertical = if (value == null) 0.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            if (value != null) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Switch(
             checked = checked,
             onCheckedChange = null, // the whole row is the touch target
@@ -1090,6 +1211,12 @@ private fun SettingsScreenPreview() {
             onSetNightRest = {},
             onSetBedtime = {},
             onSetWakeTime = {},
+            onSetFreeDays = {},
+            onSetMomentShown = { _, _ -> },
+            onSetShowNextEvent = {},
+            onSetKeepJournal = {},
+            onSaveJournal = {},
+            onAllowCalendar = {},
             onToggleAlwaysAllowed = {},
             onOpenFocus = {},
             onStartFocus = {},

@@ -2,6 +2,8 @@ package io.github.skavos.calmlauncher.data.settings
 
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.data.moments.Moment
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
 interface SettingsRepository {
@@ -35,6 +37,20 @@ interface SettingsRepository {
     suspend fun setBedtime(minute: Int)
 
     suspend fun setWakeTime(minute: Int)
+
+    /** Replaces both pairs of times and the free days at once. */
+    suspend fun setSleepPlan(plan: SleepPlan)
+
+    suspend fun setFreeDaysEnabled(enabled: Boolean)
+
+    suspend fun setMomentShown(moment: Moment, shown: Boolean)
+
+    /** The line of [moment] stays away for the night that ends on [day]. */
+    suspend fun settleMoment(moment: Moment, day: LocalDate)
+
+    suspend fun setShowNextEvent(show: Boolean)
+
+    suspend fun setKeepJournal(keep: Boolean)
 
     suspend fun setAlwaysAllowed(packageName: String, allowed: Boolean)
 

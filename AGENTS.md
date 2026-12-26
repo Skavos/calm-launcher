@@ -35,7 +35,7 @@ A fast, low-stimulus, 100 % offline Android home screen for **one** user and one
 - **German copy:** short everyday words, the terms One UI uses, what something *does* rather than what it is called internally. No "→", "…", "·", "✓" and no dashes in the UI.
 
 ## Hard rules – never break these
-- **No `INTERNET` permission**, not even transitively. The manifest strips it and `check<Variant>ForbiddenPermissions` fails the build if it reaches the merged manifest. Never weaken or bypass this check. No analytics, crash reporting, Firebase or Play Services.
+- **No `INTERNET` permission**, not even transitively. The manifest strips it and `check<Variant>ForbiddenPermissions` fails the build if it reaches the merged manifest. Never weaken or bypass this check. No analytics, crash reporting, Firebase or Play Services. The usage journal the user asked for is a local file and stays one: app names and times only, no typed text, no content of appointments or notifications, eight weeks, never shown as numbers in Calm.
 - Intercepted notifications live **in RAM only**, never on disk, in DataStore or a DB.
 - Screen lock **only** via the optional `AccessibilityService` + `GLOBAL_ACTION_LOCK_SCREEN`. **Never** `DevicePolicyManager.lockNow()` (disables fingerprint unlock).
 - App list via `LauncherApps` + `LauncherApps.Callback` and a `<queries>` block for `MAIN`/`LAUNCHER`. **Never** `QUERY_ALL_PACKAGES`. No `onResume` polling.
@@ -47,6 +47,8 @@ A fast, low-stimulus, 100 % offline Android home screen for **one** user and one
 ## Agreed product behaviour
 - **Gestures on free home space:** down = system notification shade, up = search + A–Z, left/right = an app the user picks, long-press = settings, double-tap = lock. Fixed except for left/right.
 - **Favourites:** at most 6 (4–5 recommended). Long-press opens the related apps and the menu **above** the pressed row, the entry used most right above the thumb. No horizontal swipe there, it would collide with the side swipes.
+- **What is next** (`data/moments`, `data/calendar`): at most **one** line above the favourites, only at its time: "Letzte Nacht eintragen", "Tag abschließen", "Licht aus ab HH:mm". Gone for the day after the tap, or once its app was opened some other way. No sound, no notification, no fourth line without evidence from the journal. The next appointment of today stands under the date and is not tappable. The rule for "Tag abschließen" is Klarheit's own, keep both in step.
+- **Sleep times:** one pair for Nachtruhe and the lines, plus free days taken over from Siebenschläfer (`calm://zeiten`, always confirmed). Code that knows only one pair gets it through `LauncherSettings.forNight`.
 - **Three steps:** visible (list), hidden (search from the first letter, no pause), distracting (search from three letters, then the pause). The three letters are intended.
 - **Pause:** one full breath (0.6 s to arrive, 4.5 s in, 5.5 s out). The breath is the timer, there is no countdown. **"Zurück zum Alltag" is available at once**, only "Trotzdem öffnen" waits. The same app is not paused again for five minutes. With the accessibility service the pause also catches launches from notifications, recents and links. No longer texts in the pause.
 - **Collected notifications:** reached on purpose (tile "Gesammelt", search or a side swipe), without a counter. Only distracting apps plus apps the user adds. Calls, alarms, navigation, media and other ongoing notifications are never touched. Opening a distracting app from there goes through the pause.
@@ -57,11 +59,11 @@ A fast, low-stimulus, 100 % offline Android home screen for **one** user and one
 - **One tool per job:** Calm pauses whole apps, Curbox blocks shorts and websites, One UI does "Nicht stören". Never build the same brake twice.
 
 ## Words
-Favoriten, Passende Apps, Ablenkende Apps, Ausgeblendete Apps, Atempause, Fokus, Nachtruhe, Gesammelte Benachrichtigungen (tile: Gesammelt), Taste (not Kachel), Sicherung (not Backup), Startbildschirm. Times are always `HH:mm`. All texts live in `res/values/strings.xml`.
+Favoriten, Was ansteht, Schlafzeiten, Licht aus (not Schlafenszeit), Aufstehen, Nutzung, Passende Apps, Ablenkende Apps, Ausgeblendete Apps, Atempause, Fokus, Nachtruhe, Gesammelte Benachrichtigungen (tile: Gesammelt), Taste (not Kachel), Sicherung (not Backup), Startbildschirm. Times are always `HH:mm`. All texts live in `res/values/strings.xml`.
 
 ## Design tokens
-- Dark only, no dynamic colour. Backgrounds `#0E1012` (night) to `#14171A` (day); text `#E8EAED`, muted `#B4B8BE`. Every text/background pair stays ≥ 7:1 (`ContrastTest`).
-- Rows 58 dp, 24 dp edge margin (`Dimens.kt`). Top ~38 % passive (clock, date, screen time), bottom ~62 % interactive.
+- Dark only, no dynamic colour. Backgrounds `#0A0B0C` (night) to `#1E2429` (day) with raised surfaces `#16191C` to `#252B31`, set for all screens in `CalmTheme`; text `#E8EAED`, muted `#B4B8BE`. Every text/background pair stays ≥ 7:1 (`ContrastTest`).
+- Rows 58 dp, 24 dp edge margin (`Dimens.kt`). Top ~38 % passive (clock, date, next appointment, screen time), bottom ~62 % interactive.
 - One font weight and no extra letter spacing; only the clock is light. Untinted icons fall back to black, so always set a tint.
 - One filled button per page (`PrimaryButton`), menus via `MenuAbove`, undo via `UndoSnackbar`.
 
