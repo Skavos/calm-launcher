@@ -74,6 +74,14 @@ Favoriten, Was ansteht, Schlafzeiten, Licht aus (not Schlafenszeit), Aufstehen, 
 4. No `material-icons-extended`. Icons are hand-written monochrome outline vector XMLs.
 5. The breath runs on raw frame time (`Breath.kt`), not on Compose animations: those follow the system's animation scale and drift away from the label.
 
+## Coding with Claude Code and Codex
+- **Scope.** Check the branch, local diff, relevant call sites and tests. Preserve unrelated edits. Before a risky change, state the expected behaviour and a case that would disprove your approach.
+- **Implementation.** Follow nearby patterns. Make the smallest complete change, including the failure path. Keep unrelated refactors and new dependencies out unless the task needs them.
+- **Evidence.** Reproduce bugs before fixing them when possible. Derive the expected result independently, run a focused check, then follow Build & verify. Never weaken a test to get a pass. Review the final diff for unrelated files and sensitive data.
+- **Speak up.** Flag material risks, missing evidence or conflicting requirements early. Explain impact and recommend a safer option. Ask only for a consequential choice or a required approval. Separate pre-existing failures from regressions.
+- **Context.** Keep output short. If two attempts fail in the same way, revisit assumptions and offer a fresh chat if useful. Hand over goal, branch and commit, local edits, reproduction, checks and next step. Never clear the session automatically.
+- **Project example.** For a lifecycle fix, simulate an empty usage result while locked. The last valid value must survive. Report emulator checks separately from gestures tested on a physical phone.
+
 ## Architecture
 Single module `:app`, package `io.github.skavos.calmlauncher`:
 
