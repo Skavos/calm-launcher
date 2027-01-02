@@ -3,7 +3,7 @@
 A fast, low-stimulus, 100 % offline Android home screen for **one** user and one device: Samsung Galaxy S24 FE (6.7", 1080×2340, 120 Hz, One UI 8/9, Android 16–17). UI copy and user docs are **German**; code, comments, commits and this file are English.
 
 ## Core idea
-**Useful apps open without friction, distracting ones need one calm breath.** Functional apps are fast and always in the same place. Distracting apps are invisible and open only after a breathing pause. No streaks, no guilt, no badges. The user is very happy with Calm as it is: leave it alone unless they ask, except for obvious bugs.
+**Useful apps open without friction, distracting ones need one calm breath.** Functional apps are fast and always in the same place. Distracting apps are invisible and open only after a breathing pause. No streaks, no guilt, no badges. A home screen one likes to see and leaves again after a few seconds. Redesigned from the ground up in January 2027 at the user's wish ("Horizont"): leave it alone unless they ask, except for obvious bugs.
 
 ## Working together (same in all of the user's apps)
 - **Before every change: is it worth it?** Also for changes the user suggests and for your own proposals. "Never change a running system": what works stays unless the benefit is clearly larger.
@@ -46,26 +46,38 @@ A fast, low-stimulus, 100 % offline Android home screen for **one** user and one
 
 ## Agreed product behaviour
 - **Gestures on free home space:** down = system notification shade, up = search + A–Z, left/right = an app the user picks, long-press = settings, double-tap = lock. Fixed except for left/right.
-- **Favourites:** at most 6 (4–5 recommended). Long-press opens the related apps and the menu **above** the pressed row, the entry used most right above the thumb. No horizontal swipe there, it would collide with the side swipes.
+- **Favourites:** at most 6 (4–5 recommended). They hang on the bottom edge (`StageMetrics.rowTop`): no appointment, line or running focus may ever move one to another finger position (test). Long-press shows the related apps **above** the pressed row, the first one right above the thumb; press, slide and let go is one movement. Managing ("App-Info", "Aus Favoriten entfernen") lies behind "Bearbeiten". No horizontal swipe there, it would collide with the side swipes.
 - **What is next** (`data/moments`, `data/calendar`): at most **one** line above the favourites, only at its time: "Letzte Nacht eintragen", "Tag abschließen", "Licht aus ab HH:mm". Gone for the day after the tap, or once its app was opened some other way. No sound, no notification, no fourth line without evidence from the journal. The next appointment of today stands under the date and is not tappable. The rule for "Tag abschließen" is Klarheit's own, keep both in step.
 - **Sleep times:** one pair for Nachtruhe and the lines, plus free days taken over from Siebenschläfer (`calm://zeiten`, always confirmed). Code that knows only one pair gets it through `LauncherSettings.forNight`.
 - **Three steps:** visible (list), hidden (search from the first letter, no pause), distracting (search from three letters, then the pause). The three letters are intended.
-- **Pause:** one full breath (0.6 s to arrive, 4.5 s in, 5.5 s out). The breath is the timer, there is no countdown. **"Zurück zum Alltag" is available at once**, only "Trotzdem öffnen" waits. The same app is not paused again for five minutes. With the accessibility service the pause also catches launches from notifications, recents and links. No longer texts in the pause.
+- **Pause:** one full breath (0.6 s to arrive, 4.5 s in, 5.5 s out). The breath is the timer, there is no countdown. **"Zurück zum Alltag" is available at once**, only "Trotzdem öffnen" waits. Once opened, an app is not paused again while it is in front and for five minutes after it was **left** (`GateGrace`). The pause rises in place on the home screen; `GateActivity` draws the same picture over other apps. With the accessibility service the pause also catches launches from notifications, recents and links. No longer texts in the pause.
 - **Collected notifications:** reached on purpose (tile "Gesammelt", search or a side swipe), without a counter. Only distracting apps plus apps the user adds. Calls, alarms, navigation, media and other ongoing notifications are never touched. Opening a distracting app from there goes through the pause.
 - **Nachtruhe:** from bedtime until half an hour after waking every app opened from Calm gets the pause, except "Nachts erlaubt", phone and settings. "Trotzdem öffnen" stays possible: no ban, no punishment.
-- **Fokus:** distracting apps stay closed until the time is over; starts from the tile, the settings or the evening and morning offer on the home screen. Optionally starts a group in Curbox (on-device API, no internet). Ending early only in the settings.
+- **Fokus:** distracting apps stay closed until the time is over; starts from the tile, the settings or the evening and morning offer on the home screen. Optionally starts a group in Curbox (on-device API, no internet). Calm claims that Curbox joins in only after Curbox said so, and otherwise names the reason and offers a retry (`CurboxProblem`). Ending early only in the settings.
 - **Web apps** (Klarheit, Kilo and the others) are pinned shortcuts and judged on their own, independent of the browser. Opening one grants a 15-second pass for exactly that window.
-- **Status bar** hidden on the home screen by default, can be switched on.
+- **Status bar** hidden on the home screen, in the search and in the pause by default, can be switched on. Settings and collected notifications always show it.
 - **One tool per job:** Calm pauses whole apps, Curbox blocks shorts and websites, One UI does "Nicht stören". Never build the same brake twice.
 
 ## Words
 Favoriten, Was ansteht, Schlafzeiten, Licht aus (not Schlafenszeit), Aufstehen, Nutzung, Passende Apps, Ablenkende Apps, Ausgeblendete Apps, Atempause, Fokus, Nachtruhe, Gesammelte Benachrichtigungen (tile: Gesammelt), Taste (not Kachel), Sicherung (not Backup), Startbildschirm. Times are always `HH:mm`. All texts live in `res/values/strings.xml`.
 
-## Design tokens
-- Dark only, no dynamic colour. Backgrounds `#0A0B0C` (night) to `#1E2429` (day) with raised surfaces `#16191C` to `#252B31`, set for all screens in `CalmTheme`; text `#E8EAED`, muted `#B4B8BE`. Every text/background pair stays ≥ 7:1 (`ContrastTest`).
-- Rows 58 dp, 24 dp edge margin (`Dimens.kt`). Top ~38 % passive (clock, date, next appointment, screen time), bottom ~62 % interactive.
-- One font weight and no extra letter spacing; only the clock is light. Untinted icons fall back to black, so always set a tint.
-- One filled button per page (`PrimaryButton`), menus via `MenuAbove`, undo via `UndoSnackbar`.
+## Design "Horizont"
+The user's words: "So wie es Apple machen würde, clean, ästhetisch und stimmig." Chosen from three interactive drafts.
+- **One picture, one line.** Above the horizon is the sky: what one reads (time, date, next appointment, screen time), nothing to tap. Below it is the sea: everything one can tap. The band at the very bottom is the way: "Suchen", "Fertig", "Zurück", "Zurück zum Alltag". Home, search, pause and pages are this same picture with the horizon at another height, never separate screens that replace each other.
+- **The sun** says how much day is left and carries the breath in the pause. It is the only ornament and appears nowhere else.
+- **Light from getting up until 19:00, dark after it**, darkest at night (`DayLight`, from the person's own sleep times). "Immer dunkel" under "Mehr". Colours live only in `Palette.kt`; every text/background pair stays ≥ 7:1 at every minute (`SceneryTest`, `ContrastTest`). No dynamic colour.
+- **One typeface:** Hanken Grotesk (variable, OFL, `docs/SCHRIFT-LIZENZ.txt`), sizes and weights in `Type.kt`. Size and weight do the ordering, not boxes, lines or cards.
+- **One colour for "now"** (`accent`): the line for now, switches that are on, the cursor. Nothing red anywhere.
+- Sizes come from `StageMetrics` (drawn on 384 x 832 dp, rows 48 to 58 dp) and `Dimens` (24 dp edge margin). Untinted icons fall back to black, so always set a tint.
+- New pages use `PageFrame` and the rows in `feature/page/Rows.kt`, one `MainAction` per page, menus via `HoldMenuState`, undo via `UndoSnackbar`.
+
+## Feel
+- **Everything can be caught, turned round or overtaken** (`Spring`, `StageState`): under the finger exactly its position, afterwards a spring that keeps place and speed. `place` changes at once, so a tap never waits for a movement to end. No fixed-duration `tween` for anything a finger can touch.
+- Press light appears with the touch (`Press.kt`) and is the only press feedback; no ripple.
+- **One clock for the pause** (`Pause.elapsedMillis`): picture, word and release read it. Never a second timer.
+- With system animations off nothing travels, pictures cross-fade. The breath keeps its pace.
+- Haptics only for a long press, an entry under the finger, a letter in the alphabet bar and leaving the pause.
+- A layer that is taken out of the composition loses its finger: keep it while it is being dragged (`isSearchShown`).
 
 ## 120 Hz Compose rules
 1. No full-screen offscreen layers: `CompositingStrategy.Offscreen` + `BlendMode.DstIn` fades are forbidden. Fade list edges per item via `graphicsLayer { alpha = … }`.
@@ -73,6 +85,8 @@ Favoriten, Was ansteht, Schlafzeiten, Licht aus (not Schlafenszeit), Aufstehen, 
 3. All UI models are `@Immutable` and never hold `Drawable`/`Bitmap`. Icons load async into a memory cache capped at 3 MB.
 4. No `material-icons-extended`. Icons are hand-written monochrome outline vector XMLs.
 5. The breath runs on raw frame time (`Breath.kt`), not on Compose animations: those follow the system's animation scale and drift away from the label.
+6. Movement is read in the draw or layer phase only (`graphicsLayer { }`, `drawBehind { }`), never in composition. What only changes at a threshold goes through `derivedStateOf`.
+7. Claim smoothness only for what was measured, and say on what: emulator, device or by eye.
 
 ## Coding with Claude Code and Codex
 - **Scope.** Check the branch, local diff, relevant call sites and tests. Preserve unrelated edits. Before a risky change, state the expected behaviour and a case that would disprove your approach.
@@ -89,6 +103,9 @@ Single module `:app`, package `io.github.skavos.calmlauncher`:
 core/designsystem/   palette, theme, typography, shared composables
 core/…               small shared utilities
 data/<area>/         repositories over Android APIs and DataStore
+core/motion/         springs, free of Android
+feature/stage/       the one picture: places, gestures, horizon; home, search and gate are its layers
+feature/page/        frame and rows of settings and collected notifications
 feature/<area>/      UiState + ViewModel + stateless composables
 ```
 

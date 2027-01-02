@@ -234,24 +234,25 @@ open_search
 shot 13-az-list
 log "Frame statistics while flinging the A-Z list (keyboard folds away on the first drag)"
 adb shell dumpsys gfxinfo "$PKG" reset >/dev/null
+# Up and down in turn: at its very top, pulling the list further down closes the search.
 for i in 1 2 3; do
   adb shell input swipe 500 1100 500 300 100; sleep 0.8
-done
-for i in 1 2 3; do
   adb shell input swipe 500 500 500 1300 100; sleep 0.8
 done
 frame_stats
+adb shell input swipe 500 1100 500 300 100; sleep 0.8
 shot 14-az-list-scrolled
 foreground | grep -q "$PKG" || problem "Flinging the list left Calm"
 
-log "Frame statistics of opening and closing the search, five times"
+log "Frame statistics of pulling the search up and down again, five times"
 home
 adb shell dumpsys gfxinfo "$PKG" reset >/dev/null
 for i in 1 2 3 4 5; do
-  adb shell input swipe 540 1300 540 400 150; sleep 1
-  adb shell input keyevent KEYCODE_BACK; sleep 1
+  adb shell input swipe 540 1300 540 400 150; sleep 1.2
+  adb shell input swipe 540 400 540 1300 150; sleep 1.2
 done
 frame_stats
+wait_text "Suchen" 5 || problem "Pulling the list down at its top did not lead home"
 log "Turning the search round halfway: back at home, nothing opened"
 adb shell input swipe 540 1300 540 1150 400
 sleep 1
@@ -264,6 +265,8 @@ if has_text "Camera"; then
   shot 15-list-menu
   has_text "App-Info" || problem "No menu after a long press in the list"
   back
+else
+  problem "The list was not there for the long press"
 fi
 
 log "Typing a distracting app quickly (needs >= 3 letters)"

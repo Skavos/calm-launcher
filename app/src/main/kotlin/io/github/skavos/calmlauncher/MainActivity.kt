@@ -183,7 +183,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         container.pauseInPlace = null
-        stageViewModel.onOutOfSight(isScreenOff = !getSystemService(PowerManager::class.java).isInteractive)
+        if (!isChangingConfigurations) {
+            stageViewModel.onOutOfSight(isScreenOff = !getSystemService(PowerManager::class.java).isInteractive)
+        }
         super.onStop()
     }
 

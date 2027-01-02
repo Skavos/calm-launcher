@@ -8,6 +8,7 @@ Ein ruhiger, schneller und vollständig offline arbeitender Startbildschirm für
 - **Stille Sammlung:** Benachrichtigungen ausgewählter Apps warten ohne Zähler, bis du sie bewusst aufrufst.
 - **Was ansteht:** der nächste Termin unter dem Datum und eine einzige Zeile zur passenden Zeit, etwa „Tag abschließen“ am Abend.
 - **Web-Apps** wie Klarheit und Kilo stehen wie normale Apps in der Liste.
+- **Ein Bild:** oben Himmel zum Lesen, unten Meer zum Tippen, dazwischen der Horizont. Suche, Atempause und Einstellungen sind dasselbe Bild, hell am Tag und dunkel am Abend.
 - **Privat:** keine Internet-Berechtigung, Benachrichtigungen nur im Arbeitsspeicher. Was wann geöffnet wird, merkt sich Calm acht Wochen lang nur auf dem Handy, abschaltbar.
 
 ## Installation
@@ -32,4 +33,4 @@ Kotlin, Jetpack Compose, Material 3, ein Gradle-Modul. Gebaut und getestet wird 
 
 ## Lizenz
 
-[GPL-3.0](LICENSE). Inspiriert von [Escape Launcher](https://github.com/GeorgeClensy/Escape-Launcher) (AGPL-3.0), der Code wurde neu geschrieben.
+[GPL-3.0](LICENSE). Schrift: Hanken Grotesk, [SIL Open Font License](docs/SCHRIFT-LIZENZ.txt). Inspiriert von [Escape Launcher](https://github.com/GeorgeClensy/Escape-Launcher) (AGPL-3.0), der Code wurde neu geschrieben.

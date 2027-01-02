@@ -133,7 +133,7 @@
     <string name="settings_focus_running">Läuft bis %1$s</string>
     <string name="settings_focus_stop">Früher beenden</string>
     <string name="settings_focus_stop_refused">Curbox lässt diesen Fokus nicht früher enden.</string>
-    <string name="settings_focus_with_curbox">Curbox sperrt mit, auch Websites und Shorts.</string>
+    <string name="settings_focus_with_curbox">Curbox läuft mit, für Websites und Shorts.</string>
     <string name="settings_focus_curbox_absent">Curbox sperrt nicht mit.</string>
     <string name="settings_focus_problem_not_installed">Es ist nicht mehr installiert.</string>
     <string name="settings_focus_problem_not_allowed">Calm darf es nicht steuern. Tippen, um es zu erlauben.</string>

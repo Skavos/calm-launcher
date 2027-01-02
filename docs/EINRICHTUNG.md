@@ -81,9 +81,10 @@ Die Muskelerinnerung ist ein Teil der Ruhe.
 
 Schneller geht es direkt in der App-Liste: **lange auf eine App drücken → „Zu Favoriten“**.
 
-**Passende Apps:** Lange auf einen Favoriten drücken → „Passende Apps wählen“. Dann erscheinen
-verwandte Apps als kleines Menü, statt dass alle Favoriten werden. Zum Beispiel die
-Karten-App mit Fahrplan, Parken und Tanken.
+**Passende Apps:** Lange auf einen Favoriten drücken → „Passende Apps wählen“. Danach erscheinen
+verwandte Apps über dem Namen, statt dass alle Favoriten werden. Zum Beispiel die
+Karten-App mit Fahrplan, Parken und Tanken. Du kannst in einem Zug drücken, hinaufgleiten und
+loslassen. Ändern, „App-Info“ und Entfernen liegen dort hinter **„Bearbeiten“**.
 
 ### Was ansteht
 
@@ -119,8 +120,8 @@ Calm erst, wenn der Kalender dort mit dem Handy abgeglichen wird (z. B. mit DAVx
 
 Markierte Apps verschwinden vom Startbildschirm und aus der A–Z-Liste. Du erreichst sie nur,
 indem du mindestens drei Buchstaben tippst. Dann kommt die Atempause, genau ein Atemzug (etwa 10 Sekunden):
-„Zurück zum Alltag“ geht sofort, „Trotzdem öffnen“ erst nach dem Atemzug. Danach hast du
-5 Minuten Ruhe vor der nächsten Pause für dieselbe App.
+„Zurück zum Alltag“ geht sofort, „Trotzdem öffnen“ erst nach dem Atemzug. Solange du
+in der App bleibst und 5 Minuten, nachdem du sie verlassen hast, kommt für sie keine neue Pause.
 
 Auch hier geht es direkt in der App-Liste: **lange drücken → „Als ablenkend markieren“**.
 Am besten genau in dem Moment, in dem du merkst, dass dich eine App schon wieder reinzieht.
@@ -192,6 +193,8 @@ zusätzlich die Apps, Websites und Shorts dieser Gruppe.
   halbe Stunde nach dem Aufstehen. Ein Tipp vor dem Schlafen hält bis zum Morgen.
 - **Früher beenden** geht nur hier; ein Tipp auf die laufende Taste führt hierher. Mit
   Curbox geht es nur, wenn die Gruppe das erlaubt.
+- **„Fokus bis 14:30, ohne Curbox“** heißt: Calm hält ablenkende Apps zu, aber Curbox macht nicht
+  mit. Den Grund und einen neuen Versuch findest du hier.
 
 ### Tasten oben in der Leiste
 
@@ -220,11 +223,12 @@ gehen sollen: Wecker/Uhr, Musik, Hörbücher. Telefon und Einstellungen gehen im
 
 ### Mehr
 
+- **Immer dunkel:** Calm ist vom Aufstehen bis 19:00 hell und danach dunkel. Wer es lieber den
+  ganzen Tag dunkel hat, schaltet es hier ein.
 - **Statusleiste auf dem Startbildschirm:** standardmäßig aus, ihre kleinen Symbole locken
   nur. Herunterwischen zeigt Benachrichtigungen und Akku wie gewohnt.
 - **Sperrbildschirm in Calm-Farbe:** setzt Calms Farbe vom Abend, fast schwarz, als Hintergrund für Sperrbildschirm
   und Startseite. Dein altes Bild wählst du jederzeit in den Android-Einstellungen wieder.
-
 - **Nutzung merken:** Calm schreibt auf, was du wann öffnest und von wo (Favorit, Suche, Wischen,
   Zeile), wie die Atempause ausging und welche Zeile zu sehen war. Keine getippten Texte, keine
   Inhalte von Terminen oder Benachrichtigungen. Alles bleibt auf dem Handy und wird nach acht
@@ -290,9 +294,8 @@ Aufgabe ist leichter zu durchschauen und hält länger.
    Ton, Vibration, roter Punkt. Benachrichtigungen fast auf null zu setzen wirkt stärker als
    jede Willenskraft.
 2. **Reibung an der richtigen Stelle.** Ablenkende Apps sind unsichtbar und brauchen eine
-   Atempause; Favoriten öffnen sofort. Schon wenige Sekunden Verzögerung reichen, damit aus
-   einem Reflex eine Entscheidung wird. Die Frage „Was steht danach an?“ lenkt den Blick auf
-   die eigentliche Absicht.
+   Atempause; Favoriten öffnen sofort. Am meisten hilft, dass man sofort wieder
+   umkehren kann: „Zurück zum Alltag“ geht deshalb ab dem ersten Moment.
 3. **Farbe raus, wenn es dich nicht stört.** Graustufen nehmen Feeds viel von ihrem
    Belohnungsreiz, machen aber auch Fotos von Menschen grau.
 4. **Schlafzimmer ohne Handy.** Lade es abends außerhalb des Schlafzimmers und nutze einen

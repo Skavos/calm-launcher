@@ -112,6 +112,7 @@ class GateActivity : ComponentActivity() {
 
     /** "Zurück zum Alltag": leaves the app, if it is already open, for the home screen. */
     private fun leave(pause: Pause, putAway: Boolean) {
+        if (isFinishing) return // a second tap while the window goes away
         container.journal.pauseEnded(pause.label, PauseOutcome.Back)
         if (isFromForeground) {
             container.handOver(pause)
@@ -127,7 +128,7 @@ class GateActivity : ComponentActivity() {
     }
 
     private fun openAnyway(pause: Pause) {
-        if (!pause.proceed()) return
+        if (isFinishing || !pause.proceed()) return
         container.journal.pauseEnded(pause.label, PauseOutcome.OpenedAnyway)
         key()?.let(container.appsRepository::launch)
         finish()

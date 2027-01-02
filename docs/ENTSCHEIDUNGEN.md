@@ -7,6 +7,25 @@ Was entschieden wurde und warum, was offen ist und was verworfen wurde. Verbindl
 - **Krug** („Don't make me think“): Jede Funktion ist ohne Erklärung verständlich und macht den Startbildschirm nicht voller.
 - **Ruhe vor Funktionsumfang:** Calm meldet sich nur, wenn es zählt, nie mit Zählern, Serien oder Schuldgefühl.
 
+## Gestaltung „Horizont“ (Jan. 2027)
+
+Auf Wunsch von Grund auf neu: „So wie es Apple machen würde, clean, ästhetisch und stimmig.“ Gewählt aus drei bedienbaren Entwürfen.
+
+| Entscheidung | Grund |
+|---|---|
+| Ein Bild mit einer Linie: oben Himmel zum Lesen, unten Meer zum Tippen | Die Linie erklärt ohne Worte, was man berühren kann. Suche, Menü, Atempause und Einstellungen sind dasselbe Bild mit der Linie an anderer Stelle, darum weiß man immer, wo man ist. |
+| Favoriten hängen am unteren Rand | Vorher schoben ein Termin, der Fokus oder eine zweite Zeile alles darunter weiter. Jetzt liegt jede App immer unter demselben Finger (Test). |
+| Hell vom Aufstehen bis 19:00, danach dunkel | Der Unterschied zwischen Tag und Nacht war vorher kaum zu sehen. Dunkle Schrift auf hellem Himmel hält 7:1 auch in der Sonne. Ein Zeichen für die Tageszeit, keine Schlafhilfe. „Immer dunkel“ steht unter „Mehr“. |
+| Zwischen Hell und Dunkel springt die Farbe in einer Minute | Auf halbhellem Grund wäre weder helle noch dunkle Schrift gut zu lesen. |
+| Die Sonne ist der einzige Schmuck | Sie zeigt, wie viel Tag noch ist, und trägt in der Atempause den Atem. Sie ist berechenbar, ohne Wetter und Zufall: Der Startbildschirm soll nie etwas Neues bieten, für das man das Handy in die Hand nimmt. |
+| Eine Schrift, Hanken Grotesk | Ruhig, mit klaren Ziffern und einer freien Lizenz ([SCHRIFT-LIZENZ.txt](SCHRIFT-LIZENZ.txt)). Größe und Stärke ordnen, nicht Kästen und Linien. |
+| Bewegung folgt dem Finger und lässt sich jederzeit umkehren | Nach Apples „Designing Fluid Interfaces“ (2018): sofort antworten, genau folgen, den Schwung mitnehmen. Man wartet nie auf das Ende einer Bewegung. |
+| Die Atempause kommt an Ort und Stelle statt als eigenes Fenster | Kein Aufblitzen mehr zwischen zwei Fenstern. Über anderen Apps zeigt ein eigenes Fenster dasselbe Bild. |
+
+**Nicht gewählt:** „Satz“ (das frühere Calm, nur genauer, aber ohne eigenes Gesicht) und „Zifferblatt“ (Zeiger liest man bei einem kurzen Blick vermutlich langsamer, lange Namen passen bei großer Schrift nicht).
+
+**Woran man merkt, dass es falsch war:** wenn das Handy öfter nur zum Anschauen entsperrt wird, oder wenn auch mittags die dunkle Fassung angenehmer ist.
+
 ## Startbildschirm und Suche
 
 | Entscheidung | Grund |
@@ -16,8 +35,8 @@ Was entschieden wurde und warum, was offen ist und was verworfen wurde. Verbindl
 | Nützliche Apps, die man aber aus Reflex öffnet, gehören hinter die Suche | Dann öffnet man sie mit Absicht und nicht, weil sie da sind. |
 | Ablenkende Apps erst ab drei Buchstaben | Man soll sie bewusst suchen. Das ist gewollt und kein Fehler. |
 | Vorschläge für ablenkende Apps nach der Kategorie, die jede App selbst angibt | Ein Sprachmodell bräuchte Internet. Markiert wird nichts von selbst. Shopping hat keine eigene Kategorie. |
-| Menü öffnet über der gedrückten Zeile | Die Zeile bleibt sichtbar, und das Häufigste liegt beim Daumen. |
-| Statusleiste zuhause aus | Ihre Symbole locken. Unter „Mehr“ lässt sie sich einschalten. |
+| Menü öffnet über der gedrückten Zeile, zuerst die passenden Apps | Die Zeile bleibt sichtbar, und das Häufigste liegt beim Daumen. Drücken, hinaufgleiten und loslassen ist eine einzige Bewegung. „App-Info“ und „Aus Favoriten entfernen“ liegen hinter „Bearbeiten“, man braucht sie selten. |
+| Statusleiste auf dem Startbildschirm, in der Suche und in der Atempause aus | Ihre Symbole locken, und beim Wechseln sprang sonst das Bild. Unter „Mehr“ lässt sie sich einschalten. |
 | Apps umbenennen | gilt überall in Calm: Liste, Suche, Favoriten |
 | Web-Apps unabhängig vom Browser | Sie teilen sich den Paketnamen mit dem Browser. War er ablenkend, verschwanden Klarheit und Kilo. Jetzt lässt ein Pass von 15 Sekunden genau dieses Fenster durch. |
 
@@ -33,7 +52,6 @@ Was entschieden wurde und warum, was offen ist und was verworfen wurde. Verbindl
 | Die Zeiten kommen per Link aus Siebenschläfer (`calm://zeiten`) und müssen bestätigt werden | Calm darf den Speicher des Browsers nicht lesen. Einen Link kann jede Seite schicken, deshalb ändert sich nichts ohne „Übernehmen“. |
 | Nächster Termin unter dem Datum, ohne Tippen | Eine echte Auskunft. Nur der nächste, nur heute, keine ganztägigen Einträge. |
 | Nutzung merken, acht Wochen, nur auf dem Handy | Auf Wunsch: Nach vier Wochen soll zu sehen sein, was seinen Platz wert ist. Calm zeigt selbst keine Zahlen daraus, das bliebe der verworfene Wochenrückblick. |
-| Hintergrund am Tag `#1E2429`, nachts `#0A0B0C`, auf allen Seiten gleich | Vorher lagen Tag und Nacht 3 von 100 Helligkeitsstufen auseinander, das sah niemand. Heller geht der Tag nicht, sonst fällt Nebentext unter 7:1. Ein Zeichen für die Tageszeit, keine Schlafhilfe. |
 
 **Prüfen nach vier Wochen:** Was kaum angetippt wird, fliegt raus. Tippst du in Siebenschläfer nur noch Abend, „Licht aus“ und Eintragen an, lohnt sich vielleicht eine kleine Fassung davon in Calm.
 
@@ -42,7 +60,10 @@ Was entschieden wurde und warum, was offen ist und was verworfen wurde. Verbindl
 | Entscheidung | Grund |
 |---|---|
 | Ein ganzer Atemzug statt Countdown | Der Atem ist die Uhr, man starrt auf keine Zahl. Länger ausatmen als einatmen beruhigt. |
-| „Zurück zum Alltag“ sofort, „Trotzdem öffnen“ erst danach | Das Angebot umzukehren wirkte in der Studie zu one sec am stärksten. |
+| „Zurück zum Alltag“ sofort und mit dem größten Platz, „Trotzdem öffnen“ erst danach | Das Angebot umzukehren wirkte in der Studie zu one sec am stärksten. |
+| Keine Frage „Was steht danach an?“ mehr | Ein Text zum Nachdenken half in derselben Studie nicht. |
+| Fünf freie Minuten ab dem Verlassen der App, nicht ab dem Öffnen | Wer länger etwas erledigt und kurz wechselt, wurde sonst mitten in der Sache noch einmal aufgehalten. |
+| Dauer bleibt bei einem Atemzug | Eine beste Länge ist nicht belegt. Wie gut Calm selbst wirkt, hat niemand gemessen. |
 | Nie ein Verbot, außer im Fokus | Verbote erzeugen Trotz, und am Ende schaltet man Calm ab. |
 | Bedienungshilfe fängt nur ablenkende Apps ab | Sie sieht jedes Fenster, auch Wecker und Anrufe, und darf sich nie davorschieben. |
 
@@ -54,6 +75,7 @@ Was entschieden wurde und warum, was offen ist und was verworfen wurde. Verbindl
 | Bis eine halbe Stunde nach dem Aufstehen „Erst aufstehen“ | erst aufstehen, dann aufs Handy |
 | Abends gestarteter Fokus läuft bis zum Morgen | Selbstverpflichtung, solange die Willenskraft noch reicht |
 | Fokus kann eine Curbox-Gruppe mitstarten | Curbox sperrt auch Websites und Shorts. Die Verbindung läuft nur auf dem Gerät. |
+| Calm sagt über Curbox nur, was es sicher weiß | Das „OK“ von Curbox heißt nur, dass der Start angenommen wurde. Calm fragt deshalb nach, ob der Fokus dort wirklich läuft. Fehlt er, steht „ohne Curbox“ da und in den Einstellungen der Grund. Läuft Curbox länger, gilt seine Zeit für beide. |
 | Früher beenden nur in den Einstellungen | damit es eine bewusste Entscheidung ist |
 
 ## Sammlung
@@ -108,9 +130,10 @@ Geprüft im Dezember 2026. Gelesen wurden nur Zusammenfassungen und Auszüge, ni
 
 | Baustein in Calm | Befund | Folge |
 |------|-------------|-------|
-| „Zurück zum Alltag“ sofort, „Trotzdem öffnen“ erst nach einem Atemzug | In der Studie zur App one sec wirkte das Angebot, wieder umzukehren, am stärksten, die Wartezeit ebenfalls, der Text zum Nachdenken nicht ([Grüning u. a. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC9974409)). | Bleibt. „Was steht danach an?“ ist Beiwerk; keine längeren Texte in die Pause. |
+| „Zurück zum Alltag“ sofort, „Trotzdem öffnen“ erst nach einem Atemzug | In der Studie zur App one sec wirkte das Angebot, wieder umzukehren, am stärksten, die Wartezeit ebenfalls, der Text zum Nachdenken nicht ([Grüning u. a. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC9974409)). | Bleibt. Keine Texte zum Nachdenken in der Pause. |
+| Länge der Pause | Zehn Sekunden sofort oder langsam gesteigert machten keinen Unterschied, etwa zwei von drei stiegen in jeder Gruppe vorzeitig aus ([Norwood u. a. 2026](https://doi.org/10.31234/osf.io/9eq3x), 1.641 Personen, noch nicht begutachtet). | Die Dauer bleibt, wie sie ist. |
 | Pause auf Dauer | Auch in Nutzungsdaten von 1.039 Personen sanken die Öffnungsversuche; nach Unterbrechungen kam das alte Muster schnell zurück ([Haliburton u. a. 2024](https://www.medien.ifi.lmu.de/pubdb/publications/pub/haliburton2024chi/haliburton2024chi.pdf)). | Bleibt dauerhaft an. |
-| Farblos und ohne Icons | Graustufen senkten die Bildschirmzeit stärker und schneller als selbst gesetzte Zeitlimits ([Zimmermann & Sobolev 2023](https://pubmed.ncbi.nlm.nih.gov/36577008/), 112 Personen), in einer anderen Studie um etwa 20 Minuten am Tag ([2024](https://journals.sagepub.com/doi/10.1177/20501579231212062), 84 Personen). | Kein auffälligeres Design. Zu Text-Launchern selbst wurde keine kontrollierte Studie gefunden; das ist ein Schluss aus Graustufen. |
+| Farblos und ohne Icons | Graustufen senkten die Bildschirmzeit stärker und schneller als selbst gesetzte Zeitlimits ([Zimmermann & Sobolev 2023](https://pubmed.ncbi.nlm.nih.gov/36577008/), 112 Personen), in einer anderen Studie um etwa 20 Minuten am Tag ([2024](https://journals.sagepub.com/doi/10.1177/20501579231212062), 84 Personen). | Betrifft die Farbe der Apps, nicht die des Startbildschirms. Calm hat seit „Horizont“ ruhige Farbflächen, aber weiter keine bunten Symbole und nichts, das sich von selbst ändert. Zu Text-Launchern selbst wurde keine kontrollierte Studie gefunden; das ist ein Schluss aus Graustufen. |
 | Gesammelte Benachrichtigungen | Dreimal täglich gebündelt tat gut, gar keine erhöhte Anspannung und die Sorge, etwas zu verpassen ([Fitz u. a. 2019](https://scholars.duke.edu/publication/1402953), 237 Personen). | Bleibt auf ablenkende Apps beschränkt. Wer oft nachsieht, legt sich feste Zeiten. |
 | Eine Zeile zur passenden Zeit | Anstöße zum Gehen wirkten nach einem Monat kaum noch ([Klasnja u. a. 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6401341/), 44 Personen, ganz gelesen). Gewohnheiten entstehen eher an einem festen Moment als durch Erinnerungen ([Stawarz u. a. 2015](https://discovery.ucl.ac.uk/id/eprint/1468224/)). Mit Widget füllten Leute ihr Schlaftagebuch an 92 % der Tage aus, ohne an 73 % ([SleepTight 2015](https://depts.washington.edu/chilllab/research/sleeptight/), 22 Personen). | Wenige Zeilen, zur festen Zeit, nach vier Wochen prüfen. Dass man davon besser schläft, ist nicht gezeigt. |
 | Bildschirmzeit auf dem Startbildschirm | Ein Paket mehrerer Maßnahmen wirkte besser als nur die eigene Zeit zu beobachten ([Olson u. a. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9112639/), 70 Personen). | Bleibt als leise Information, wird nicht ausgebaut. |
@@ -122,6 +145,7 @@ Geprüft im Dezember 2026. Gelesen wurden nur Zusammenfassungen und Auszüge, ni
 - Verdeckte Favoriten belegten weiter einen der sechs Plätze.
 - Symbole ohne Farbangabe waren schwarz auf fast schwarz.
 - Sechs Favoriten und das Fokus-Angebot zusammen quetschten das Suchfeld.
+- Eine Ebene, die mitten im Ziehen aus dem Bild genommen wird, verliert ihren Finger.
 - Seit AGP 9 gibt es `testReleaseUnitTest` nicht mehr, die erste Veröffentlichung brach daran ab.
 
 ## Nicht geprüft
