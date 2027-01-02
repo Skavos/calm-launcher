@@ -146,6 +146,9 @@ Geprüft im Dezember 2026. Gelesen wurden nur Zusammenfassungen und Auszüge, ni
 - Symbole ohne Farbangabe waren schwarz auf fast schwarz.
 - Sechs Favoriten und das Fokus-Angebot zusammen quetschten das Suchfeld.
 - Eine Ebene, die mitten im Ziehen aus dem Bild genommen wird, verliert ihren Finger.
+- Weit oben in der Liste rutschte das Menü des langen Drucks unter den ruhenden Finger, ein leichtes Wackeln wählte dann „Als ablenkend markieren“. Erst ab 12 dp Bewegung zählt das Schieben.
+- Beim Zurückkommen stand bis zu einer Minute lang die alte Uhrzeit da, wenn die Uhr inzwischen gesprungen war.
+- „Keine App gefunden.“ stand schon nach zwei Buchstaben da, obwohl ablenkende Apps erst ab drei gesucht werden.
 - Seit AGP 9 gibt es `testReleaseUnitTest` nicht mehr, die erste Veröffentlichung brach daran ab.
 
 ## Nicht geprüft

@@ -411,6 +411,7 @@ sleep 1
 set_time() {
   adb shell am start -a android.settings.SETTINGS >/dev/null
   adb shell cmd alarm set-time "$(date -u -d "$1" +%s)000" >/dev/null
+  echo "clock of the device: $(adb shell date)"
   sleep 7
   home
   wait_text "$(date -u -d "$1" +%H:%M)"

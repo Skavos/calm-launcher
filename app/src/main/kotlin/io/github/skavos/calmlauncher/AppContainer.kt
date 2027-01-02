@@ -281,7 +281,7 @@ class AppContainer(context: Context) {
                 systemActions = systemActions,
                 usage = usageRepository,
                 calendar = calendarRepository,
-                ticks = minuteTicks { LocalDateTime.now() },
+                ticks = minuteTicks(returns) { LocalDateTime.now() },
                 is24Hour = { DateFormat.is24HourFormat(appContext) },
                 startFocus = ::startFocusInBackground,
                 returns = returns,
@@ -303,7 +303,7 @@ class AppContainer(context: Context) {
                 apps = appsRepository,
                 opener = appOpener,
                 isDistracting = ::isDistracting,
-                ticks = minuteTicks { LocalDateTime.now() },
+                ticks = minuteTicks(returns) { LocalDateTime.now() },
             )
         }
         initializer {

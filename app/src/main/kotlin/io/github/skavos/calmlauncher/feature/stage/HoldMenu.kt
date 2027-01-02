@@ -32,6 +32,7 @@ import io.github.skavos.calmlauncher.core.designsystem.PRESS_ALPHA
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
 import io.github.skavos.calmlauncher.core.designsystem.Scenery
 import io.github.skavos.calmlauncher.core.designsystem.StageText
+import kotlin.math.abs
 
 /** One thing a long press offers. */
 @Immutable
@@ -74,6 +75,10 @@ class HoldMenuState(private val stage: StageState, private val haptics: HapticFe
     private var ceiling = 0f
     private var fixedRow = true
 
+    /** Where the finger rested when the menu opened; NaN until it reports for the first time. */
+    private var restingAt = Float.NaN
+    private var isSliding = false
+
     /** The horizon makes room at home. */
     var neededHorizon by mutableFloatStateOf(Float.MAX_VALUE)
         private set
@@ -96,6 +101,8 @@ class HoldMenuState(private val stage: StageState, private val haptics: HapticFe
         rowTop = top
         fixedRow = isFixed
         hovered = -1
+        restingAt = Float.NaN
+        isSliding = false
         entryHeight = heightFor(entries.size)
         neededHorizon = if (isFixed) top - entries.size * entryHeight - GAP else Float.MAX_VALUE
         stage.swap.snap(1f)
@@ -122,8 +129,15 @@ class HoldMenuState(private val stage: StageState, private val haptics: HapticFe
 
     val heightOfEntry: Float get() = entryHeight
 
-    /** The finger that opened the menu is at [y] (dp) and has not been lifted yet. */
+    /**
+     * The finger that opened the menu is at [y] (dp) and has not been lifted yet. No finger rests
+     * perfectly still, and in a list the entries may glide under it: only a clear movement counts,
+     * otherwise letting go would pick something nobody aimed at.
+     */
     fun slide(y: Float) {
+        if (restingAt.isNaN()) restingAt = y
+        if (!isSliding && abs(y - restingAt) < RESTING) return
+        isSliding = true
         val index = entries.indices.firstOrNull { y in entryTop(it)..(entryTop(it) + entryHeight) && entries[it].isEnabled } ?: -1
         if (index == hovered) return
         hovered = index
@@ -162,6 +176,7 @@ class HoldMenuState(private val stage: StageState, private val haptics: HapticFe
 
     private companion object {
         const val GAP = 16f
+        const val RESTING = 12f
         const val SMALLEST_ENTRY = 44f
         const val DIM = 0.72f
     }
