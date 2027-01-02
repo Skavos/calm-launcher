@@ -8,12 +8,14 @@ import io.github.skavos.calmlauncher.data.focus.CurboxGroup
 import io.github.skavos.calmlauncher.data.focus.CurboxProblem
 import io.github.skavos.calmlauncher.data.focus.CurboxStatus
 import io.github.skavos.calmlauncher.data.focus.FocusRepository
+import io.github.skavos.calmlauncher.data.moments.Moment
 import io.github.skavos.calmlauncher.data.settings.Favorites
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.testing.FakeAppsRepository
 import io.github.skavos.calmlauncher.testing.FakeSettingsRepository
 import io.github.skavos.calmlauncher.testing.MainDispatcherRule
 import io.github.skavos.calmlauncher.testing.app
+import io.github.skavos.calmlauncher.testing.webApp
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import kotlinx.coroutines.launch
@@ -88,6 +90,21 @@ class SettingsViewModelTest {
         assertEquals(tasks.key, state.swipeRight)
         assertEquals(null, state.swipeLeft)
         assertEquals(null, state.swipeLeftLabel)
+    }
+
+    @Test
+    fun `lines for a web app that is not there are not offered, the day's end always is`() = runTest {
+        val list = FakeAppsRepository(listOf(calendar))
+        val vm = SettingsViewModel(list, FakeSettingsRepository())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        assertEquals(listOf(Moment.CloseDay), vm.uiState.value.moments.map { it.moment })
+
+        list.apps.value += webApp("Siebenschläfer", "siebenschlaefer")
+        assertEquals(Moment.entries.toList(), vm.uiState.value.moments.map { it.moment })
+        assertEquals(listOf(Moment.CloseDay), vm.uiState.value.moments.filter { it.isShown }.map { it.moment })
+
+        vm.setMomentShown(Moment.LightsOut, true)
+        assertEquals(listOf(Moment.CloseDay, Moment.LightsOut), vm.uiState.value.moments.filter { it.isShown }.map { it.moment })
     }
 
     @Test

@@ -132,7 +132,7 @@ class HomeViewModelTest {
         val klarheit = webApp("Klarheit", "klarheit")
         val diary = webApp("Siebenschläfer", "siebenschlaefer")
         apps.apps.value += listOf(klarheit, diary)
-        val settings = LauncherSettings(nightRestEnabled = true, bedtimeMinute = 23 * 60, wakeMinute = 7 * 60)
+        val settings = LauncherSettings(nightRestEnabled = true, bedtimeMinute = 23 * 60, wakeMinute = 7 * 60, mutedMoments = emptySet())
 
         val evening = viewModel(settings, LocalDateTime.of(2026, 12, 21, 19, 0))
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { evening.uiState.collect {} }

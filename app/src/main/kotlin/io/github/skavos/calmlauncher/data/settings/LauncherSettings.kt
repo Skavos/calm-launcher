@@ -40,8 +40,8 @@ data class LauncherSettings(
     val freeDaysEnabled: Boolean = true,
     val freeBedtimeMinute: Int = DEFAULT_BEDTIME,
     val freeWakeMinute: Int = DEFAULT_WAKE,
-    /** Lines above the favourites that the user switched off. */
-    val mutedMoments: Set<Moment> = emptySet(),
+    /** Lines above the favourites that are off: switched off, or optional and never switched on. */
+    val mutedMoments: Set<Moment> = Moment.Optional,
     /** The night each line was last settled for (see Moments.dayOf); device state, not backed up. */
     val settledMoments: Map<Moment, LocalDate> = emptyMap(),
     /** The next appointment of today under the date (needs calendar access). */

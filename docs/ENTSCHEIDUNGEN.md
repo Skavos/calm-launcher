@@ -46,6 +46,7 @@ Auf Wunsch von Grund auf neu: „So wie es Apple machen würde, clean, ästhetis
 |---|---|
 | Höchstens eine Zeile über den Favoriten, nur zur passenden Zeit | Ein fester Moment trägt eine Gewohnheit besser als eine Erinnerung. Eine Liste mit allem, was ansteht, wäre ein Grund mehr, nachzusehen. |
 | Nur drei: Letzte Nacht eintragen, Tag abschließen, Licht aus | Jede gehört genau in diesen Moment und ist mit einem Tipp erledigt. |
+| Die beiden Zeilen für Siebenschläfer sind ab Werk aus (0.9.0) | Der Nutzer benutzt Siebenschläfer nicht. Zeile, Zeiten per Link und alte Sicherungen bleiben möglich, aber nichts davon drängt sich auf. |
 | Nach dem Antippen weg, auch wenn man die App anders öffnet | Calm sieht nicht, ob wirklich etwas eingetragen wurde, das liegt im Browser. Die Zeile ist ein Angebot, keine Kontrolle. |
 | „Tag abschließen“ nach derselben Regel wie in Klarheit | ab 18:00 nach dem letzten Termin, spätestens 21:00. Ohne Kalender erst 21:00, sonst käme die Zeile zu früh. |
 | Unabhängig von der Nachtruhe | Sie soll niemanden bremsen. Die Zeiten sind aber dieselben, damit es sie nur einmal gibt. |

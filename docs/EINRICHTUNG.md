@@ -103,9 +103,12 @@ Calm erst, wenn der Kalender dort mit dem Handy abgeglichen wird (z. B. mit DAVx
 - Nach dem Antippen ist die Zeile für diesen Tag weg. Es gibt keinen Ton und keine Mitteilung.
 - Calm findet Siebenschläfer und Klarheit von selbst, sobald sie in der App-Liste stehen
   (siehe [Web-Apps](#web-apps-klarheit-kilo)). Sie dürfen dort ausgeblendet sein.
-- Jede Zeile lässt sich unter **Einstellungen → Was ansteht** einzeln abschalten.
-- **Schlafzeiten:** In Siebenschläfer unter **Plan → „An Calm geben“** tippen und in Calm
-  „Übernehmen“. Oder hier von Hand eintragen. Ändert sich der Plan, noch einmal übergeben.
+- „Tag abschließen“ ist von Anfang an eingeschaltet. Die beiden Zeilen für Siebenschläfer sind aus
+  und stehen nur zur Wahl, wenn Siebenschläfer in der App-Liste steht.
+- Jede Zeile lässt sich unter **Einstellungen → Was ansteht** einzeln ein- und ausschalten.
+- **Schlafzeiten** trägst du hier von Hand ein. Mit Siebenschläfer geht es auch dort: unter
+  **Plan → „An Calm geben“** tippen und in Calm „Übernehmen“. Ändert sich der Plan, noch einmal
+  übergeben.
 
 ### Wischgesten
 

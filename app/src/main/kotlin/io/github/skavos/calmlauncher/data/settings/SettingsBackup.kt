@@ -49,6 +49,7 @@ object SettingsBackup {
             .put("freeBedtimeMinute", settings.freeBedtimeMinute)
             .put("freeWakeMinute", settings.freeWakeMinute)
             .put("mutedMoments", JSONArray(settings.mutedMoments.map { it.name }.sorted()))
+            .put("wantedMoments", JSONArray(SettingsCodec.wantedMoments(settings.mutedMoments).sorted()))
             .put("showNextEvent", settings.showNextEvent)
             .put("keepJournal", settings.keepJournal)
             .put("alwaysAllowedPackages", JSONArray(settings.alwaysAllowedPackages.sorted()))
@@ -100,7 +101,10 @@ object SettingsBackup {
             freeDaysEnabled = json.optBoolean("freeDaysEnabled", defaults.freeDaysEnabled),
             freeBedtimeMinute = json.optMinute("freeBedtimeMinute", defaults.freeBedtimeMinute),
             freeWakeMinute = json.optMinute("freeWakeMinute", defaults.freeWakeMinute),
-            mutedMoments = SettingsCodec.decodeMoments(json.optJSONArray("mutedMoments").strings()),
+            mutedMoments = SettingsCodec.mutedMoments(
+                muted = json.optJSONArray("mutedMoments").strings(),
+                wanted = json.optJSONArray("wantedMoments").strings(),
+            ),
             showNextEvent = json.optBoolean("showNextEvent", defaults.showNextEvent),
             keepJournal = json.optBoolean("keepJournal", defaults.keepJournal),
             alwaysAllowedPackages = json.optJSONArray("alwaysAllowedPackages").strings().toSet(),

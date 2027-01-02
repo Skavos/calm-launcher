@@ -437,6 +437,7 @@ long_press 540 1000
 tap_text "Was ansteht"
 shot 30-upcoming
 has_text "Kommt erst, wenn Klarheit in der App-Liste steht" || problem "missing web app is not mentioned"
+has_text "Letzte Nacht eintragen" && problem "a line for a web app that is not there"
 back
 tap_text "Fertig"
 
@@ -475,6 +476,15 @@ sleep 2
 foreground | grep -q deskclock || problem "the line did not open its app"
 home
 has_text "Tag abschließen" && problem "the line is still there after the tap"
+
+log "The two optional lines are off until switched on"
+long_press 540 1000
+tap_text "Was ansteht"
+shot 32b-upcoming-optional
+tap_text "Letzte Nacht eintragen"
+tap_text "Licht aus"
+back
+tap_text "Fertig"
 
 log "Sleep times handed over by a link"
 adb shell "am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'calm://zeiten?licht=22:45&auf=06:45&frei=6,7&licht_frei=23:45&auf_frei=07:45'" >/dev/null

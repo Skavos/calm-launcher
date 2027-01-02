@@ -47,7 +47,7 @@ class DataStoreSettingsRepository(
                 freeDaysEnabled = prefs[FREE_DAYS_ENABLED] ?: true,
                 freeBedtimeMinute = prefs[FREE_BEDTIME]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_BEDTIME,
                 freeWakeMinute = prefs[FREE_WAKE]?.takeIf { it in 0 until DAY } ?: LauncherSettings.DEFAULT_WAKE,
-                mutedMoments = SettingsCodec.decodeMoments(prefs[MUTED_MOMENTS].orEmpty()),
+                mutedMoments = SettingsCodec.mutedMoments(prefs[MUTED_MOMENTS].orEmpty(), prefs[WANTED_MOMENTS].orEmpty()),
                 settledMoments = SettingsCodec.decodeSettled(prefs[SETTLED_MOMENTS]),
                 showNextEvent = prefs[SHOW_NEXT_EVENT] ?: true,
                 keepJournal = prefs[KEEP_JOURNAL] ?: true,
@@ -159,6 +159,8 @@ class DataStoreSettingsRepository(
         dataStore.edit { prefs ->
             val current = prefs[MUTED_MOMENTS].orEmpty()
             prefs[MUTED_MOMENTS] = if (shown) current - moment.name else current + moment.name
+            val wanted = prefs[WANTED_MOMENTS].orEmpty()
+            prefs[WANTED_MOMENTS] = if (shown && moment.isOptional) wanted + moment.name else wanted - moment.name
         }
     }
 
@@ -249,6 +251,7 @@ class DataStoreSettingsRepository(
                 settings.freeDaysEnabled,
             )
             prefs[MUTED_MOMENTS] = settings.mutedMoments.mapTo(HashSet()) { it.name }
+            prefs[WANTED_MOMENTS] = SettingsCodec.wantedMoments(settings.mutedMoments)
             prefs[SHOW_NEXT_EVENT] = settings.showNextEvent
             prefs[KEEP_JOURNAL] = settings.keepJournal
             prefs[ALWAYS_ALLOWED] = settings.alwaysAllowedPackages
@@ -284,6 +287,7 @@ class DataStoreSettingsRepository(
         val FREE_BEDTIME = intPreferencesKey("free_bedtime_minute")
         val FREE_WAKE = intPreferencesKey("free_wake_minute")
         val MUTED_MOMENTS = stringSetPreferencesKey("muted_moments")
+        val WANTED_MOMENTS = stringSetPreferencesKey("wanted_moments")
         val SETTLED_MOMENTS = stringPreferencesKey("settled_moments")
         val SHOW_NEXT_EVENT = booleanPreferencesKey("show_next_event")
         val KEEP_JOURNAL = booleanPreferencesKey("keep_journal")

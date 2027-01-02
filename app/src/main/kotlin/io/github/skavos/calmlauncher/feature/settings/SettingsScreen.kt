@@ -385,6 +385,7 @@ fun SettingsScreen(
                 item {
                     SwitchRow(
                         title = stringResource(R.string.settings_next_event),
+                        value = stringResource(R.string.settings_next_event_place),
                         checked = state.showNextEvent,
                         onCheckedChange = onSetShowNextEvent,
                     )
@@ -401,7 +402,7 @@ fun SettingsScreen(
                         onCheckedChange = { onSetMomentShown(row.moment, it) },
                     )
                 }
-                item { Note(stringResource(R.string.settings_moments_hint)) }
+                item { Note(stringResource(if (state.moments.size > 1) R.string.settings_moments_hint else R.string.settings_moment_hint)) }
                 item { TimesRow(state, openTimes) }
             }
 

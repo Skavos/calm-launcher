@@ -24,16 +24,22 @@ enum class MomentApp(val label: String, private val path: String) {
 /**
  * What is worth one line above the favourites, each at its own time of day. The names are
  * stored: never rename them.
+ *
+ * @property isOptional off until the person switches it on.
  */
-enum class Moment(val app: MomentApp) {
+enum class Moment(val app: MomentApp, val isOptional: Boolean = false) {
     /** "Letzte Nacht eintragen" */
-    LastNight(MomentApp.Siebenschlaefer),
+    LastNight(MomentApp.Siebenschlaefer, isOptional = true),
 
     /** "Tag abschließen" */
     CloseDay(MomentApp.Klarheit),
 
     /** "Licht aus ab 22:45" */
-    LightsOut(MomentApp.Siebenschlaefer),
+    LightsOut(MomentApp.Siebenschlaefer, isOptional = true);
+
+    companion object {
+        val Optional: Set<Moment> = entries.filterTo(LinkedHashSet()) { it.isOptional }
+    }
 }
 
 /** The one line that stands there now; [time] only for [Moment.LightsOut]. */

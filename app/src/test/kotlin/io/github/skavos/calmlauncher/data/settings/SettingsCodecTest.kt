@@ -52,6 +52,17 @@ class SettingsCodecTest {
     }
 
     @Test
+    fun `optional lines are off until wanted, whatever was stored before`() {
+        val all = Moment.entries.toSet()
+        assertEquals(setOf(Moment.LastNight, Moment.LightsOut), SettingsCodec.mutedMoments(emptyList(), emptyList()))
+        assertEquals(all, SettingsCodec.mutedMoments(listOf("CloseDay"), emptyList()))
+        assertEquals(setOf(Moment.LastNight), SettingsCodec.mutedMoments(emptyList(), listOf("LightsOut", "Neues")))
+        for (muted in listOf(emptySet(), setOf(Moment.CloseDay), setOf(Moment.LastNight), all)) {
+            assertEquals(muted, SettingsCodec.mutedMoments(muted.map { it.name }, SettingsCodec.wantedMoments(muted)))
+        }
+    }
+
+    @Test
     fun `settled lines round-trip and garbage is dropped`() {
         val settled = mapOf(Moment.LastNight to LocalDate.of(2026, 12, 21), Moment.LightsOut to LocalDate.of(2026, 12, 22))
         assertEquals(settled, SettingsCodec.decodeSettled(SettingsCodec.encodeSettled(settled)))

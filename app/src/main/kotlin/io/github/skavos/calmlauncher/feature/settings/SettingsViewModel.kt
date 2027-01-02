@@ -127,7 +127,7 @@ class SettingsViewModel(
                         from = Moments.usualStart(it, launcherSettings, knowsCalendar = true),
                         fromWithoutCalendar = Moments.usualStart(it, launcherSettings, knowsCalendar = false),
                     )
-                },
+                }.filter { it.hasApp || !it.moment.isOptional },
                 showNextEvent = launcherSettings.showNextEvent,
                 keepJournal = launcherSettings.keepJournal,
                 focus = focusUi(launcherSettings.forNight(clock()), session, curbox, refused),

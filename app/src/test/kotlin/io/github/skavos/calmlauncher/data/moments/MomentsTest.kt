@@ -27,7 +27,7 @@ class MomentsTest {
     /** Monday. */
     private fun at(hour: Int, minute: Int = 0, day: Int = 21) = LocalDateTime.of(2026, 12, day, hour, minute)
 
-    private val times = LauncherSettings(bedtimeMinute = 22 * 60 + 45, wakeMinute = 6 * 60 + 45)
+    private val times = LauncherSettings(bedtimeMinute = 22 * 60 + 45, wakeMinute = 6 * 60 + 45, mutedMoments = emptySet())
 
     private fun line(
         now: LocalDateTime,
@@ -35,6 +35,13 @@ class MomentsTest {
         events: List<CalendarEvent>? = emptyList(),
         apps: List<AppEntry> = this.apps,
     ) = Moments.lineAt(now, settings, events, apps)
+
+    @Test
+    fun `without a yes only the day's end is offered, even with the diary in the list`() {
+        val fresh = LauncherSettings(bedtimeMinute = times.bedtimeMinute, wakeMinute = times.wakeMinute)
+        val offered = (0 until 24 * 60).mapNotNull { line(at(0).plusMinutes(it.toLong()), fresh)?.moment }.toSet()
+        assertEquals(setOf(Moment.CloseDay), offered)
+    }
 
     @Test
     fun `in the morning the diary, until five hours after getting up`() {
@@ -103,7 +110,7 @@ class MomentsTest {
 
     @Test
     fun `lights out after midnight belongs to the evening before`() {
-        val late = LauncherSettings(bedtimeMinute = 30, wakeMinute = 8 * 60)
+        val late = LauncherSettings(bedtimeMinute = 30, wakeMinute = 8 * 60, mutedMoments = emptySet())
         assertEquals(Moment.CloseDay, line(at(23, 59), late)?.moment)
         assertEquals("00:30", line(at(0, 10, day = 22), late)?.time)
         assertEquals(Moment.LightsOut, line(at(3, 29, day = 22), late)?.moment)

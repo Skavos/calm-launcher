@@ -47,6 +47,12 @@ class SettingsBackupTest {
     }
 
     @Test
+    fun `an optional line that was switched on stays on`() {
+        val settings = LauncherSettings(mutedMoments = setOf(Moment.LightsOut))
+        assertEquals(settings, SettingsBackup.decode(SettingsBackup.encode(settings)))
+    }
+
+    @Test
     fun `defaults round trip too`() {
         assertEquals(LauncherSettings(), SettingsBackup.decode(SettingsBackup.encode(LauncherSettings())))
     }
@@ -66,7 +72,7 @@ class SettingsBackupTest {
             """{"format": "calm-settings", "version": 1, "bedtimeMinute": 1350, "mutedMoments": ["Neues"], "freeDays": [0, 6, 9]}""",
         )
         assertEquals(1350, decoded.bedtimeMinute)
-        assertEquals(emptySet<Moment>(), decoded.mutedMoments)
+        assertEquals(setOf(Moment.LastNight, Moment.LightsOut), decoded.mutedMoments) // optional since 0.9.0
         assertEquals(setOf(DayOfWeek.SATURDAY), decoded.freeDays)
         assertTrue(decoded.showNextEvent && decoded.keepJournal)
         assertFalse(decoded.alwaysDark)

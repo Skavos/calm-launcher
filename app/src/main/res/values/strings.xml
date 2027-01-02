@@ -155,7 +155,7 @@
     <string name="settings_night_switch">Nachtruhe nutzen</string>
     <string name="settings_times">Schlafzeiten</string>
     <string name="settings_times_summary">%1$s bis %2$s</string>
-    <string name="settings_times_hint">Gelten für „Was ansteht“ und für die Nachtruhe. Siebenschläfer kann sie hier eintragen: dort unter „Plan“ auf „An Calm geben“ tippen.</string>
+    <string name="settings_times_hint">Danach richten sich das Licht auf dem Startbildschirm und die Nachtruhe.</string>
     <string name="settings_free_days">Am Morgen von %1$s</string>
     <string name="settings_bedtime">Licht aus</string>
     <string name="settings_wake">Aufstehen</string>
@@ -186,9 +186,11 @@
     <!-- Settings: what is next -->
     <string name="settings_upcoming">Was ansteht</string>
     <string name="settings_upcoming_summary">Termin und Zeile zur passenden Zeit</string>
-    <string name="settings_next_event">Nächster Termin unter dem Datum</string>
+    <string name="settings_next_event">Nächster Termin</string>
+    <string name="settings_next_event_place">Unter dem Datum</string>
     <string name="settings_moments_title">Zeile über den Favoriten</string>
     <string name="settings_moments_hint">Es steht immer nur eine da. Nach dem Antippen ist sie für diesen Tag weg.</string>
+    <string name="settings_moment_hint">Nach dem Antippen ist sie für diesen Tag weg.</string>
     <string name="settings_moment_from">Ab %1$s</string>
     <string name="settings_moment_close_day">Ab %1$s, nach dem letzten Termin</string>
     <string name="settings_moment_no_app">Kommt erst, wenn %1$s in der App-Liste steht</string>

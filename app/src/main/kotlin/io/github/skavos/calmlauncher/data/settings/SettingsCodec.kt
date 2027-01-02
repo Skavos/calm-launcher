@@ -61,6 +61,16 @@ object SettingsCodec {
     /** Names of lines; unknown ones (from a newer version) are left out. */
     fun decodeMoments(names: Collection<String>): Set<Moment> = names.mapNotNullTo(LinkedHashSet(), ::momentOrNull)
 
+    /**
+     * Which lines are off. Optional ones need an explicit yes: in data from before 0.9.0, where
+     * [wanted] is missing, they are off.
+     */
+    fun mutedMoments(muted: Collection<String>, wanted: Collection<String>): Set<Moment> =
+        decodeMoments(muted) + (Moment.Optional - decodeMoments(wanted))
+
+    /** The counterpart of [mutedMoments]: optional lines that were switched on. */
+    fun wantedMoments(muted: Set<Moment>): Set<String> = (Moment.Optional - muted).mapTo(LinkedHashSet()) { it.name }
+
     /** One line each: `name|2026-12-26`. */
     fun encodeSettled(settled: Map<Moment, LocalDate>): String =
         settled.entries.joinToString(SEPARATOR) { (moment, day) -> "${moment.name}$FIELD$day" }
