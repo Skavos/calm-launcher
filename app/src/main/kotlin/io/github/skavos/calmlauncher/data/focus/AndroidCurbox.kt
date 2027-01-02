@@ -47,15 +47,35 @@ class AndroidCurbox(context: Context) : CurboxFocus {
         } ?: CurboxStatus.NotInstalled
     }
 
-    override suspend fun start(groupId: String, endsAtMillis: Long): Boolean = call { api ->
+    override suspend fun start(groupId: String, endsAtMillis: Long): CurboxProblem? {
+        if (installedPackage() == null) return CurboxProblem.NotInstalled
+        val answer = call { api ->
+            when {
+                !api.isGranted() -> StartAnswer(CurboxProblem.NotAllowed)
+                // Curbox says FAILED for an unknown group as well as for a session it protects.
+                CurboxJson.groups(api.list("FOCUS_GROUPS")).none { it.id == groupId } -> StartAnswer(CurboxProblem.GroupGone)
+                else -> StartAnswer(execute(api, groupId, endsAtMillis))
+            }
+        }
+        return if (answer == null) CurboxProblem.NoAnswer else answer.problem
+    }
+
+    private fun execute(api: ICurboxApi, groupId: String, endsAtMillis: Long): CurboxProblem? {
         val minutes = ((endsAtMillis - System.currentTimeMillis()) / 60_000L).coerceIn(1L, 24 * 60L).toInt()
         val args = Bundle().apply {
             putString("target", groupId)
             putInt("minutes", minutes)
             putLong("ends_at", endsAtMillis)
         }
-        api.execute("START_FOCUS", args) == OK
-    } == true
+        return when (api.execute("START_FOCUS", args)) {
+            OK -> null
+            DENIED -> CurboxProblem.NotAllowed
+            else -> CurboxProblem.NotStarted
+        }
+    }
+
+    /** Tells "Curbox took it" (no problem) from "no answer at all" (no [StartAnswer]). */
+    private class StartAnswer(val problem: CurboxProblem?)
 
     override suspend fun stop(): Boolean = call { api -> api.execute("STOP_FOCUS", Bundle()) == OK } == true
 
@@ -120,6 +140,7 @@ class AndroidCurbox(context: Context) : CurboxFocus {
         const val ACTION_REQUEST_PERMISSION = "neth.iecal.curbox.api.REQUEST_PERMISSION"
         const val RELEASE_PACKAGE = "neth.iecal.curbox"
         const val OK = "OK"
+        const val DENIED = "DENIED"
 
         /** Version 4 brought the exact end time (`ends_at`), which the night session needs. */
         const val MIN_VERSION = 4

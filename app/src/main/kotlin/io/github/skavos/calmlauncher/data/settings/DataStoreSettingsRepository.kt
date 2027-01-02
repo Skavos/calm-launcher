@@ -36,6 +36,7 @@ class DataStoreSettingsRepository(
                 distractingPackages = prefs[DISTRACTING].orEmpty(),
                 showScreenTime = prefs[SHOW_SCREEN_TIME] ?: true,
                 showStatusBar = prefs[SHOW_STATUS_BAR] ?: false,
+                alwaysDark = prefs[ALWAYS_DARK] ?: false,
                 collectedPackages = prefs[COLLECTED].orEmpty(),
                 hiddenApps = prefs[HIDDEN].orEmpty().mapTo(HashSet(), ::AppKey),
                 customLabels = SettingsCodec.decodeLabels(prefs[LABELS]),
@@ -96,6 +97,10 @@ class DataStoreSettingsRepository(
 
     override suspend fun setShowScreenTime(show: Boolean) {
         dataStore.edit { it[SHOW_SCREEN_TIME] = show }
+    }
+
+    override suspend fun setAlwaysDark(dark: Boolean) {
+        dataStore.edit { it[ALWAYS_DARK] = dark }
     }
 
     override suspend fun setShowStatusBar(show: Boolean) {
@@ -231,6 +236,7 @@ class DataStoreSettingsRepository(
             prefs[COLLECTED] = settings.collectedPackages
             prefs[SHOW_SCREEN_TIME] = settings.showScreenTime
             prefs[SHOW_STATUS_BAR] = settings.showStatusBar
+            prefs[ALWAYS_DARK] = settings.alwaysDark
             prefs[HIDDEN] = settings.hiddenApps.mapTo(HashSet()) { it.value }
             prefs[LABELS] = SettingsCodec.encodeLabels(settings.customLabels)
             prefs[NIGHT_REST] = settings.nightRestEnabled
@@ -260,6 +266,7 @@ class DataStoreSettingsRepository(
         val DISTRACTING = stringSetPreferencesKey("distracting_packages")
         val SHOW_SCREEN_TIME = booleanPreferencesKey("show_screen_time")
         val SHOW_STATUS_BAR = booleanPreferencesKey("show_status_bar")
+        val ALWAYS_DARK = booleanPreferencesKey("always_dark")
         val COLLECTED = stringSetPreferencesKey("collected_packages")
         val HIDDEN = stringSetPreferencesKey("hidden_apps")
         val LABELS = stringPreferencesKey("custom_labels")

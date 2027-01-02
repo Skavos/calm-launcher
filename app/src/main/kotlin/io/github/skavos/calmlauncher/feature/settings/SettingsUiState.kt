@@ -3,6 +3,7 @@ package io.github.skavos.calmlauncher.feature.settings
 import androidx.compose.runtime.Immutable
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.focus.CurboxGroup
+import io.github.skavos.calmlauncher.data.focus.CurboxProblem
 import io.github.skavos.calmlauncher.data.moments.Moment
 
 @Immutable
@@ -47,6 +48,7 @@ data class SettingsUiState(
     val distractingCount: Int = 0,
     val showScreenTime: Boolean = true,
     val showStatusBar: Boolean = false,
+    val alwaysDark: Boolean = false,
     /** Current targets, to mark them in the picker; null = nothing (or no longer installed). */
     val swipeLeft: AppKey? = null,
     val swipeRight: AppKey? = null,
@@ -121,6 +123,10 @@ data class FocusUi(
     val curboxGroupName: String? = null,
     /** Curbox refused to end the session early (its group has "no early exit"). */
     val stopRefused: Boolean = false,
+    /** Curbox itself reports the running session: websites and Shorts are closed too. */
+    val withCurbox: Boolean = false,
+    /** Curbox was meant to block along in the running session and does not. */
+    val curboxProblem: CurboxProblem? = null,
     /** The "Fokus" tile is in the Quick Settings panel: stop offering it. */
     val tileAdded: Boolean = false,
 )

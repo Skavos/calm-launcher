@@ -28,6 +28,8 @@ data class LauncherSettings(
     val showScreenTime: Boolean = true,
     /** The status bar on the home screen; hidden by default (its icons are pulls). */
     val showStatusBar: Boolean = false,
+    /** "Immer dunkel": the evening's colours also by day. */
+    val alwaysDark: Boolean = false,
     /** Nachtruhe: from bedtime until wake-up only "always allowed" apps open without the pause. */
     val nightRestEnabled: Boolean = false,
     /** Minutes of the day (0..1439), for Nachtruhe and the lines above the favourites. */

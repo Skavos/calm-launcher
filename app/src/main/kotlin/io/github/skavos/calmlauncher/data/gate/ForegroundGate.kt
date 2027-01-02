@@ -19,6 +19,7 @@ class ForegroundGate(
         val previous = lastApp
         lastApp = packageName
         if (packageName == previous) return false
+        if (previous != null) grace.left(previous)
         if (!isDistracting(packageName)) return false
         // A web app opened from Calm lives in the (distracting) browser: let that entry through.
         if (entryPass?.consume(packageName) == true) return false

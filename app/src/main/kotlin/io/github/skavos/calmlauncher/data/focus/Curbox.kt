@@ -24,8 +24,8 @@ sealed interface CurboxStatus {
 interface CurboxFocus {
     suspend fun status(): CurboxStatus
 
-    /** Starts a focus session of [groupId] that ends at [endsAtMillis]; false if Curbox refused. */
-    suspend fun start(groupId: String, endsAtMillis: Long): Boolean
+    /** Asks for a focus session of [groupId] that ends at [endsAtMillis]; null if Curbox took it. */
+    suspend fun start(groupId: String, endsAtMillis: Long): CurboxProblem?
 
     /** Ends the running session; false if Curbox refused (group set to "no early exit"). */
     suspend fun stop(): Boolean
@@ -34,10 +34,27 @@ interface CurboxFocus {
     suspend fun activeUntil(): Long?
 }
 
+/** Why Curbox does not (or may not) block along; each has its own sentence and its own way out. */
+enum class CurboxProblem {
+    NotInstalled,
+
+    /** Calm may not steer Curbox (any more). */
+    NotAllowed,
+
+    /** The chosen group no longer exists in Curbox. */
+    GroupGone,
+
+    /** Curbox answered with a refusal, or took the session and then did not run it. */
+    NotStarted,
+
+    /** No answer: whether its session still runs cannot be told. */
+    NoAnswer,
+}
+
 /** Without Curbox (and in tests): Calm's own focus only. */
 object NoCurbox : CurboxFocus {
     override suspend fun status(): CurboxStatus = CurboxStatus.NotInstalled
-    override suspend fun start(groupId: String, endsAtMillis: Long) = false
+    override suspend fun start(groupId: String, endsAtMillis: Long) = CurboxProblem.NotInstalled
     override suspend fun stop() = true
     override suspend fun activeUntil(): Long? = null
 }

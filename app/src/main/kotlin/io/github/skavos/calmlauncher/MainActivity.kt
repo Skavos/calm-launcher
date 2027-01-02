@@ -7,6 +7,7 @@ import android.app.StatusBarManager
 import android.app.WallpaperManager
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -15,50 +16,72 @@ import android.graphics.Color
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import android.widget.Toast
-import androidx.annotation.StringRes
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModelProvider
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.HideStatusBar
+import io.github.skavos.calmlauncher.core.designsystem.LocalScenery
 import io.github.skavos.calmlauncher.core.designsystem.Palette
-import io.github.skavos.calmlauncher.data.apps.AppKey
+import io.github.skavos.calmlauncher.core.designsystem.SystemBarSymbols
+import io.github.skavos.calmlauncher.core.designsystem.UndoSnackbarHost
+import io.github.skavos.calmlauncher.core.designsystem.offerUndo
 import io.github.skavos.calmlauncher.data.notifications.CalmNotificationListener
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.system.CalmAccessibilityService
 import io.github.skavos.calmlauncher.feature.focus.FocusTileService
+import io.github.skavos.calmlauncher.feature.home.HomeActions
 import io.github.skavos.calmlauncher.feature.home.HomeNavigation
-import io.github.skavos.calmlauncher.feature.home.HomeScreen
 import io.github.skavos.calmlauncher.feature.home.HomeViewModel
 import io.github.skavos.calmlauncher.feature.hub.HubScreen
 import io.github.skavos.calmlauncher.feature.hub.HubTileService
 import io.github.skavos.calmlauncher.feature.hub.HubViewModel
-import io.github.skavos.calmlauncher.feature.search.SearchScreen
+import io.github.skavos.calmlauncher.feature.search.RenameDialog
+import io.github.skavos.calmlauncher.feature.search.SearchActions
+import io.github.skavos.calmlauncher.feature.search.SearchItemUi
 import io.github.skavos.calmlauncher.feature.search.SearchViewModel
 import io.github.skavos.calmlauncher.feature.settings.SettingsScreen
 import io.github.skavos.calmlauncher.feature.settings.SettingsViewModel
 import io.github.skavos.calmlauncher.feature.settings.SetupStatus
 import io.github.skavos.calmlauncher.feature.settings.ToolEditorScreen
+import io.github.skavos.calmlauncher.feature.stage.CalmScreen
+import io.github.skavos.calmlauncher.feature.stage.Page
+import io.github.skavos.calmlauncher.feature.stage.Place
+import io.github.skavos.calmlauncher.feature.stage.Stage
+import io.github.skavos.calmlauncher.feature.stage.StageActions
+import io.github.skavos.calmlauncher.feature.stage.StageViewModel
 import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -70,11 +93,9 @@ class MainActivity : ComponentActivity() {
 
     private var systemStatus by mutableStateOf(SystemStatus())
 
-    /** Incremented on every HOME intent so the UI can return to the home screen. */
-    private var homeIntents by mutableIntStateOf(0)
+    private val container: AppContainer get() = (application as CalmApplication).container
 
-    /** A Quick Settings tile asked for the hub or the focus settings. */
-    private var openRequest by mutableStateOf<OpenRequest?>(null)
+    private val stageViewModel: StageViewModel by viewModels { container.viewModelFactory }
 
     /** Curbox's approval screen; afterwards the focus page reads the new status. */
     private val curboxPermissionRequest =
@@ -90,9 +111,7 @@ class MainActivity : ComponentActivity() {
         }
 
     /** Same instance the settings screen uses (activity-scoped ViewModelStore, default key). */
-    private val settingsViewModel: SettingsViewModel by lazy {
-        ViewModelProvider(this, (application as CalmApplication).container.viewModelFactory)[SettingsViewModel::class.java]
-    }
+    private val settingsViewModel: SettingsViewModel by viewModels { container.viewModelFactory }
 
     private val exportRequest =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -117,21 +136,21 @@ class MainActivity : ComponentActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Calm is always dark: light system-bar icons regardless of the system theme.
+        // Which symbols the bars get depends on the sky (see SystemBarSymbols).
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
-        val container = (application as CalmApplication).container
-        if (savedInstanceState == null) handleOpen(intent)
+        if (savedInstanceState == null && !handleOpen(intent)) container.takeHandedOver()?.let(stageViewModel::arriveFrom)
         setContent {
-            CalmTheme {
+            // Nothing for the moment it takes to read them: a wrong guess would flash light at night.
+            val settings by remember { container.settingsRepository.settings }.collectAsStateWithLifecycle(initialValue = null)
+            CalmScreen(settings ?: return@setContent) {
                 CalmApp(
                     container = container,
+                    stageViewModel = stageViewModel,
                     systemStatus = systemStatus,
-                    homeIntents = homeIntents,
-                    openRequest = openRequest,
                     onConnectCurbox = ::connectCurbox,
                     onAddTile = ::requestAddTile,
                     onApplyLockScreen = ::applyCalmWallpaper,
@@ -150,29 +169,49 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        container.pauseInPlace = stageViewModel::pauseBefore
+    }
+
     override fun onResume() {
         super.onResume()
         refreshSystemStatus()
         // A focus session may have been started or ended in Curbox meanwhile, an appointment added.
-        (application as CalmApplication).container.onReturn()
+        container.onReturn()
     }
 
+    override fun onStop() {
+        container.pauseInPlace = null
+        stageViewModel.onOutOfSight(isScreenOff = !getSystemService(PowerManager::class.java).isInteractive)
+        super.onStop()
+    }
+
+    /** Pressing Home always returns to the home screen. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.action == Intent.ACTION_MAIN) homeIntents++
-        handleOpen(intent)
+        if (handleOpen(intent) || intent.action != Intent.ACTION_MAIN) return
+        val pause = container.takeHandedOver()
+        if (pause != null) {
+            stageViewModel.arriveFrom(pause)
+        } else {
+            stageViewModel.onHomePressed(isInSight = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+        }
     }
 
-    private fun handleOpen(intent: Intent) {
-        if (intent.action != ACTION_OPEN) return
-        val destination = intent.getStringExtra(EXTRA_DESTINATION)?.let { name ->
-            Destination.entries.firstOrNull { it.name == name }
-        } ?: return
-        openRequest = OpenRequest(destination, (openRequest?.serial ?: 0) + 1)
+    /** A Quick Settings tile asked for the hub or the focus settings. */
+    private fun handleOpen(intent: Intent): Boolean {
+        if (intent.action != ACTION_OPEN) return false
+        when (intent.getStringExtra(EXTRA_DESTINATION)) {
+            Destination.Hub.name -> stageViewModel.open(Page.Hub)
+            Destination.Focus.name -> stageViewModel.open(Page.Focus)
+            else -> return false
+        }
+        return true
     }
 
     private fun connectCurbox() {
-        val request = (application as CalmApplication).container.curbox.permissionIntent() ?: return
+        val request = container.curbox.permissionIntent() ?: return
         try {
             curboxPermissionRequest.launch(request)
         } catch (e: ActivityNotFoundException) {
@@ -189,7 +228,6 @@ class MainActivity : ComponentActivity() {
             LauncherSettings.TILE_FOCUS -> Triple(FocusTileService::class.java, R.string.tile_focus, R.drawable.ic_tile_focus)
             else -> Triple(HubTileService::class.java, R.string.tile_hub, R.drawable.ic_tile_hub)
         }
-        val container = (application as CalmApplication).container
         getSystemService(StatusBarManager::class.java).requestAddTileService(
             ComponentName(this, service),
             getString(label),
@@ -207,13 +245,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Calm's night colour as lock-screen and home wallpaper; asked for in the settings. */
+    /** Calm's darkest colour as lock-screen and home wallpaper; asked for in the settings. */
     private fun applyCalmWallpaper() {
         lifecycleScope.launch {
             val done = withContext(Dispatchers.IO) {
                 runCatching {
                     val bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
-                    bitmap.eraseColor(Palette.BACKGROUND_NIGHT.toInt())
+                    bitmap.eraseColor(Palette.Night.sky.toInt())
                     WallpaperManager.getInstance(this@MainActivity)
                         .setBitmap(bitmap, null, true, WallpaperManager.FLAG_LOCK or WallpaperManager.FLAG_SYSTEM)
                 }.isSuccess
@@ -247,8 +285,8 @@ class MainActivity : ComponentActivity() {
                 accessibilityManager
                     .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
                     .any { it.resolveInfo.serviceInfo.let { s -> ComponentName(s.packageName, s.name) } == ownService },
-            hasUsageAccess = (application as CalmApplication).container.usageRepository.hasPermission(),
-            hasCalendarAccess = (application as CalmApplication).container.calendarRepository.hasPermission(),
+            hasUsageAccess = container.usageRepository.hasPermission(),
+            hasCalendarAccess = container.calendarRepository.hasPermission(),
             hasNotificationAccess = getSystemService(NotificationManager::class.java)
                 .isNotificationListenerAccessGranted(ComponentName(this, CalmNotificationListener::class.java)),
         )
@@ -299,7 +337,7 @@ class MainActivity : ComponentActivity() {
 
     private fun saveJournal(uri: Uri) {
         lifecycleScope.launch {
-            val ok = write(uri) { (application as CalmApplication).container.journal.read() }
+            val ok = write(uri) { container.journal.read() }
             toast(if (ok) R.string.settings_journal_done else R.string.settings_journal_failed)
         }
     }
@@ -346,10 +384,6 @@ class MainActivity : ComponentActivity() {
 
 private const val MAX_BACKUP_BYTES = 1 shl 20
 
-/** [serial] makes a repeated tap on the same tile a new request. */
-@Immutable
-data class OpenRequest(val destination: MainActivity.Destination, val serial: Int)
-
 @Immutable
 data class SystemStatus(
     val isDefaultHome: Boolean = true,
@@ -359,14 +393,11 @@ data class SystemStatus(
     val hasCalendarAccess: Boolean = false,
 )
 
-private enum class Screen { Home, Search, Hub, Settings, Tools }
-
 @Composable
 private fun CalmApp(
     container: AppContainer,
+    stageViewModel: StageViewModel,
     systemStatus: SystemStatus,
-    homeIntents: Int,
-    openRequest: OpenRequest?,
     onConnectCurbox: () -> Unit,
     onAddTile: (String) -> Unit,
     onApplyLockScreen: () -> Unit,
@@ -381,195 +412,271 @@ private fun CalmApp(
     onImport: () -> Unit,
     onLockUnavailable: () -> Unit,
 ) {
-    var screen by rememberSaveable { mutableStateOf(Screen.Home) }
-    var toolsFor by rememberSaveable { mutableStateOf<String?>(null) }
-    var settingsOnFocus by rememberSaveable { mutableStateOf(false) }
-
+    val stage = stageViewModel.stage
     val homeViewModel: HomeViewModel = viewModel(factory = container.viewModelFactory)
     val searchViewModel: SearchViewModel = viewModel(factory = container.viewModelFactory)
+    val home by homeViewModel.uiState.collectAsStateWithLifecycle()
+    val search by searchViewModel.uiState.collectAsStateWithLifecycle()
+    val query by searchViewModel.query.collectAsStateWithLifecycle()
 
-    fun goHome() {
-        searchViewModel.clear()
-        settingsOnFocus = false
-        screen = Screen.Home
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboard.current
+    val undo = stringResource(R.string.undo)
+    val copyLabel = stringResource(R.string.search_calculation_copy)
+    var renaming by remember { mutableStateOf<SearchItemUi?>(null) }
+
+    val lockUnavailable by rememberUpdatedState(onLockUnavailable)
+    val setDefaultHome by rememberUpdatedState(onSetDefaultHome)
+
+    // The list rows skip recomposition as long as these stay the same objects.
+    val homeActions = remember(homeViewModel, stageViewModel) {
+        HomeActions(
+            onOpen = homeViewModel::onAppClick,
+            onEditTools = { stageViewModel.open(Page.Tools, toolsFor = it) },
+            onShowDetails = { homeViewModel.onShowDetails(it) },
+            onRemoveFavorite = homeViewModel::onRemoveFavorite,
+            onStartOfferedFocus = homeViewModel::onStartOfferedFocus,
+            onMomentClick = homeViewModel::onMomentClick,
+            onMomentSeen = homeViewModel::onMomentSeen,
+            onSetDefaultHome = { setDefaultHome() },
+            onChooseFavorites = { stageViewModel.open(Page.Favorites) },
+            onSettings = { stageViewModel.open(Page.Settings) },
+        )
+    }
+    val searchActions = remember(searchViewModel, stageViewModel) {
+        SearchActions(
+            onOpen = { key ->
+                if (key == HubTarget.KEY) {
+                    stageViewModel.open(Page.Hub)
+                } else if (searchViewModel.launch(key)) {
+                    stageViewModel.onOpened()
+                }
+            },
+            onCopy = { text -> scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(copyLabel, text))) } },
+            onToggleFavorite = searchViewModel::toggleFavorite,
+            // The app vanishes from the list at once; say where it went and offer the way back.
+            onMarkDistracting = { key, message ->
+                searchViewModel.markDistracting(key)
+                scope.launch { snackbar.offerUndo(message, undo) { searchViewModel.unmarkDistracting(key) } }
+            },
+            onShowDetails = { searchViewModel.showDetails(it) },
+            onToggleHidden = searchViewModel::toggleHidden,
+            onRemoveShortcut = { searchViewModel.removeShortcut(it) },
+            onRename = { renaming = it },
+        )
+    }
+    val stageActions = remember(homeViewModel, searchViewModel, stageViewModel) {
+        StageActions(
+            onSwipe = { direction ->
+                when (homeViewModel.onSwipe(direction)) {
+                    HomeNavigation.Search -> stage.openSearch()
+                    HomeNavigation.Hub -> stageViewModel.open(Page.Hub)
+                    null -> Unit
+                }
+            },
+            onLongPress = { stageViewModel.open(Page.Settings) },
+            onDoubleTap = { if (!homeViewModel.onDoubleTap()) lockUnavailable() },
+            onQueryChange = searchViewModel::onQueryChange,
+            onGo = {
+                if (searchViewModel.launchBestMatch()) {
+                    stageViewModel.onOpened()
+                } else if (searchViewModel.currentState().showHubEntry) {
+                    stageViewModel.open(Page.Hub)
+                }
+            },
+            onPauseLeft = { stageViewModel.leavePause(putAway = true) },
+            onPauseBack = { stageViewModel.leavePause(putAway = false) },
+            onOpenAnyway = stageViewModel::openAnyway,
+        )
     }
 
-    // Pressing Home always returns to the home screen.
-    LaunchedEffect(homeIntents) { goHome() }
-
-    // After the Home effect, so a tile tap that also started Calm wins.
-    LaunchedEffect(openRequest) {
-        when (openRequest?.destination) {
-            MainActivity.Destination.Hub -> screen = Screen.Hub
-            MainActivity.Destination.Focus -> {
-                settingsOnFocus = true
-                screen = Screen.Settings
+    LaunchedEffect(stage.place, stageViewModel.page) {
+        when (stage.place) {
+            Place.Search -> container.journal.used("Suche")
+            Place.Page -> when (stageViewModel.page) {
+                Page.Hub -> container.journal.used("Gesammelt")
+                Page.Settings, Page.Favorites, Page.Focus -> container.journal.used("Einstellungen")
+                Page.Tools -> Unit
             }
-            null -> Unit
+            Place.Home, Place.Gate -> Unit
         }
     }
-
-    LaunchedEffect(screen) {
-        when (screen) {
-            Screen.Search -> container.journal.used("Suche")
-            Screen.Hub -> container.journal.used("Gesammelt")
-            Screen.Settings -> container.journal.used("Einstellungen")
-            Screen.Home, Screen.Tools -> Unit
-        }
+    // What was typed goes when nobody sees it any more, not under the eyes of the person.
+    val isSearchShown = stage.isSearchShown
+    LaunchedEffect(isSearchShown) { if (!isSearchShown) searchViewModel.clear() }
+    LaunchedEffect(stageViewModel.pause) { stageViewModel.pause?.loadUsage(container.usageRepository) }
+    LaunchedEffect(stageViewModel.isArriving) {
+        if (!stageViewModel.isArriving) return@LaunchedEffect
+        // First the picture that was there before, then the way home.
+        repeat(2) { withFrameNanos { } }
+        stageViewModel.onArrived()
     }
 
-    when (screen) {
-        Screen.Home -> {
-            val state by homeViewModel.uiState.collectAsStateWithLifecycle()
-            // Back on the home screen has nowhere to go: consume it.
-            BackHandler {}
-            // Its notification icons are pulls; the time is on the home screen anyway.
-            HideStatusBar(hidden = !state.showStatusBar)
-            HomeScreen(
-                state = state,
-                showDefaultHomeHint = !systemStatus.isDefaultHome,
-                onAppClick = homeViewModel::onAppClick,
-                onEditTools = { key ->
-                    toolsFor = key.value
-                    screen = Screen.Tools
-                },
-                onShowDetails = homeViewModel::onShowDetails,
-                onRemoveFavorite = homeViewModel::onRemoveFavorite,
-                onStartOfferedFocus = homeViewModel::onStartOfferedFocus,
-                onMomentClick = homeViewModel::onMomentClick,
-                onMomentSeen = homeViewModel::onMomentSeen,
-                onSearch = { screen = Screen.Search },
-                onSwipe = { direction ->
-                    when (homeViewModel.onSwipe(direction)) {
-                        HomeNavigation.Search -> screen = Screen.Search
-                        HomeNavigation.Hub -> screen = Screen.Hub
-                        null -> Unit
-                    }
-                },
-                onLongPress = {
-                    settingsOnFocus = false
-                    screen = Screen.Settings
-                },
-                onDoubleTap = { if (!homeViewModel.onDoubleTap()) onLockUnavailable() },
-                onSetDefaultHome = onSetDefaultHome,
-            )
-        }
+    // Notification icons are pulls, and the time is always there. Pages keep the system's bar.
+    HideStatusBar(hidden = if (stage.place == Place.Home) !home.showStatusBar else stage.place != Place.Page)
+    SystemBarSymbols(isTopLight = LocalScenery.current.isSkyLight, isBottomLight = stage.place == Place.Gate)
 
-        Screen.Search -> {
-            val state by searchViewModel.uiState.collectAsStateWithLifecycle()
-            val query by searchViewModel.query.collectAsStateWithLifecycle()
-            SearchScreen(
-                state = state,
-                query = query,
-                onQueryChange = searchViewModel::onQueryChange,
-                onLaunch = { key ->
-                    if (key == HubTarget.KEY) {
-                        searchViewModel.clear()
-                        screen = Screen.Hub
-                    } else if (searchViewModel.launch(key)) {
-                        goHome()
-                    }
-                },
-                onLaunchBestMatch = {
-                    if (searchViewModel.launchBestMatch()) {
-                        goHome()
-                    } else if (searchViewModel.currentState().showHubEntry) {
-                        searchViewModel.clear()
-                        screen = Screen.Hub
-                    }
-                },
-                onToggleFavorite = searchViewModel::toggleFavorite,
-                onMarkDistracting = searchViewModel::markDistracting,
-                onUndoMarkDistracting = searchViewModel::unmarkDistracting,
-                onShowDetails = searchViewModel::showDetails,
-                onToggleHidden = searchViewModel::toggleHidden,
-                onRemoveShortcut = searchViewModel::removeShortcut,
-                onRename = searchViewModel::rename,
-                onClose = ::goHome,
-            )
-        }
+    renaming?.let { item ->
+        RenameDialog(
+            item = item,
+            onSave = { label ->
+                renaming = null
+                searchViewModel.rename(item.key, label)
+            },
+            onDismiss = { renaming = null },
+        )
+    }
 
-        Screen.Hub -> {
-            val viewModel: HubViewModel = viewModel(factory = container.viewModelFactory)
-            val state by viewModel.uiState.collectAsStateWithLifecycle()
-            val scope = rememberCoroutineScope()
-            HubScreen(
-                state = state,
-                hasAccess = systemStatus.hasNotificationAccess,
-                onOpen = { item -> scope.launch { if (viewModel.open(item.key, item.packageName)) goHome() } },
-                onDismiss = viewModel::dismiss,
-                onClearApp = viewModel::clearApp,
-                onClearAll = viewModel::clearAll,
-                onUndo = { viewModel.undoClear() },
-                onGrantAccess = onOpenNotificationAccessSettings,
-                onClose = ::goHome,
-            )
-        }
-
-        Screen.Settings -> {
-            val viewModel: SettingsViewModel = viewModel(factory = container.viewModelFactory)
-            val state by viewModel.uiState.collectAsStateWithLifecycle()
-            SettingsScreen(
-                state = state,
-                setup = SetupStatus(
-                    isDefaultHome = systemStatus.isDefaultHome,
-                    isAccessibilityServiceEnabled = systemStatus.isAccessibilityServiceEnabled,
-                    hasUsageAccess = systemStatus.hasUsageAccess,
-                    hasNotificationAccess = systemStatus.hasNotificationAccess,
-                    hasCalendarAccess = systemStatus.hasCalendarAccess,
-                ),
-                onToggleFavorite = viewModel::toggleFavorite,
-                onMoveFavorite = viewModel::moveFavorite,
-                onSetSwipeTarget = viewModel::setSwipeTarget,
-                onSetDefaultHome = onSetDefaultHome,
-                onOpenAccessibilitySettings = onOpenAccessibilitySettings,
-                onToggleDistracting = viewModel::toggleDistracting,
-                onSetShowScreenTime = viewModel::setShowScreenTime,
-                onSetShowStatusBar = viewModel::setShowStatusBar,
-                onApplyLockScreen = onApplyLockScreen,
-                onOpenUsageAccessSettings = onOpenUsageAccessSettings,
-                onToggleCollected = viewModel::toggleCollected,
-                onToggleHidden = viewModel::toggleHidden,
-                onSetNightRest = viewModel::setNightRestEnabled,
-                onSetBedtime = viewModel::setBedtime,
-                onSetWakeTime = viewModel::setWakeTime,
-                onSetFreeDays = viewModel::setFreeDaysEnabled,
-                onSetMomentShown = viewModel::setMomentShown,
-                onSetShowNextEvent = viewModel::setShowNextEvent,
-                onSetKeepJournal = viewModel::setKeepJournal,
-                onSaveJournal = onSaveJournal,
-                onAllowCalendar = onAllowCalendar,
-                onToggleAlwaysAllowed = viewModel::toggleAlwaysAllowed,
-                startOnFocus = settingsOnFocus,
-                onOpenFocus = viewModel::refreshCurbox,
-                onStartFocus = viewModel::startFocus,
-                onStopFocus = viewModel::stopFocus,
-                onSetFocusMinutes = viewModel::setFocusMinutes,
-                onSelectCurboxGroup = viewModel::selectCurboxGroup,
-                onConnectCurbox = onConnectCurbox,
-                onAddTile = onAddTile,
-                onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
-                onOpenAppInfo = onOpenAppInfo,
-                onExport = onExport,
-                onImport = onImport,
-                onClose = ::goHome,
-            )
-        }
-
-        Screen.Tools -> {
-            val viewModel: SettingsViewModel = viewModel(factory = container.viewModelFactory)
-            val state by viewModel.uiState.collectAsStateWithLifecycle()
-            val favorite = toolsFor?.let(::AppKey)
-            if (favorite == null) {
-                LaunchedEffect(Unit) { goHome() }
-            } else {
-                ToolEditorScreen(
-                    state = state,
-                    favorite = favorite,
-                    onToggleTool = viewModel::toggleTool,
-                    onClose = ::goHome,
-                )
+    Stage(
+        stage = stage,
+        home = home,
+        search = search,
+        query = query,
+        pause = stageViewModel.pause,
+        showDefaultHomeHint = !systemStatus.isDefaultHome,
+        homeActions = homeActions,
+        searchActions = searchActions,
+        actions = stageActions,
+        page = {
+            when (stageViewModel.page) {
+                Page.Hub -> HubPage(container, stageViewModel, systemStatus, onOpenNotificationAccessSettings)
+                Page.Tools -> ToolsPage(container, stageViewModel)
+                // A tile may ask for the focus page while the settings are open: begin anew there.
+                Page.Settings, Page.Favorites, Page.Focus -> key(stageViewModel.page) {
+                    SettingsPage(
+                        container = container,
+                        stageViewModel = stageViewModel,
+                        systemStatus = systemStatus,
+                        onConnectCurbox = onConnectCurbox,
+                        onAddTile = onAddTile,
+                        onApplyLockScreen = onApplyLockScreen,
+                        onSetDefaultHome = onSetDefaultHome,
+                        onOpenAccessibilitySettings = onOpenAccessibilitySettings,
+                        onOpenUsageAccessSettings = onOpenUsageAccessSettings,
+                        onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
+                        onAllowCalendar = onAllowCalendar,
+                        onOpenAppInfo = onOpenAppInfo,
+                        onSaveJournal = onSaveJournal,
+                        onExport = onExport,
+                        onImport = onImport,
+                    )
+                }
             }
-        }
-    }
+        },
+        overlay = { scene ->
+            UndoSnackbarHost(
+                hostState = snackbar,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 16.dp)
+                    // Right above the field, wherever the keyboard has lifted it to.
+                    .graphicsLayer { translationY = (scene.fieldTop - scene.metrics.height - 8).dp.toPx() },
+            )
+        },
+    )
+}
+
+@Composable
+private fun HubPage(
+    container: AppContainer,
+    stageViewModel: StageViewModel,
+    systemStatus: SystemStatus,
+    onGrantAccess: () -> Unit,
+) {
+    val viewModel: HubViewModel = viewModel(factory = container.viewModelFactory)
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    HubScreen(
+        state = state,
+        hasAccess = systemStatus.hasNotificationAccess,
+        onOpen = { item -> scope.launch { if (viewModel.open(item.key, item.packageName)) stageViewModel.onOpened() } },
+        onDismiss = viewModel::dismiss,
+        onClearApp = viewModel::clearApp,
+        onClearAll = viewModel::clearAll,
+        onUndo = { viewModel.undoClear() },
+        onGrantAccess = onGrantAccess,
+        onClose = { stageViewModel.stage.goHome() },
+    )
+}
+
+@Composable
+private fun ToolsPage(container: AppContainer, stageViewModel: StageViewModel) {
+    val viewModel: SettingsViewModel = viewModel(factory = container.viewModelFactory)
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    ToolEditorScreen(
+        state = state,
+        favorite = stageViewModel.toolsFor ?: return,
+        onToggleTool = viewModel::toggleTool,
+        onClose = { stageViewModel.stage.goHome() },
+    )
+}
+
+@Composable
+private fun SettingsPage(
+    container: AppContainer,
+    stageViewModel: StageViewModel,
+    systemStatus: SystemStatus,
+    onConnectCurbox: () -> Unit,
+    onAddTile: (String) -> Unit,
+    onApplyLockScreen: () -> Unit,
+    onSetDefaultHome: () -> Unit,
+    onOpenAccessibilitySettings: () -> Unit,
+    onOpenUsageAccessSettings: () -> Unit,
+    onOpenNotificationAccessSettings: () -> Unit,
+    onAllowCalendar: () -> Unit,
+    onOpenAppInfo: () -> Unit,
+    onSaveJournal: () -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
+) {
+    val viewModel: SettingsViewModel = viewModel(factory = container.viewModelFactory)
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    SettingsScreen(
+        state = state,
+        setup = SetupStatus(
+            isDefaultHome = systemStatus.isDefaultHome,
+            isAccessibilityServiceEnabled = systemStatus.isAccessibilityServiceEnabled,
+            hasUsageAccess = systemStatus.hasUsageAccess,
+            hasNotificationAccess = systemStatus.hasNotificationAccess,
+            hasCalendarAccess = systemStatus.hasCalendarAccess,
+        ),
+        onToggleFavorite = viewModel::toggleFavorite,
+        onMoveFavorite = viewModel::moveFavorite,
+        onSetSwipeTarget = viewModel::setSwipeTarget,
+        onSetDefaultHome = onSetDefaultHome,
+        onOpenAccessibilitySettings = onOpenAccessibilitySettings,
+        onToggleDistracting = viewModel::toggleDistracting,
+        onSetShowScreenTime = viewModel::setShowScreenTime,
+        onSetShowStatusBar = viewModel::setShowStatusBar,
+        onSetAlwaysDark = viewModel::setAlwaysDark,
+        onApplyLockScreen = onApplyLockScreen,
+        onOpenUsageAccessSettings = onOpenUsageAccessSettings,
+        onToggleCollected = viewModel::toggleCollected,
+        onToggleHidden = viewModel::toggleHidden,
+        onSetNightRest = viewModel::setNightRestEnabled,
+        onSetBedtime = viewModel::setBedtime,
+        onSetWakeTime = viewModel::setWakeTime,
+        onSetFreeDays = viewModel::setFreeDaysEnabled,
+        onSetMomentShown = viewModel::setMomentShown,
+        onSetShowNextEvent = viewModel::setShowNextEvent,
+        onSetKeepJournal = viewModel::setKeepJournal,
+        onSaveJournal = onSaveJournal,
+        onAllowCalendar = onAllowCalendar,
+        onToggleAlwaysAllowed = viewModel::toggleAlwaysAllowed,
+        startOn = stageViewModel.page,
+        onOpenFocus = viewModel::refreshCurbox,
+        onStartFocus = viewModel::startFocus,
+        onStopFocus = viewModel::stopFocus,
+        onSetFocusMinutes = viewModel::setFocusMinutes,
+        onSelectCurboxGroup = viewModel::selectCurboxGroup,
+        onConnectCurbox = onConnectCurbox,
+        onRetryCurbox = viewModel::retryCurbox,
+        onAddTile = onAddTile,
+        onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
+        onOpenAppInfo = onOpenAppInfo,
+        onExport = onExport,
+        onImport = onImport,
+        onClose = { stageViewModel.stage.goHome() },
+    )
 }

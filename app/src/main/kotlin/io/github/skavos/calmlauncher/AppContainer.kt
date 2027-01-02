@@ -1,6 +1,7 @@
 package io.github.skavos.calmlauncher
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.telecom.TelecomManager
 import android.text.format.DateFormat
@@ -27,6 +28,7 @@ import io.github.skavos.calmlauncher.data.gate.GateReason
 import io.github.skavos.calmlauncher.data.gate.GatingAppOpener
 import io.github.skavos.calmlauncher.data.gate.OpenedFrom
 import io.github.skavos.calmlauncher.data.journal.Journal
+import io.github.skavos.calmlauncher.data.journal.PauseOutcome
 import io.github.skavos.calmlauncher.data.moments.MomentKeeper
 import io.github.skavos.calmlauncher.data.notifications.NotificationHub
 import io.github.skavos.calmlauncher.data.settings.DataStoreSettingsRepository
@@ -38,10 +40,13 @@ import io.github.skavos.calmlauncher.data.usage.AndroidUsageRepository
 import io.github.skavos.calmlauncher.data.usage.UsageRepository
 import io.github.skavos.calmlauncher.feature.focus.FocusTileService
 import io.github.skavos.calmlauncher.feature.gate.GateActivity
+import io.github.skavos.calmlauncher.feature.gate.Pause
 import io.github.skavos.calmlauncher.feature.home.HomeViewModel
 import io.github.skavos.calmlauncher.feature.hub.HubViewModel
 import io.github.skavos.calmlauncher.feature.search.SearchViewModel
 import io.github.skavos.calmlauncher.feature.settings.SettingsViewModel
+import io.github.skavos.calmlauncher.feature.stage.StageHost
+import io.github.skavos.calmlauncher.feature.stage.StageViewModel
 import java.io.File
 import java.time.Instant
 import java.time.LocalDateTime
@@ -95,6 +100,8 @@ class AppContainer(context: Context) {
     /** Calm is in front again: focus, calendar or a permission may have changed meanwhile. */
     fun onReturn() {
         returns.update { it + 1 }
+        // Without the accessibility service this is all Calm learns about an app being left.
+        gateGrace.leftAll()
         refreshFocus()
     }
 
@@ -171,9 +178,41 @@ class AppContainer(context: Context) {
     /** Reason and named time for the pause in front of [packageName]. */
     fun gateCopy(packageName: String): Pair<GateReason, String?> {
         val reason = gateReason(packageName) ?: GateReason.Distracting
-        val focusEnd = Instant.ofEpochMilli(focus.focusUntil.value).atZone(ZoneId.systemDefault()).toLocalTime()
+        val focusEnd = Instant.ofEpochMilli(focus.session.value.until).atZone(ZoneId.systemDefault()).toLocalTime()
         return reason to GatePolicy.untilFor(reason, currentSettings.value.forNight(LocalDateTime.now()), focusEnd.hour * 60 + focusEnd.minute)
     }
+
+    /** One breathing pause in front of [packageName]; with the person's own name for the app, if [key] has one. */
+    fun newPause(packageName: String, key: AppKey? = null): Pause {
+        val (reason, until) = gateCopy(packageName)
+        val label = key?.let { currentSettings.value.customLabels[it] } ?: labelOf(packageName)
+        return Pause(packageName, label, gateGrace, reason, until)
+    }
+
+    private fun labelOf(packageName: String): String = try {
+        appContext.packageManager.run { getApplicationLabel(getApplicationInfo(packageName, 0)).toString() }
+    } catch (e: PackageManager.NameNotFoundException) {
+        packageName
+    }
+
+    /**
+     * Set while Calm's own screen is in front: the pause then rises out of what is already there.
+     * Otherwise it comes as an activity of its own, in front of the other app.
+     */
+    var pauseInPlace: ((AppKey) -> Unit)? = null
+
+    private var handedOver: Pair<Pause, Long>? = null
+
+    /** "Zurück zum Alltag" in front of another app: the home screen takes over with the same picture. */
+    fun handOver(pause: Pause) {
+        handedOver = pause to SystemClock.elapsedRealtime()
+    }
+
+    /** Only right away: if another launcher answered instead, the picture is stale. */
+    fun takeHandedOver(): Pause? = handedOver
+        ?.takeIf { (_, at) -> SystemClock.elapsedRealtime() - at < HAND_OVER_MILLIS }
+        ?.first
+        .also { handedOver = null }
 
     /** Launches from Calm itself: distracting apps always, everything but allowed apps at night. */
     fun needsPause(packageName: String): Boolean = gateReason(packageName) != null
@@ -206,7 +245,8 @@ class AppContainer(context: Context) {
         isDistracting = ::needsPause,
         grace = gateGrace,
         showGate = { key ->
-            appContext.startActivity(GateActivity.intent(appContext, key.packageName, key, fromForeground = false))
+            pauseInPlace?.invoke(key)
+                ?: appContext.startActivity(GateActivity.intent(appContext, key.packageName, key, fromForeground = false))
         },
         entryPass = entryPass,
         onOpened = ::onOpened,
@@ -220,10 +260,21 @@ class AppContainer(context: Context) {
         }
     }
 
+    private val stageHost = object : StageHost {
+        override fun newPause(key: AppKey) = newPause(key.packageName, key)
+        override fun launch(key: AppKey) = appsRepository.launch(key)
+        override fun onPauseEnded(pause: Pause, outcome: PauseOutcome) = journal.pauseEnded(pause.label, outcome)
+        override fun onNotOpened(pause: Pause) = gateGrace.left(pause.packageName)
+        override fun lockScreen() {
+            systemActions.lockScreen()
+        }
+    }
+
     val viewModelFactory: ViewModelProvider.Factory = viewModelFactory {
+        initializer { StageViewModel(stageHost) }
         initializer {
             HomeViewModel(
-                focusUntil = focus.focusUntil,
+                focus = focus.session,
                 apps = appsRepository,
                 settings = settingsRepository,
                 opener = appOpener,
@@ -270,5 +321,6 @@ class AppContainer(context: Context) {
     private companion object {
         const val SETTINGS_PACKAGE = "com.android.settings"
         const val FOCUS_REFRESH_MILLIS = 30_000L
+        const val HAND_OVER_MILLIS = 2_000L
     }
 }

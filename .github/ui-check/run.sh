@@ -244,6 +244,20 @@ frame_stats
 shot 14-az-list-scrolled
 foreground | grep -q "$PKG" || problem "Flinging the list left Calm"
 
+log "Frame statistics of opening and closing the search, five times"
+home
+adb shell dumpsys gfxinfo "$PKG" reset >/dev/null
+for i in 1 2 3 4 5; do
+  adb shell input swipe 540 1300 540 400 150; sleep 1
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+done
+frame_stats
+log "Turning the search round halfway: back at home, nothing opened"
+adb shell input swipe 540 1300 540 1150 400
+sleep 1
+wait_text "Suchen" 5
+open_search
+
 log "Long-press in the list"
 if has_text "Camera"; then
   long_press $(python3 "$DIR/find.py" "$OUT/ui.xml" "Camera")
@@ -262,6 +276,7 @@ has_text "Chrome" || problem "Chrome not offered for 'chr'"
 adb shell dumpsys gfxinfo "$PKG" reset >/dev/null
 adb shell input keyevent KEYCODE_ENTER
 wait_text "Zurück zum Alltag" 10
+foreground | grep -q "GateActivity" && problem "the pause came as a window of its own instead of in place"
 shot 17-gate-start 0.5
 sleep 11
 log "Frame statistics of the breathing pause"
@@ -363,7 +378,7 @@ home
 adb shell cmd statusbar expand-settings
 sleep 2
 tap_text "Gesammelt" exact 5 || problem "hub tile not on the first panel page"
-wait_text "Gesammelte Benachrichtigungen" 10 && shot 27-hub-from-tile
+wait_text "Nichts Neues." 10 && shot 27-hub-from-tile
 home
 
 log "Side swipe (right) opens the configured app"

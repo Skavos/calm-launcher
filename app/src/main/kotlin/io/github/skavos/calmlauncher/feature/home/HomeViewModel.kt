@@ -11,6 +11,8 @@ import io.github.skavos.calmlauncher.data.apps.AppsRepository
 import io.github.skavos.calmlauncher.data.calendar.CalendarDay
 import io.github.skavos.calmlauncher.data.calendar.CalendarEvent
 import io.github.skavos.calmlauncher.data.calendar.CalendarRepository
+import io.github.skavos.calmlauncher.data.focus.CurboxProblem
+import io.github.skavos.calmlauncher.data.focus.FocusSession
 import io.github.skavos.calmlauncher.data.gate.AppOpener
 import io.github.skavos.calmlauncher.data.gate.OpenedFrom
 import io.github.skavos.calmlauncher.data.journal.Journal
@@ -24,6 +26,7 @@ import io.github.skavos.calmlauncher.data.settings.LauncherSettings
 import io.github.skavos.calmlauncher.data.settings.SettingsRepository
 import io.github.skavos.calmlauncher.data.system.SystemActions
 import io.github.skavos.calmlauncher.data.usage.UsageRepository
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -42,8 +45,8 @@ import kotlinx.coroutines.launch
 enum class HomeNavigation { Search, Hub }
 
 class HomeViewModel(
-    /** End of the running focus session in epoch millis (see FocusRepository). */
-    focusUntil: StateFlow<Long>,
+    /** The running focus session (see FocusRepository). */
+    focus: Flow<FocusSession>,
     private val apps: AppsRepository,
     private val settings: SettingsRepository,
     private val opener: AppOpener,
@@ -86,11 +89,11 @@ class HomeViewModel(
     private val fromSystem = combine(screenTime, events, ::Pair)
 
     val uiState: StateFlow<HomeUiState> =
-        combine(apps.apps, settings.settings, ticks, fromSystem, focusUntil) { appList, stored, now, (usageText, today), focusEnd ->
+        combine(apps.apps, settings.settings, ticks, fromSystem, focus) { appList, stored, now, (usageText, today), session ->
             val launcherSettings = stored.forNight(now)
             val moment = Moments.lineAt(now, stored, today, appList)
             val visible = appList.filterNot { launcherSettings.isDistracting(it.key) }
-            val focusEndTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(focusEnd), zone)
+            val focusEndTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(session.until), zone)
             val minuteOfDay = now.hour * 60 + now.minute
             val phase = if (launcherSettings.nightRestEnabled) {
                 NightRest.phaseAt(minuteOfDay, launcherSettings.bedtimeMinute, launcherSettings.wakeMinute)
@@ -109,6 +112,12 @@ class HomeViewModel(
                 },
                 screenTime = usageText,
                 focusUntil = if (focusRunning) NightRest.format(focusEndTime.hour * 60 + focusEndTime.minute) else null,
+                focusLacksCurbox = focusRunning && session.curboxProblem.let { it != null && it != CurboxProblem.NoAnswer },
+                focusLeft = if (focusRunning) {
+                    (Duration.between(now, focusEndTime).toMillis() / 60_000f / launcherSettings.focusMinutes).coerceIn(0f, 1f)
+                } else {
+                    null
+                },
                 restLine = NightRest.lineAt(
                     minuteOfDay = minuteOfDay,
                     enabled = launcherSettings.nightRestEnabled,

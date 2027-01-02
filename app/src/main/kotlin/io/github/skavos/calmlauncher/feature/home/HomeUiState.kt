@@ -31,6 +31,10 @@ data class HomeUiState(
     val screenTime: String? = null,
     /** "14:30" while a focus session runs; replaces the Nachtruhe line. */
     val focusUntil: String? = null,
+    /** Curbox was meant to block along and surely does not: the line says "ohne Curbox". */
+    val focusLacksCurbox: Boolean = false,
+    /** What is left of the focus, 1 = a whole usual length or more; drawn as a line that shortens. */
+    val focusLeft: Float? = null,
     /** Nachtruhe: "In 25 Min. Schlafenszeit", "Nachtruhe bis 7:00"; null on a normal day. */
     val restLine: RestLine? = null,
     /**

@@ -38,12 +38,56 @@ class GateTest {
     }
 
     @Test
-    fun `grace lasts exactly the configured time`() {
+    fun `an app in use is never paused again, however long the visit`() {
         grace.allow("social")
-        clock = 999
+        clock = 1_000_000
         assertTrue(grace.isAllowed("social"))
-        clock = 1_000
+    }
+
+    @Test
+    fun `the free minutes begin with leaving and last exactly the configured time`() {
+        grace.allow("social")
+        clock = 50_000
+        grace.left("social")
+        clock = 50_999
+        assertTrue(grace.isAllowed("social"))
+        grace.left("social") // a second report, or a visit without "Trotzdem öffnen", prolongs nothing
+        clock = 51_000
         assertFalse(grace.isAllowed("social"))
+        grace.left("social")
+        assertFalse(grace.isAllowed("social"))
+    }
+
+    @Test
+    fun `calm in front means everything has been left, focus forgets it all`() {
+        grace.allow("social")
+        grace.allow("video")
+        grace.leftAll()
+        clock = 999
+        assertTrue(grace.isAllowed("social") && grace.isAllowed("video"))
+        clock = 1_000
+        assertFalse(grace.isAllowed("social") || grace.isAllowed("video"))
+
+        grace.allow("social")
+        grace.clear()
+        assertFalse(grace.isAllowed("social"))
+    }
+
+    @Test
+    fun `the service reports leaving, the shade does not count as leaving`() {
+        val gate = ForegroundGate({ it in distracting }, grace, isTransient = { it == "systemui" })
+        gate.onForeground("calm")
+        grace.allow("social")
+        assertFalse(gate.onForeground("social"))
+        clock = 60_000
+        gate.onForeground("systemui")
+        assertFalse(gate.onForeground("social"))
+        gate.onForeground("maps") // left at 60 s
+        clock = 60_999
+        assertFalse(gate.onForeground("social"))
+        gate.onForeground("maps") // came back in time, but the minutes keep running
+        clock = 61_000
+        assertTrue(gate.onForeground("social"))
     }
 
     @Test

@@ -6,7 +6,26 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
+
+/**
+ * The symbols of status and navigation bar stand on Calm's own colours: dark ones on a light sky
+ * ([isTopLight]) and on the light band of the pause ([isBottomLight]).
+ */
+@Composable
+fun SystemBarSymbols(isTopLight: Boolean, isBottomLight: Boolean) {
+    val view = LocalView.current
+    if (view.isInEditMode) return
+    SideEffect {
+        val top = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+        val bottom = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        (view.context as? Activity)?.window?.insetsController?.setSystemBarsAppearance(
+            (if (isTopLight) top else 0) or (if (isBottomLight) bottom else 0),
+            top or bottom,
+        )
+    }
+}
 
 /**
  * Hides the status bar while this is in the composition and [hidden] is true; leaving shows it

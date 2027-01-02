@@ -5,6 +5,7 @@ import io.github.skavos.calmlauncher.data.apps.AppEntry
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.focus.CurboxFocus
 import io.github.skavos.calmlauncher.data.focus.CurboxGroup
+import io.github.skavos.calmlauncher.data.focus.CurboxProblem
 import io.github.skavos.calmlauncher.data.focus.CurboxStatus
 import io.github.skavos.calmlauncher.data.focus.FocusRepository
 import io.github.skavos.calmlauncher.data.settings.Favorites
@@ -257,7 +258,7 @@ class SettingsViewModelTest {
         var now = LocalDateTime.of(2026, 12, 21, 14, 0)
         val curbox = object : CurboxFocus {
             override suspend fun status() = CurboxStatus.Ready(listOf(CurboxGroup("g", "Lernen", canEndEarly = true)))
-            override suspend fun start(groupId: String, endsAtMillis: Long) = false
+            override suspend fun start(groupId: String, endsAtMillis: Long) = CurboxProblem.NotStarted
             override suspend fun stop() = true
             override suspend fun activeUntil(): Long? = null
         }
@@ -292,6 +293,8 @@ class SettingsViewModelTest {
         runCurrent()
         ui = vm.uiState.value.focus
         assertEquals("14:25", ui.runningUntil)
+        assertEquals(CurboxProblem.NotStarted, ui.curboxProblem)
+        assertEquals(false, ui.withCurbox)
 
         vm.stopFocus()
         runCurrent()

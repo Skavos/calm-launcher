@@ -77,6 +77,10 @@ class FakeSettingsRepository(initial: LauncherSettings = LauncherSettings()) : S
         settings.update { it.copy(showScreenTime = show) }
     }
 
+    override suspend fun setAlwaysDark(dark: Boolean) {
+        settings.update { it.copy(alwaysDark = dark) }
+    }
+
     override suspend fun setShowStatusBar(show: Boolean) {
         settings.update { it.copy(showStatusBar = show) }
     }

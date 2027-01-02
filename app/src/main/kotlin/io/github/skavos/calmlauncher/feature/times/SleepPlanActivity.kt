@@ -9,15 +9,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import io.github.skavos.calmlauncher.CalmApplication
 import io.github.skavos.calmlauncher.R
-import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.data.rest.NightRest
 import io.github.skavos.calmlauncher.data.settings.SleepPlan
 import io.github.skavos.calmlauncher.data.settings.SleepPlanLink
 import io.github.skavos.calmlauncher.feature.settings.dayNames
+import io.github.skavos.calmlauncher.feature.stage.CalmScreen
 import kotlinx.coroutines.launch
 
 /**
@@ -37,7 +39,8 @@ class SleepPlanActivity : ComponentActivity() {
             return
         }
         setContent {
-            CalmTheme {
+            val settings by (application as CalmApplication).container.currentSettings.collectAsStateWithLifecycle()
+            CalmScreen(settings) {
                 SleepPlanDialog(plan = plan, onAccept = { accept(plan) }, onDismiss = ::finish)
             }
         }

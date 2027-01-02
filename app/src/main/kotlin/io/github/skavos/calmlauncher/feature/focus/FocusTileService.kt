@@ -73,7 +73,7 @@ class FocusTileService : TileService() {
         val tile = qsTile ?: return
         val now = LocalDateTime.now()
         val settings = container.currentSettings.value.forNight(now)
-        val end = container.focus.focusUntil.value
+        val end = container.focus.session.value.until
         val active = end > System.currentTimeMillis()
         tile.state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.subtitle = when {

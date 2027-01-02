@@ -3,6 +3,7 @@ package io.github.skavos.calmlauncher.feature.home
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.calendar.CalendarEvent
+import io.github.skavos.calmlauncher.data.focus.FocusSession
 import io.github.skavos.calmlauncher.data.gate.OpenedFrom
 import io.github.skavos.calmlauncher.data.moments.Moment
 import io.github.skavos.calmlauncher.data.moments.MomentLine
@@ -50,7 +51,7 @@ class HomeViewModelTest {
     private val usage = FakeUsageRepository()
     private val appointments = FakeCalendarRepository()
 
-    private val focusUntil = MutableStateFlow(0L)
+    private val focus = MutableStateFlow(FocusSession())
 
     private fun viewModel(
         settings: LauncherSettings,
@@ -58,7 +59,7 @@ class HomeViewModelTest {
         is24Hour: Boolean = true,
     ) =
         HomeViewModel(
-            focusUntil = focusUntil,
+            focus = focus,
             zone = ZoneOffset.UTC,
             apps = apps,
             settings = FakeSettingsRepository(settings),
@@ -106,7 +107,7 @@ class HomeViewModelTest {
         val returns = MutableStateFlow(0)
         appointments.events = null
         val vm = HomeViewModel(
-            focusUntil = focusUntil,
+            focus = focus,
             zone = ZoneOffset.UTC,
             apps = apps,
             settings = FakeSettingsRepository(),
@@ -258,13 +259,13 @@ class HomeViewModelTest {
     @Test
     fun `a running focus session replaces the nachtruhe line`() = runTest {
         val at = LocalDateTime.of(2026, 12, 21, 22, 35)
-        focusUntil.value = at.plusMinutes(25).toInstant(ZoneOffset.UTC).toEpochMilli()
+        focus.value = FocusSession(until = at.plusMinutes(25).toInstant(ZoneOffset.UTC).toEpochMilli())
         val night = LauncherSettings(nightRestEnabled = true)
         val vm = viewModel(night, at = at)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         assertEquals("23:00", vm.uiState.value.focusUntil)
 
-        focusUntil.value = at.minusMinutes(1).toInstant(ZoneOffset.UTC).toEpochMilli()
+        focus.value = FocusSession(until = at.minusMinutes(1).toInstant(ZoneOffset.UTC).toEpochMilli())
         assertNull(vm.uiState.value.focusUntil)
         assertEquals(RestPhase.WindDown, vm.uiState.value.restLine?.phase)
     }
@@ -273,7 +274,7 @@ class HomeViewModelTest {
     fun `removing a favourite from its menu keeps the others in order`() = runTest {
         val settings = FakeSettingsRepository(LauncherSettings(favorites = listOf(calendar.key, maps.key, tasks.key)))
         val vm = HomeViewModel(
-            focusUntil = focusUntil,
+            focus = focus,
             zone = ZoneOffset.UTC,
             apps = apps,
             settings = settings,
@@ -308,7 +309,7 @@ class HomeViewModelTest {
 
     @Test
     fun `no offer while focus runs or without Nachtruhe`() = runTest {
-        focusUntil.value = LocalDateTime.of(2026, 12, 22, 7, 30).toInstant(ZoneOffset.UTC).toEpochMilli()
+        focus.value = FocusSession(until = LocalDateTime.of(2026, 12, 22, 7, 30).toInstant(ZoneOffset.UTC).toEpochMilli())
         val running = viewModel(
             LauncherSettings(nightRestEnabled = true, bedtimeMinute = 23 * 60, wakeMinute = 7 * 60),
             at = LocalDateTime.of(2026, 12, 21, 23, 15),
@@ -316,7 +317,7 @@ class HomeViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { running.uiState.collect {} }
         assertNull(running.uiState.value.focusOffer)
 
-        focusUntil.value = 0L
+        focus.value = FocusSession(until = 0L)
         val off = viewModel(LauncherSettings(), at = LocalDateTime.of(2026, 12, 21, 23, 15))
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { off.uiState.collect {} }
         assertNull(off.uiState.value.focusOffer)

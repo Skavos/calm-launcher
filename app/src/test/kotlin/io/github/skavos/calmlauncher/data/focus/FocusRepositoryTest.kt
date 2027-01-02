@@ -14,23 +14,27 @@ class FocusRepositoryTest {
 
     private class FakeCurbox : CurboxFocus {
         var status: CurboxStatus = CurboxStatus.NotInstalled
-        var accepts = true
+        var problem: CurboxProblem? = null
+
+        /** Curbox says "OK" and then does not run anything. */
+        var onlyPromises = false
+        var answers = true
         var allowsStop = true
         var running = 0L
         val started = mutableListOf<Pair<String, Long>>()
 
         override suspend fun status() = status
-        override suspend fun start(groupId: String, endsAtMillis: Long): Boolean {
-            if (!accepts) return false
+        override suspend fun start(groupId: String, endsAtMillis: Long): CurboxProblem? {
+            problem?.let { return it }
             started += groupId to endsAtMillis
-            running = endsAtMillis
-            return true
+            if (!onlyPromises) running = endsAtMillis
+            return null
         }
         override suspend fun stop(): Boolean {
             if (allowsStop) running = 0L
             return allowsStop
         }
-        override suspend fun activeUntil(): Long? = running
+        override suspend fun activeUntil(): Long? = running.takeIf { answers }
     }
 
     private val minute = 60_000L
@@ -70,15 +74,78 @@ class FocusRepositoryTest {
         val end = focus.start(14 * 60)
         assertEquals(listOf("g" to end), curbox.started)
         assertEquals(0L, settings.settings.value.focusUntil)
-        assertEquals(end, focus.focusUntil.value)
+        assertEquals(FocusSession(until = end, withCurbox = true), focus.session.value)
     }
 
     @Test
-    fun `if curbox refuses calm runs the session alone`() = runTest {
-        val curbox = FakeCurbox().apply { accepts = false }
+    fun `if curbox refuses calm runs the session alone and says why`() = runTest {
+        for (problem in CurboxProblem.entries) {
+            val curbox = FakeCurbox().apply { this.problem = problem }
+            val (settings, focus) = repository(LauncherSettings(curboxGroupId = "g"), curbox)
+            val end = focus.start(14 * 60)
+            assertEquals(end, settings.settings.value.focusUntil)
+            assertEquals(FocusSession(until = end, curboxProblem = problem), focus.session.value)
+        }
+    }
+
+    @Test
+    fun `an OK without a running session is no success`() = runTest {
+        val curbox = FakeCurbox().apply { onlyPromises = true }
         val (settings, focus) = repository(LauncherSettings(curboxGroupId = "g"), curbox)
         val end = focus.start(14 * 60)
         assertEquals(end, settings.settings.value.focusUntil)
+        assertEquals(CurboxProblem.NotStarted, focus.session.value.curboxProblem)
+        assertFalse(focus.session.value.withCurbox)
+    }
+
+    @Test
+    fun `trying again keeps the end and lets curbox join`() = runTest {
+        val curbox = FakeCurbox().apply { problem = CurboxProblem.NotAllowed }
+        val (settings, focus) = repository(LauncherSettings(focusMinutes = 30, curboxGroupId = "g"), curbox)
+        val end = focus.start(14 * 60)
+        now += 5 * minute
+        focus.retryCurbox()
+        assertEquals(CurboxProblem.NotAllowed, focus.session.value.curboxProblem)
+        assertEquals(end, settings.settings.value.focusUntil)
+
+        curbox.problem = null
+        focus.retryCurbox()
+        assertEquals(listOf("g" to end), curbox.started)
+        assertEquals(FocusSession(until = end, withCurbox = true), focus.session.value)
+        assertEquals(1, startedCalls)
+    }
+
+    @Test
+    fun `a longer curbox session is shown with its own end`() = runTest {
+        val curbox = FakeCurbox()
+        val (_, focus) = repository(LauncherSettings(focusMinutes = 30, curboxGroupId = "g"), curbox)
+        val end = focus.start(14 * 60)
+        curbox.running = end + 60 * minute
+        focus.refresh()
+        assertEquals(FocusSession(until = end + 60 * minute, withCurbox = true), focus.session.value)
+    }
+
+    @Test
+    fun `access taken away in the middle - the end holds, nothing is claimed about curbox, and it can be ended`() = runTest {
+        val curbox = FakeCurbox()
+        val (_, focus) = repository(LauncherSettings(curboxGroupId = "g"), curbox)
+        val end = focus.start(14 * 60)
+        curbox.answers = false
+        curbox.allowsStop = false
+        curbox.status = CurboxStatus.NotAllowed
+        focus.refresh()
+        assertEquals(FocusSession(until = end, curboxProblem = CurboxProblem.NotAllowed), focus.session.value)
+        assertTrue(focus.isActive())
+        assertTrue(focus.stop())
+        assertFalse(focus.isActive())
+    }
+
+    @Test
+    fun `without an answer and without a session nothing is said`() = runTest {
+        val curbox = FakeCurbox().apply { answers = false }
+        val (_, focus) = repository(LauncherSettings(), curbox)
+        focus.refresh()
+        assertEquals(FocusSession(), focus.session.value)
     }
 
     @Test

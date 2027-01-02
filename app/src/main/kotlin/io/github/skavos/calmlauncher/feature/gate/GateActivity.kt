@@ -4,32 +4,53 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
+import io.github.skavos.calmlauncher.AppContainer
 import io.github.skavos.calmlauncher.CalmApplication
-import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
+import io.github.skavos.calmlauncher.core.designsystem.HideStatusBar
+import io.github.skavos.calmlauncher.core.designsystem.LocalScenery
+import io.github.skavos.calmlauncher.core.designsystem.SystemBarSymbols
+import io.github.skavos.calmlauncher.core.time.ClockFormatter
+import io.github.skavos.calmlauncher.core.time.minuteTicks
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.gate.GateReason
 import io.github.skavos.calmlauncher.data.gate.OpenedFrom
 import io.github.skavos.calmlauncher.data.journal.PauseOutcome
+import io.github.skavos.calmlauncher.feature.stage.CalmScreen
+import io.github.skavos.calmlauncher.feature.stage.PauseStage
+import io.github.skavos.calmlauncher.feature.stage.Place
+import io.github.skavos.calmlauncher.feature.stage.StageActions
+import io.github.skavos.calmlauncher.feature.stage.StageState
+import java.time.LocalDateTime
+import kotlinx.coroutines.flow.map
 
 /**
- * Full-screen breathing pause before a distracting app. Started by Calm itself (with the
- * [AppKey] to launch afterwards) or by the accessibility service on top of an app that was
- * opened some other way (notification, recents, link).
+ * The breathing pause in front of an app that was opened past Calm (notification, recents, link),
+ * started by the accessibility service. Calm's own screen shows the pause itself, without this
+ * activity; only if Calm is not in front does it come from here, with the [AppKey] to open.
  */
 class GateActivity : ComponentActivity() {
 
-    private var fromForeground = false
-    private var label = ""
+    /** Outlives a changed font size, so that nobody has to breathe twice. */
+    class Holder : ViewModel() {
+        var pause by mutableStateOf<Pause?>(null)
+    }
+
+    private val holder: Holder by viewModels()
+    private val container: AppContainer get() = (application as CalmApplication).container
+    private val isFromForeground: Boolean get() = intent.getBooleanExtra(EXTRA_FROM_FOREGROUND, false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
@@ -37,81 +58,79 @@ class GateActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        // The same picture stays when the home screen takes over, and the app below is simply there.
+        overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
+        overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
 
-        val target = intent.getStringExtra(EXTRA_PACKAGE)
-        if (target == null) {
+        if (holder.pause == null && !startPause()) {
             finish()
             return
         }
-        val key = intent.getStringExtra(EXTRA_KEY)?.let(::AppKey)
-        fromForeground = intent.getBooleanExtra(EXTRA_FROM_FOREGROUND, false)
-
-        val container = (application as CalmApplication).container
-        label = labelOf(target)
-        if (fromForeground && savedInstanceState == null) container.journal.opened(label, OpenedFrom.Outside, paused = true)
-        val (reason, until) = container.gateCopy(target)
-        val factory = viewModelFactory {
-            initializer {
-                GateViewModel(target, label, container.usageRepository, container.gateGrace, reason, until)
-            }
-        }
-
         setContent {
-            CalmTheme {
-                // Keyed by package: a gate for another app must not reuse this pause.
-                val viewModel: GateViewModel = viewModel(key = target, factory = factory)
-                val state by viewModel.state.collectAsStateWithLifecycle()
-                BackHandler(onBack = ::backToLife)
-                GateScreen(
-                    state = state,
-                    onBack = if (reason == GateReason.Night) ::putPhoneAway else ::backToLife,
-                    onOpenAnyway = {
-                        if (viewModel.proceed()) {
-                            container.journal.pauseEnded(label, PauseOutcome.OpenedAnyway)
-                            if (key != null) container.appsRepository.launch(key)
-                            finish()
-                        }
-                    },
+            val settings by container.currentSettings.collectAsStateWithLifecycle()
+            CalmScreen(settings) {
+                val pause = holder.pause ?: return@CalmScreen
+                val time by remember { minuteTicks(LocalDateTime::now).map(::clockText) }
+                    .collectAsStateWithLifecycle(initialValue = clockText(LocalDateTime.now()))
+                LaunchedEffect(pause) { pause.loadUsage(container.usageRepository) }
+                HideStatusBar(hidden = true)
+                SystemBarSymbols(isTopLight = LocalScenery.current.isSkyLight, isBottomLight = true)
+                PauseStage(
+                    stage = remember(pause) { StageState(Place.Gate) },
+                    pause = pause,
+                    time = time,
+                    actions = StageActions(
+                        onPauseLeft = { leave(pause, putAway = true) },
+                        onPauseBack = { leave(pause, putAway = false) },
+                        onOpenAnyway = { openAnyway(pause) },
+                    ),
                 )
             }
         }
     }
 
-    /**
-     * singleTask: a second request while the pause is showing. The same app keeps the running
-     * pause; another app gets a fresh one.
-     */
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        if (intent.getStringExtra(EXTRA_PACKAGE) != this.intent.getStringExtra(EXTRA_PACKAGE)) {
-            setIntent(intent)
-            recreate()
-        }
+    private fun clockText(now: LocalDateTime): String =
+        ClockFormatter().time(now.toLocalTime(), is24Hour = DateFormat.is24HourFormat(this))
+
+    private fun startPause(): Boolean {
+        val target = intent.getStringExtra(EXTRA_PACKAGE) ?: return false
+        val pause = container.newPause(target, key())
+        holder.pause = pause
+        if (isFromForeground) container.journal.opened(pause.label, OpenedFrom.Outside, paused = true)
+        return true
     }
 
-    /** "Zurück zum Alltag": leave the distracting app (if it is already open) for the home screen. */
-    private fun backToLife() {
-        (application as CalmApplication).container.journal.pauseEnded(label, PauseOutcome.Back)
-        if (fromForeground) {
+    private fun key(): AppKey? = intent.getStringExtra(EXTRA_KEY)?.let(::AppKey)
+
+    /** singleTask: a second request for the same app keeps the running pause, another app gets a fresh one. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val isSame = intent.getStringExtra(EXTRA_PACKAGE) == this.intent.getStringExtra(EXTRA_PACKAGE)
+        setIntent(intent)
+        if (!isSame) startPause()
+    }
+
+    /** "Zurück zum Alltag": leaves the app, if it is already open, for the home screen. */
+    private fun leave(pause: Pause, putAway: Boolean) {
+        container.journal.pauseEnded(pause.label, PauseOutcome.Back)
+        if (isFromForeground) {
+            container.handOver(pause)
             startActivity(
                 Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_HOME)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
             )
         }
         finish()
+        // "Handy weglegen": locks too, if the accessibility service is on.
+        if (putAway && pause.reason == GateReason.Night) container.systemActions.lockScreen()
     }
 
-    /** "Handy weglegen" at night: leave for home and lock, if the accessibility service is on. */
-    private fun putPhoneAway() {
-        backToLife()
-        (application as CalmApplication).container.systemActions.lockScreen()
-    }
-
-    private fun labelOf(packageName: String): String = try {
-        packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
-    } catch (e: android.content.pm.PackageManager.NameNotFoundException) {
-        packageName
+    private fun openAnyway(pause: Pause) {
+        if (!pause.proceed()) return
+        container.journal.pauseEnded(pause.label, PauseOutcome.OpenedAnyway)
+        key()?.let(container.appsRepository::launch)
+        finish()
     }
 
     companion object {

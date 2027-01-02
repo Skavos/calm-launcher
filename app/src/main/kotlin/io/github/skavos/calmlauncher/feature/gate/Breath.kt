@@ -4,13 +4,13 @@ import kotlin.math.PI
 import kotlin.math.cos
 
 /**
- * One calm breath: a short moment to arrive, then 4.5 s in and 5.5 s out (6 breaths a
- * minute, the slow pace breathing guides use; the longer exhale calms). The pause before
- * "Trotzdem öffnen" is exactly this first breath, so the breath itself is the timer: no
- * countdown to stare at. Circle and label share one clock and can never drift apart.
+ * The breathing guide: six breaths a minute (4.5 s in, 5.5 s out), the pace studied for
+ * slow breathing, with the exhale longer than the inhale. The picture, the word and "Trotzdem
+ * öffnen" all follow the same clock ([Pause.elapsedMillis]): nothing opens before the exhale ends.
  */
 object Breath {
-    /** The circle rests small for a moment so the screen can be read before it moves. */
+
+    /** The screen settles and the eye arrives before the first inhale begins. */
     const val ARRIVE_MILLIS = 600L
     const val INHALE_MILLIS = 4_500L
     const val EXHALE_MILLIS = 5_500L
@@ -19,25 +19,20 @@ object Breath {
     /** End of the first full breath: when "Trotzdem öffnen" appears. */
     const val FIRST_BREATH_MILLIS = ARRIVE_MILLIS + CYCLE_MILLIS
 
-    /** A smaller swing than before: calmer to watch, slower at the same pace. */
-    const val MIN_SCALE = 0.6f
-    const val MAX_SCALE = 1f
-
     fun isInhaling(elapsedMillis: Long): Boolean {
         if (elapsedMillis < ARRIVE_MILLIS) return true
         return (elapsedMillis - ARRIVE_MILLIS).mod(CYCLE_MILLIS) < INHALE_MILLIS
     }
 
-    /** Circle scale: grows while inhaling, shrinks while exhaling, nearly even speed. */
-    fun scale(elapsedMillis: Long): Float {
-        if (elapsedMillis < ARRIVE_MILLIS) return MIN_SCALE
+    /** 0 = breathed out, 1 = breathed in; rises and falls at a nearly even speed. */
+    fun level(elapsedMillis: Long): Float {
+        if (elapsedMillis < ARRIVE_MILLIS) return 0f
         val t = (elapsedMillis - ARRIVE_MILLIS).mod(CYCLE_MILLIS)
-        val opened = if (t < INHALE_MILLIS) {
+        return if (t < INHALE_MILLIS) {
             ease(t.toFloat() / INHALE_MILLIS)
         } else {
             1f - ease((t - INHALE_MILLIS).toFloat() / EXHALE_MILLIS)
         }
-        return MIN_SCALE + (MAX_SCALE - MIN_SCALE) * opened
     }
 
     /**

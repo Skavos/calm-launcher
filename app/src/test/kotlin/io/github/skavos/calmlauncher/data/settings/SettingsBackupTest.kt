@@ -5,6 +5,7 @@ import io.github.skavos.calmlauncher.data.moments.Moment
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
 import java.time.DayOfWeek
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,6 +28,7 @@ class SettingsBackupTest {
             hiddenApps = setOf(camera, AppKey.ofShortcut("org.mozilla.firefox", "klarheit", 0)),
             showScreenTime = false,
             showStatusBar = true,
+            alwaysDark = true,
             customLabels = mapOf(camera to "Foto"),
             nightRestEnabled = true,
             bedtimeMinute = 22 * 60 + 30,
@@ -67,6 +69,7 @@ class SettingsBackupTest {
         assertEquals(emptySet<Moment>(), decoded.mutedMoments)
         assertEquals(setOf(DayOfWeek.SATURDAY), decoded.freeDays)
         assertTrue(decoded.showNextEvent && decoded.keepJournal)
+        assertFalse(decoded.alwaysDark)
     }
 
     @Test

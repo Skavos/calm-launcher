@@ -8,8 +8,10 @@
 
     <!-- Home -->
     <string name="home_set_default">Calm als Startbildschirm festlegen</string>
-    <string name="home_no_favorites">Lange auf eine freie Stelle drücken, um Favoriten auszuwählen.</string>
+    <string name="home_no_favorites">Favoriten auswählen</string>
     <string name="home_search">Suchen</string>
+    <!-- Long press on a favourite: leads from the related apps to what changes the home screen. -->
+    <string name="home_edit">Bearbeiten</string>
     <string name="home_related_choose">Passende Apps wählen</string>
     <string name="home_related_edit">Passende Apps ändern</string>
     <string name="home_screen_time">Heute %1$s Bildschirmzeit</string>
@@ -24,6 +26,7 @@
     <string name="tile_hub">Gesammelt</string>
     <string name="tile_hub_subtitle">Benachrichtigungen</string>
     <string name="home_focus">Fokus bis %1$s</string>
+    <string name="home_focus_without_curbox">Fokus bis %1$s, ohne Curbox</string>
     <string name="home_focus_offer">Fokus bis %1$s starten</string>
     <string name="home_rest_wind_down">In %1$d Min. Licht aus</string>
     <string name="home_rest_night">Nachtruhe bis %1$s</string>
@@ -37,14 +40,11 @@
     <!-- Breathing pause -->
     <string name="gate_inhale">Einatmen</string>
     <string name="gate_exhale">Ausatmen</string>
-    <string name="gate_question">Was steht danach an?</string>
-    <string name="gate_usage_today">%1$s heute: %2$s</string>
+    <string name="gate_usage_today">Heute schon %1$s</string>
     <string name="gate_back">Zurück zum Alltag</string>
     <string name="gate_open_anyway">Trotzdem öffnen</string>
-    <string name="gate_night_title">Schlafenszeit.</string>
     <string name="gate_night_body">Nachtruhe bis %1$s.</string>
     <string name="gate_night_back">Handy weglegen</string>
-    <string name="gate_morning_title">Erst aufstehen.</string>
     <string name="gate_focus_title">Fokus läuft.</string>
     <string name="gate_focus_body">%1$s bleibt bis %2$s zu.</string>
     <string name="gate_morning_body">Ab %1$s ist alles wieder offen.</string>
@@ -82,7 +82,7 @@
 
     <!-- Related apps (long-press on a favourite) -->
     <string name="related_title">Passende Apps zu %1$s</string>
-    <string name="related_hint">Erscheinen, wenn du %1$s lange drückst. Bis zu %2$d.</string>
+    <string name="related_hint">Erscheinen, wenn du %1$s lange drückst, höchstens %2$d.</string>
 
     <!-- Settings: main page -->
     <string name="settings_title">Einstellungen</string>
@@ -133,6 +133,14 @@
     <string name="settings_focus_running">Läuft bis %1$s</string>
     <string name="settings_focus_stop">Früher beenden</string>
     <string name="settings_focus_stop_refused">Curbox lässt diesen Fokus nicht früher enden.</string>
+    <string name="settings_focus_with_curbox">Curbox sperrt mit, auch Websites und Shorts.</string>
+    <string name="settings_focus_curbox_absent">Curbox sperrt nicht mit.</string>
+    <string name="settings_focus_problem_not_installed">Es ist nicht mehr installiert.</string>
+    <string name="settings_focus_problem_not_allowed">Calm darf es nicht steuern. Tippen, um es zu erlauben.</string>
+    <string name="settings_focus_problem_group_gone">Die gewählte Gruppe gibt es dort nicht mehr.</string>
+    <string name="settings_focus_problem_not_started">Es hat nicht angefangen. Tippen für einen neuen Versuch.</string>
+    <string name="settings_focus_curbox_silent">Curbox antwortet nicht.</string>
+    <string name="settings_focus_problem_no_answer">Ob Websites und Shorts gesperrt sind, weiß Calm nicht. Tippen für einen neuen Versuch.</string>
     <string name="settings_focus_start">Jetzt starten</string>
     <string name="settings_focus_start_overnight">Bis %1$s, über die Nacht</string>
     <string name="settings_focus_length">Dauer</string>
@@ -157,7 +165,9 @@
     <string name="settings_night_hint">Ab „Licht aus“ öffnet Calm jede App erst nach der Atempause, bis eine halbe Stunde nach dem Aufstehen. Eine halbe Stunde vorher steht ein ruhiger Hinweis auf dem Startbildschirm.</string>
     <string name="settings_cancel">Abbrechen</string>
     <string name="settings_more">Mehr</string>
-    <string name="settings_more_summary">Anzeige, Berechtigungen, Nutzung, Sicherung</string>
+    <string name="settings_more_summary">Anzeige, Berechtigungen, Sicherung</string>
+    <string name="settings_always_dark">Immer dunkel</string>
+    <string name="settings_always_dark_hint">Sonst ist Calm vom Aufstehen bis 19:00 hell.</string>
     <string name="settings_status_bar">Statusleiste auf dem Startbildschirm</string>
     <string name="settings_lock_screen">Sperrbildschirm in Calm-Farbe</string>
     <string name="settings_lock_screen_hint">Fast schwarz, wie Calm am Abend</string>
@@ -175,7 +185,7 @@
 
     <!-- Settings: what is next -->
     <string name="settings_upcoming">Was ansteht</string>
-    <string name="settings_upcoming_summary">Nächster Termin und eine Zeile zur passenden Zeit</string>
+    <string name="settings_upcoming_summary">Termin und Zeile zur passenden Zeit</string>
     <string name="settings_next_event">Nächster Termin unter dem Datum</string>
     <string name="settings_moments_title">Zeile über den Favoriten</string>
     <string name="settings_moments_hint">Es steht immer nur eine da. Nach dem Antippen ist sie für diesen Tag weg.</string>

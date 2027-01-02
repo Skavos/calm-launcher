@@ -23,6 +23,7 @@ interface SettingsRepository {
     suspend fun setShowScreenTime(show: Boolean)
 
     suspend fun setShowStatusBar(show: Boolean)
+    suspend fun setAlwaysDark(dark: Boolean)
 
     suspend fun setCollected(packageName: String, collected: Boolean)
 

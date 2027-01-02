@@ -10,6 +10,7 @@ import io.github.skavos.calmlauncher.data.focus.CurboxGroup
 import io.github.skavos.calmlauncher.data.focus.CurboxStatus
 import io.github.skavos.calmlauncher.data.focus.FocusPlan
 import io.github.skavos.calmlauncher.data.focus.FocusRepository
+import io.github.skavos.calmlauncher.data.focus.FocusSession
 import io.github.skavos.calmlauncher.data.moments.Moment
 import io.github.skavos.calmlauncher.data.moments.Moments
 import io.github.skavos.calmlauncher.data.notifications.HubTarget
@@ -49,10 +50,10 @@ class SettingsViewModel(
         combine(
             apps.apps,
             settings.settings,
-            focus?.focusUntil ?: flowOf(0L),
+            focus?.session ?: flowOf(FocusSession()),
             focus?.curboxStatus ?: flowOf(null),
             stopRefused,
-        ) { appList, launcherSettings, focusEnd, curbox, refused ->
+        ) { appList, launcherSettings, session, curbox, refused ->
             val distracting = launcherSettings.distractingPackages
             // Distracting apps are invisible everywhere except the picker and a typed search.
             val visible = appList.filterNot { launcherSettings.isDistracting(it.key) }
@@ -93,6 +94,7 @@ class SettingsViewModel(
                 distractingCount = appList.mapTo(HashSet()) { it.key.packageName }.count { it in distracting },
                 showScreenTime = launcherSettings.showScreenTime,
                 showStatusBar = launcherSettings.showStatusBar,
+                alwaysDark = launcherSettings.alwaysDark,
                 hiddenCount = visible.count { it.key in hidden },
                 hideableApps = appList.map {
                     val isDistracting = launcherSettings.isDistracting(it.key)
@@ -128,7 +130,7 @@ class SettingsViewModel(
                 },
                 showNextEvent = launcherSettings.showNextEvent,
                 keepJournal = launcherSettings.keepJournal,
-                focus = focusUi(launcherSettings.forNight(clock()), focusEnd, curbox, refused),
+                focus = focusUi(launcherSettings.forNight(clock()), session, curbox, refused),
                 hubTileAdded = LauncherSettings.TILE_HUB in launcherSettings.addedTiles,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SettingsUiState.Initial)
@@ -198,6 +200,10 @@ class SettingsViewModel(
         viewModelScope.launch { settings.setShowScreenTime(show) }
     }
 
+    fun setAlwaysDark(dark: Boolean) {
+        viewModelScope.launch { settings.setAlwaysDark(dark) }
+    }
+
     fun setShowStatusBar(show: Boolean) {
         viewModelScope.launch { settings.setShowStatusBar(show) }
     }
@@ -254,6 +260,15 @@ class SettingsViewModel(
         viewModelScope.launch { launchFocus() }
     }
 
+    /** Curbox did not join the running session: ask it once more. */
+    fun retryCurbox() {
+        val repository = focus ?: return
+        viewModelScope.launch {
+            repository.retryCurbox()
+            repository.refreshCurboxStatus()
+        }
+    }
+
     fun stopFocus() {
         viewModelScope.launch { stopRefused.value = !endFocus() }
     }
@@ -267,14 +282,15 @@ class SettingsViewModel(
         viewModelScope.launch { settings.setCurboxGroup(group?.id, group?.name) }
     }
 
-    private fun focusUi(s: LauncherSettings, focusEnd: Long, curbox: CurboxStatus?, refused: Boolean): FocusUi {
+    private fun focusUi(s: LauncherSettings, session: FocusSession, curbox: CurboxStatus?, refused: Boolean): FocusUi {
         val now = clock()
-        val end = LocalDateTime.ofInstant(Instant.ofEpochMilli(focusEnd), zone)
+        val end = LocalDateTime.ofInstant(Instant.ofEpochMilli(session.until), zone)
         val minuteOfDay = now.hour * 60 + now.minute
+        val isRunning = end.isAfter(now)
         return FocusUi(
             minutes = s.focusMinutes,
             minuteChoices = (LauncherSettings.FOCUS_MINUTE_CHOICES + s.focusMinutes).distinct().sorted(),
-            runningUntil = if (end.isAfter(now)) NightRest.format(end.hour * 60 + end.minute) else null,
+            runningUntil = if (isRunning) NightRest.format(end.hour * 60 + end.minute) else null,
             overnightUntil = if (FocusPlan.isOvernight(minuteOfDay, s)) {
                 NightRest.format(s.wakeMinute + NightRest.MORNING_MINUTES)
             } else {
@@ -289,7 +305,9 @@ class SettingsViewModel(
             curboxGroups = (curbox as? CurboxStatus.Ready)?.groups.orEmpty(),
             curboxGroupId = s.curboxGroupId,
             curboxGroupName = s.curboxGroupName,
-            stopRefused = refused,
+            stopRefused = refused && isRunning,
+            withCurbox = isRunning && session.withCurbox,
+            curboxProblem = session.curboxProblem.takeIf { isRunning },
             tileAdded = LauncherSettings.TILE_FOCUS in s.addedTiles,
         )
     }
