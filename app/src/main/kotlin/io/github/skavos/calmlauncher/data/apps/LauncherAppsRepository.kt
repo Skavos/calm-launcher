@@ -161,7 +161,8 @@ class LauncherAppsRepository(
                     }
                 apps + shortcuts
             }
-        return AppSorting.byLabel(entries)
+        // Lists are keyed by it: the same entry twice would take the whole home screen down.
+        return AppSorting.byLabel(entries.distinctBy { it.key })
     }
 
     /** Shortcuts pinned to Calm; empty unless Calm is the default home app. */

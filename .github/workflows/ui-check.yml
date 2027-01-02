@@ -3,11 +3,22 @@ name: UI check
 # Installs the R8 release build (signed with the public debug key) on an emulator shaped
 # like the Galaxy S24 FE (1080 x 2340) and drives it like a person: home, settings,
 # favourites, gestures, search, breathing pause, accessibility catch-all, collected
-# notifications. Screenshots, on-screen texts, start-up times, frame statistics and crashes
+# notifications. Before that it updates from the published version and starts Calm in every font
+# and display size. Screenshots, on-screen texts, start-up times, frame statistics and crashes
 # end up in the job log.
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      from:
+        description: "Published version the update starts from, e.g. 0.8.0 (empty: the latest)"
+        default: ""
+      to:
+        description: "Published version to check instead of this branch, starts only (empty: this branch)"
+        default: ""
+      api:
+        description: "Android API level of the emulator"
+        default: "36"
 
 concurrency:
   group: ui-${{ github.event.pull_request.number || github.ref }}
@@ -42,15 +53,31 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # The release build is what lands on the phone: R8, no debug overhead. It is signed with
-      # the committed, public debug key only for this check.
+      # The release build is what lands on the phone: R8, no debug overhead.
       - name: Build release APK
+        if: ${{ !inputs.to }}
         run: |
           ./gradlew assembleRelease --stacktrace
+          mv app/build/outputs/apk/release/app-release-unsigned.apk unsigned-new.apk
+
+      # Android only updates an app that carries the same signature. Both versions get the
+      # committed, public debug key, and only for this check.
+      - name: Fetch published versions and sign
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+        run: |
+          fetch() { gh release download ${1:+"v$1"} --pattern '*.apk' --output "$2"; }
+          fetch "$FROM" unsigned-old.apk
+          if [ -n "$TO" ]; then fetch "$TO" unsigned-new.apk; fi
           build_tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
-          "$build_tools/apksigner" sign --ks app/debug.keystore --ks-pass pass:android \
-            --ks-key-alias androiddebugkey --key-pass pass:android \
-            --out calm-check.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          for name in old new; do
+            "$build_tools/apksigner" sign --ks app/debug.keystore --ks-pass pass:android \
+              --ks-key-alias androiddebugkey --key-pass pass:android \
+              --out "calm-$name.apk" "unsigned-$name.apk"
+            "$build_tools/aapt2" dump badging "calm-$name.apk" | head -1
+          done
 
       - name: Enable KVM
         run: |
@@ -61,14 +88,16 @@ jobs:
       - name: Install ImageMagick (screenshot downscaling)
         run: sudo apt-get install -y --no-install-recommends imagemagick >/dev/null
 
-      - name: Walk through the app
+      - name: Start it in every way, then walk through the app
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 36
+          api-level: ${{ inputs.api || '36' }}
           target: google_apis
           arch: x86_64
           profile: pixel_7
           disable-animations: false
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: APK=calm-check.apk PKG=io.github.skavos.calmlauncher bash .github/ui-check/run.sh
+          script: |
+            OLD=calm-old.apk NEW=calm-new.apk PKG=io.github.skavos.calmlauncher bash .github/ui-check/start.sh
+            [ -n "${{ inputs.to }}" ] || APK=calm-new.apk PKG=io.github.skavos.calmlauncher bash .github/ui-check/run.sh

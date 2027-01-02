@@ -42,6 +42,7 @@ import io.github.skavos.calmlauncher.core.designsystem.StageText
 import io.github.skavos.calmlauncher.core.designsystem.Weights
 import io.github.skavos.calmlauncher.core.motion.mix
 import io.github.skavos.calmlauncher.core.motion.progress
+import io.github.skavos.calmlauncher.core.motion.shrinkToFit
 import io.github.skavos.calmlauncher.data.apps.AppKey
 import io.github.skavos.calmlauncher.data.moments.Moment
 import io.github.skavos.calmlauncher.data.moments.MomentLine
@@ -194,7 +195,7 @@ private fun skyStyle(width: Float, vararg mustFit: String?): TextStyle {
     val density = LocalDensity.current
     return remember(density, width, *mustFit) {
         val widest = mustFit.filterNotNull().maxOf { measurer.measure(it, StageText.Info, density = density).size.width }
-        val factor = (width * density.density / widest).coerceIn(SMALLEST_SKY_TEXT / StageText.Info.fontSize.value / density.fontScale, 1f)
+        val factor = shrinkToFit(width * density.density, widest.toFloat(), SMALLEST_SKY_TEXT / (StageText.Info.fontSize.value * density.fontScale))
         StageText.Info.copy(fontSize = StageText.Info.fontSize * factor)
     }
 }

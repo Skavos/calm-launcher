@@ -97,6 +97,9 @@ class MainActivity : ComponentActivity() {
 
     private val stageViewModel: StageViewModel by viewModels { container.viewModelFactory }
 
+    /** Changes with every update, unlike the version number while trying things out. */
+    private val installedAt: Long by lazy { packageManager.getPackageInfo(packageName, 0).lastUpdateTime }
+
     /** Curbox's approval screen; afterwards the focus page reads the new status. */
     private val curboxPermissionRequest =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -141,7 +144,8 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
-        super.onCreate(savedInstanceState)
+        // What another version has saved names classes that this one may not have: start afresh then.
+        super.onCreate(savedInstanceState?.takeIf { it.getLong(STATE_OF) == installedAt })
         if (savedInstanceState == null && !handleOpen(intent)) container.takeHandedOver()?.let(stageViewModel::arriveFrom)
         setContent {
             // Nothing for the moment it takes to read them: a wrong guess would flash light at night.
@@ -167,6 +171,11 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(STATE_OF, installedAt)
     }
 
     override fun onStart() {
@@ -269,6 +278,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         private const val ACTION_OPEN = "io.github.skavos.calmlauncher.action.OPEN"
         private const val EXTRA_DESTINATION = "destination"
+        private const val STATE_OF = "stateOf"
 
         fun intent(context: Context, destination: Destination): Intent =
             Intent(context, MainActivity::class.java)
