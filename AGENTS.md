@@ -123,9 +123,10 @@ The cloud sandbox has **no Android SDK**; do not try to install it. Verification
 | Workflow | When | What |
 |---|---|---|
 | `ci.yml` | pull requests, pushes to `master` | `./gradlew assembleDebug testDebugUnitTest lintDebug`, then an unsigned R8 `assembleRelease` |
-| `ui-check.yml` | pull requests, manual | walks through the release build on an emulator, with screenshots, texts, timings and crashes in the log |
+| `ui-check.yml` | pull requests, manual | updates from the published version, starts Calm in every font size and several display sizes, then walks through the release build on an emulator, with screenshots, texts, timings and crashes in the log. Inputs `from`, `to`, `api` replay a published update |
 | `release.yml` | tag `v*` or manual with a version | signed APK as a GitHub release, installed and updated via Obtainium |
 
+- **A home screen that crashes on start locks its owner out of the phone.** The person uses small type: never assume a font scale of 1 or more, and give `coerceIn` a lower bound that cannot exceed the upper one.
 - Feature-branch pushes run CI only through their pull request. Only report a step as done once CI is green.
 - Check: `gh api "repos/Skavos/calm-launcher/commits/<sha>/check-runs"`. For a failure read the full job log (the check-run id is the job id) and grep for `What went wrong`: `gh api repos/Skavos/calm-launcher/actions/jobs/<id>/logs > <scratchpad>/ci.log`.
 - Pure Kotlin logic (no `android.*`/`androidx.*` imports except `@Immutable`) can be compiled and tested locally with a downloaded `kotlinc` + JUnit jars from Maven Central; ViewModels too, with two tiny stubs (`androidx.lifecycle.ViewModel` with a `viewModelScope` on `Dispatchers.Main.immediate`). Compose and Android code are only verified in CI.

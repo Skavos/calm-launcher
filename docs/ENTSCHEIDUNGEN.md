@@ -152,6 +152,7 @@ Geprüft im Dezember 2026. Gelesen wurden nur Zusammenfassungen und Auszüge, ni
 - Beim Zurückkommen stand bis zu einer Minute lang die alte Uhrzeit da, wenn die Uhr inzwischen gesprungen war.
 - „Keine App gefunden.“ stand schon nach zwei Buchstaben da, obwohl ablenkende Apps erst ab drei gesucht werden.
 - Seit AGP 9 gibt es `testReleaseUnitTest` nicht mehr, die erste Veröffentlichung brach daran ab.
+- **0.9.0 stürzte mit kleiner Schrift bei jedem Start ab** (Schriftgröße im Handy unter 0,89): Die kleinste erlaubte Größe lag dann über der größten. Ein Startbildschirm, der nicht startet, sperrt aus, Android rät dann zu einem anderen. Geprüft waren nur normale und große Schrift. Seitdem startet die Prüfung in GitHub Calm in jeder Schriftgröße und mehreren Anzeigegrößen und spielt vorher das Update von der letzten veröffentlichten Version durch (`.github/ui-check/start.sh`).
 
 ## Nicht geprüft
 

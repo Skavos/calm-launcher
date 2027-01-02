@@ -31,7 +31,7 @@ check_start() {
   done
   if [ "$(crashes)" -gt 0 ]; then
     echo "::error::$name: Calm crashed $(crashes) times"
-    adb logcat -d -b crash | grep -A14 "Process: $PKG" | head -32
+    adb logcat -d -b crash | grep -m1 -A14 "Process: $PKG"
     FAILURES=$((FAILURES + 1))
   elif [ -z "$shown" ]; then
     echo "::error::$name: no home screen"
