@@ -277,7 +277,7 @@ private fun LazyListScope.results(
             metrics = metrics,
         )
     }
-    if (calculation == null && state.results.isEmpty() && !state.showHubEntry) {
+    if (state.foundNothing) {
         item(key = "empty") {
             Text(
                 text = stringResource(R.string.search_no_results),

@@ -41,6 +41,10 @@ data class SearchUiState(
 ) {
     val isQueryEmpty: Boolean get() = query.isBlank()
 
+    /** Before the third letter it would be untrue: distracting apps are not looked up yet. */
+    val foundNothing: Boolean
+        get() = query.count { !it.isWhitespace() } >= AppSearch.MIN_DISTRACTING_QUERY && calculation == null && results.isEmpty() && !showHubEntry
+
     companion object {
         val Initial = SearchUiState("", null, emptyList(), emptyList(), emptyMap(), isLoaded = false)
 

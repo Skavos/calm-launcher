@@ -53,6 +53,18 @@ class SearchUiStateTest {
     }
 
     @Test
+    fun `nothing found is said only once every app has been looked up`() {
+        val distracting = setOf(apps[1].key.packageName)
+        assertFalse(SearchUiState.from("bi", apps, distracting).foundNothing)
+        assertFalse(SearchUiState.from("b i", apps, distracting).foundNothing)
+        assertFalse(SearchUiState.from("bit", apps, distracting).foundNothing)
+        assertTrue(SearchUiState.from("bix", apps, distracting).foundNothing)
+        assertFalse(SearchUiState.from("10/4", apps).foundNothing)
+        assertFalse(SearchUiState.from("mit", apps).foundNothing)
+        assertFalse(SearchUiState.from("", apps).foundNothing)
+    }
+
+    @Test
     fun `the notification hub appears only when deliberately typed`() {
         assertFalse(SearchUiState.from("mi", apps).showHubEntry)
         assertTrue(SearchUiState.from("mit", apps).showHubEntry)
