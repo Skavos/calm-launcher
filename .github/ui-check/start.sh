@@ -77,7 +77,8 @@ update_from() {
   adb shell am start -a android.settings.SETTINGS >/dev/null
   sleep 3
   adb logcat -b crash -c
-  adb install -r "$NEW" >/dev/null || { echo "::error::the update does not install"; FAILURES=$((FAILURES + 1)); return; }
+  # Going on would test the old version under the new one's name.
+  adb install -r "$NEW" >/dev/null || { echo "::error::the update does not install"; exit 1; }
   sleep 1
   home
   sleep 4

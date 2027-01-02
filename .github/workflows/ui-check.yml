@@ -56,8 +56,9 @@ jobs:
       # The release build is what lands on the phone: R8, no debug overhead.
       - name: Build release APK
         if: ${{ !inputs.to }}
+        # Above every published version: Android refuses to update to a lower one.
         run: |
-          ./gradlew assembleRelease --stacktrace
+          ./gradlew assembleRelease -Pcalm.versionName=999.0.0 --stacktrace
           mv app/build/outputs/apk/release/app-release-unsigned.apk unsigned-new.apk
 
       # Android only updates an app that carries the same signature. Both versions get the
