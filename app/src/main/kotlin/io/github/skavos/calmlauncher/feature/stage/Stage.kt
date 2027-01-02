@@ -42,6 +42,7 @@ import io.github.skavos.calmlauncher.core.designsystem.CalmTheme
 import io.github.skavos.calmlauncher.core.designsystem.Dimens
 import io.github.skavos.calmlauncher.core.designsystem.LocalScenery
 import io.github.skavos.calmlauncher.core.designsystem.Palette
+import io.github.skavos.calmlauncher.core.designsystem.Scenery
 import io.github.skavos.calmlauncher.core.gesture.SwipeClassifier
 import io.github.skavos.calmlauncher.core.gesture.SwipeDirection
 import io.github.skavos.calmlauncher.core.motion.Spring
@@ -120,6 +121,7 @@ fun Stage(
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val metrics = rememberStageMetrics(maxWidth, maxHeight)
+        val light = rememberStageLight(colors)
         val scene = remember(stage, menu, metrics, keyboard, pause) { StageScene(stage, menu, metrics, keyboard) { pause.breathLevel() } }
         val focusRequester = remember { FocusRequester() }
         val focusManager = LocalFocusManager.current
@@ -134,15 +136,15 @@ fun Stage(
         }
         StageBack(stage, menu, actions)
 
-        Box(Modifier.fillMaxSize().fadeAfterCut(scene, colors, home.focusLeft)) {
+        Box(Modifier.fillMaxSize().fadeAfterCut(scene, light, home.focusLeft)) {
             WithStageFontScale {
                 Box(Modifier.fillMaxSize().stageGestures(scene, actions)) {
                     FreeSpace(stage, actions)
-                    Box(Modifier.fillMaxSize().sky(scene, colors)) {
+                    Box(Modifier.fillMaxSize().sky(scene, light)) {
                         HomeSky(home, homeActions, scene, colors)
                         if (pause != null && stage.isGateShown) GateSky(pause, scene, colors)
                     }
-                    Box(Modifier.fillMaxSize().sea(scene, colors, home.focusLeft)) {
+                    Box(Modifier.fillMaxSize().sea(scene, light, home.focusLeft)) {
                         SearchSea(
                             state = search,
                             actions = searchActions,
@@ -198,17 +200,24 @@ fun PauseStage(stage: StageState, pause: Pause, time: String, actions: StageActi
     BackHandler { actions.onPauseBack() }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val metrics = rememberStageMetrics(maxWidth, maxHeight)
+        val light = rememberStageLight(colors)
         val scene = remember(stage, menu, metrics, pause) { StageScene(stage, menu, metrics, Keyboard.None) { pause.breathLevel() } }
         WithStageFontScale {
-            Box(Modifier.fillMaxSize().sky(scene, colors)) {
+            Box(Modifier.fillMaxSize().sky(scene, light)) {
                 StageClock(time, scene, Color(colors.onSky))
                 GateSky(pause, scene, colors)
             }
-            Box(Modifier.fillMaxSize().sea(scene, colors, focusLeft = null)) {
+            Box(Modifier.fillMaxSize().sea(scene, light, focusLeft = null)) {
                 GateSea(pause, actions, scene, colors)
             }
         }
     }
+}
+
+@Composable
+private fun rememberStageLight(colors: Scenery): StageLight {
+    val density = LocalDensity.current.density
+    return remember(colors, density) { StageLight(colors, density) }
 }
 
 /** Keeps the springs running, and still where the system's animations are switched off. */

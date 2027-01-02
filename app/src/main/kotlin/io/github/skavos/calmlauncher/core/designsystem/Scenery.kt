@@ -9,8 +9,12 @@ import kotlin.math.roundToInt
 data class Scenery(
     /** Above the horizon: time, date, what is coming. Nothing to tap. */
     val sky: Long,
+    /** The same sky where it meets the horizon: there it is brightest, as outdoors. */
+    val skyLow: Long,
     /** Below the horizon: apps, lists, settings. */
     val sea: Long,
+    /** The sea far below the horizon, where less light arrives. */
+    val seaLow: Long,
     /** The field at the very bottom, and surfaces that lie in the sea. */
     val deep: Long,
     val sun: Long,
@@ -70,6 +74,7 @@ object DayLight {
         val height = heightOfDay(minute, bounds.wakeMinute)
         if (alwaysDark) {
             return Palette.Evening.copy(
+                skyLow = lerp(Palette.Evening.skyLow, Palette.PALE_LOW, height),
                 sun = lerp(Palette.Evening.sun, Palette.PALE_SUN, height),
                 sunHeight = height,
             )
@@ -96,7 +101,9 @@ object DayLight {
         if (f == 1f) return to
         return Scenery(
             sky = lerp(from.sky, to.sky, f),
+            skyLow = lerp(from.skyLow, to.skyLow, f),
             sea = lerp(from.sea, to.sea, f),
+            seaLow = lerp(from.seaLow, to.seaLow, f),
             deep = lerp(from.deep, to.deep, f),
             sun = lerp(from.sun, to.sun, f),
             sunHeight = mix(from.sunHeight, to.sunHeight, f),

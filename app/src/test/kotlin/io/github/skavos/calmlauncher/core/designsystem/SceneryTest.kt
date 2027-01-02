@@ -43,18 +43,32 @@ class SceneryTest {
     fun `text stays AAA readable at every minute of the day`() = everyMinute { s, at ->
         val pairs = mapOf(
             "sky" to (s.onSky to s.sky),
+            // The light changes evenly from one to the other, so what holds at both ends holds between.
+            "sky at the horizon" to (s.onSky to s.skyLow),
             "breathed out" to (s.onSky to s.exhaled),
             "breathed in" to (s.onSky to s.inhaled),
             "sea" to (s.onSea to s.sea),
             "sea, muted" to (s.onSeaMuted to s.sea),
+            "sea far down" to (s.onSea to s.seaLow),
+            "sea far down, muted" to (s.onSeaMuted to s.seaLow),
             "deep" to (s.onSea to s.deep),
             "deep, muted" to (s.onSeaMuted to s.deep),
             "accent" to (s.accent to s.sea),
+            "accent far down" to (s.accent to s.seaLow),
             "exit" to (Palette.INK to s.exit),
         )
         for ((name, pair) in pairs) {
             val ratio = Contrast.ratio(pair.first, pair.second)
             assertTrue("$name is %.2f at $at".format(ratio), ratio >= Palette.MIN_TEXT_CONTRAST)
+        }
+    }
+
+    /** Next to the sun the text stands in its glow, which is at most this strong there. */
+    @Test
+    fun `text stays AAA readable beside the sun`() = everyMinute { s, at ->
+        for (sky in listOf(s.sky, s.skyLow)) {
+            val ratio = Contrast.ratio(s.onSky, DayLight.lerp(sky, s.sun, 0.08f))
+            assertTrue("%.2f at $at".format(ratio), ratio >= Palette.MIN_TEXT_CONTRAST)
         }
     }
 
