@@ -501,15 +501,17 @@ private fun AlphabetBar(
 }
 
 /**
- * At its upper end the list hands the finger over to the horizon: pulling further closes the
- * search, pushing back up opens it again. One movement, two scrollers, no seam.
+ * A list resting at its upper end hands the finger over to the horizon: pulling down closes the
+ * search, pushing back up opens it again. A movement that has scrolled the list belongs to the
+ * list until the finger is lifted, otherwise a brisk swipe back to A would close the search.
  */
-private class PullDown(
+internal class PullDown(
     private val stage: StageState,
     private val travelPx: Float,
     private val onBrowse: () -> Unit,
 ) : NestedScrollConnection {
     private var pulledPx = 0f
+    private var belongsToList = false
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
         if (source != NestedScrollSource.UserInput || available.y == 0f) return Offset.Zero
@@ -521,12 +523,15 @@ private class PullDown(
     }
 
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-        if (source != NestedScrollSource.UserInput || available.y <= 0f || stage.place != Place.Search) return Offset.Zero
+        if (source != NestedScrollSource.UserInput) return Offset.Zero
+        if (consumed.y != 0f) belongsToList = true
+        if (belongsToList || available.y <= 0f || stage.place != Place.Search) return Offset.Zero
         pull(available.y)
         return Offset(0f, available.y)
     }
 
     override suspend fun onPreFling(available: Velocity): Velocity {
+        belongsToList = false
         if (pulledPx <= 0f) return Velocity.Zero
         pulledPx = 0f
         stage.letGo(-available.y / travelPx)

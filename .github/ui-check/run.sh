@@ -234,7 +234,7 @@ open_search
 shot 13-az-list
 log "Frame statistics while flinging the A-Z list (keyboard folds away on the first drag)"
 adb shell dumpsys gfxinfo "$PKG" reset >/dev/null
-# Up and down in turn: at its very top, pulling the list further down closes the search.
+# A swipe back to the top must never close the search, however brisk.
 for i in 1 2 3; do
   adb shell input swipe 500 1100 500 300 100; sleep 0.8
   adb shell input swipe 500 500 500 1300 100; sleep 0.8
@@ -242,6 +242,7 @@ done
 frame_stats
 adb shell input swipe 500 1100 500 300 100; sleep 0.8
 shot 14-az-list-scrolled
+has_text "Calendar" && problem "Swiping through the list closed the search or did not scroll"
 foreground | grep -q "$PKG" || problem "Flinging the list left Calm"
 
 log "Frame statistics of pulling the search up and down again, five times"
@@ -252,7 +253,7 @@ for i in 1 2 3 4 5; do
   adb shell input swipe 540 400 540 1300 150; sleep 1.2
 done
 frame_stats
-wait_text "Suchen" 5 || problem "Pulling the list down at its top did not lead home"
+wait_text "Suchen" 5 || { shot 14b-pull-failed; problem "Pulling the list down at its top did not lead home"; home; }
 log "Turning the search round halfway: back at home, nothing opened"
 adb shell input swipe 540 1300 540 1150 400
 sleep 1
